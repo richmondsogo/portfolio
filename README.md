@@ -8,7 +8,7 @@ Live at [richmondsogo.vercel.app](https://richmondsogo.vercel.app).
 
 ## Why it is built this way
 
-Every route stays static at the edge (with 2-minute ISR on `/listening` for live Spotify Listening) so pages load immediately without waiting on a CMS or runtime database. Theme follows native OS light and dark preferences via CSS media queries, UI and prose use `IBM Plex Sans` paired with restrained `IBM Plex Mono` for code and tabular dates, and select structural seams use Daybreak's `┼──` colophon divider and purple highlight tint.
+Every route stays purely static at the edge with zero Vercel ISR Writes (`/listening` ships as a static shell and refreshes live Spotify history through a CDN-cached `/api/listening` endpoint with `s-maxage=300`) so pages load immediately without waiting on a CMS or runtime database. Theme follows native OS light and dark preferences via CSS media queries, UI and prose use `Inter` (`subpixel-antialiased`) paired with restrained `IBM Plex Mono` for code and tabular dates, and select structural seams use Daybreak's `┼──` colophon divider and purple highlight tint.
 
 | Dark mode | Full-screen navigation |
 | --- | --- |
@@ -24,9 +24,10 @@ The repository's `content/` directory is a ready-to-open Obsidian vault where al
 
 - Open `content/` in Obsidian (**Open folder as vault → `portfolio/content`**)
 - **`content/pages/`** — Edit static site copy directly: `Home.md` (bio, social links, section labels), `About.md` (editorial intro + work/presentations), `Changelog.md`, `AMA.md`, `Stack.md` (Markdown table), and `Reading List.md` (Markdown table)
-- **`content/projects/*.md`** — One note per project (flip `published` tag to show/hide)
+- **`content/projects/*.md`** — One note per project (flip `published` tag to show/hide; projects with `liveUrl` link straight to the live app from the home, about, and nav lists while keeping `/projects/[slug]` for case-study notes)
 - **`content/writing/*.md`** — Long-form articles rendered at `/writing/[slug]`
 - **`content/til/*.md`** — Short engineering notes rendered at `/til`
+- Inline Markdown (`**bold**`, `*italic*`, `` `code` ``, `==highlight==`, `~~strike~~`, `[label](url)`) renders across all vault-backed pages, projects, TILs, changelog entries, AMA answers, stack notes, and reading notes.
 - **`content/assets/`** — Screenshots pasted in Obsidian (`![[diagram.png]]` auto-syncs into `public/images/writing/` during `predev` and `prebuild`)
 - **`content/templates/`** — Starter templates (`New Article.md`, `New Project.md`, `New TIL.md`)
 
@@ -76,7 +77,7 @@ Every push to `main` is gated twice before touching production:
 
 ## Live Spotify Listening on `/listening`
 
-`/listening` displays live `currently-playing` and `recently-played` tracks from Spotify Web API in a full-width album-artwork table (no personal Spotify profile link is exposed), while `/changelog` stays a dedicated minimal shipping log.
+`/listening` displays live `currently-playing` and `recently-played` tracks from Spotify Web API in a full-width album-artwork table (no personal Spotify profile link is exposed), while `/changelog` stays a dedicated minimal shipping log. The page itself builds statically (`force-static`) and refreshes through `/api/listening` with edge CDN caching (`Cache-Control: public, s-maxage=300, stale-while-revalidate=3600`) so it incurs zero Vercel ISR Writes.
 
 Configure locally in `.env.local` and run the one-time OAuth helper:
 

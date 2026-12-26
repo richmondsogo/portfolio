@@ -1,3 +1,4 @@
+import { InlineMarkdown } from "@/components/InlineMarkdown";
 import { LikeButton } from "@/components/LikeButton";
 import { PageTitle } from "@/components/ListComponents";
 import { createBreadcrumbJsonLd, createPageMetadata } from "@/lib/metadata";
@@ -66,7 +67,9 @@ export default function TilPage() {
                   )}
                 </div>
 
-                <p className="text-[16.5px] leading-[1.6] text-secondary">{entry.body}</p>
+                <p className="text-[16.5px] leading-[1.6] text-secondary">
+                  <InlineMarkdown text={entry.body} />
+                </p>
 
                 {entry.code && (
                   <pre className="overflow-x-auto rounded-lg border border-border bg-surface-container px-4 py-3 font-mono text-[13.5px] leading-[1.55] text-on-surface">

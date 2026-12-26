@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
+import { IBM_Plex_Mono, Inter } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { SiteShell } from "@/components/SiteShell";
@@ -7,11 +7,10 @@ import { SITE_URL } from "@/config/site";
 import { getAllProjects, getHomeContent } from "@/lib/vault";
 import "./globals.css";
 
-const ibmPlexSans = IBM_Plex_Sans({
+const inter = Inter({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
   display: "swap",
-  variable: "--font-ibm-plex-sans",
+  variable: "--font-inter",
 });
 
 const ibmPlexMono = IBM_Plex_Mono({
@@ -105,17 +104,21 @@ const SPECULATION_RULES = JSON.stringify({
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const includeDrafts = process.env.NODE_ENV === "development";
   const home = getHomeContent();
-  const navProjects = getAllProjects({ includeDrafts }).map(({ slug, name }) => ({ slug, name }));
+  const navProjects = getAllProjects({ includeDrafts }).map(({ slug, name, liveUrl }) => ({
+    slug,
+    name,
+    liveUrl,
+  }));
 
   return (
-    <html lang="en" className={`${ibmPlexSans.variable} ${ibmPlexMono.variable}`}>
+    <html lang="en" className={`${inter.variable} ${ibmPlexMono.variable} subpixel-antialiased`}>
       <head>
         <script
           type="speculationrules"
           dangerouslySetInnerHTML={{ __html: SPECULATION_RULES }}
         />
       </head>
-      <body className="antialiased">
+      <body>
         <SiteShell
           siteName={home.name}
           email={home.email}

@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import React, { useMemo, useState } from "react";
+import { InlineMarkdown } from "@/components/InlineMarkdown";
 import { LikeButton } from "@/components/LikeButton";
 import { STACK_PLATFORMS, type Platform, type StackItem } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -149,14 +150,14 @@ export function StackTable({ items }: { items: StackItem[] }) {
                     {item.name}
                   </a>
                   <p className="mt-0.5 text-sm leading-snug text-tertiary md:hidden">
-                    {item.description}
+                    <InlineMarkdown text={item.description} />
                   </p>
                 </div>
               </div>
 
               {/* Description column (desktop) */}
               <div className="hidden text-[15px] text-tertiary md:col-span-5 md:block">
-                {item.description}
+                <InlineMarkdown text={item.description} />
               </div>
 
               {/* Platforms column (desktop) */}

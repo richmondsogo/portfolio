@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 import { ColophonDivider } from "@/components/ColophonDivider";
 import { GitHubMark } from "@/components/Icons";
+import { InlineMarkdown } from "@/components/InlineMarkdown";
 import { PageTitle, Section, SectionHeading } from "@/components/ListComponents";
 import { SITE_URL } from "@/config/site";
 import { createBreadcrumbJsonLd, createPageMetadata } from "@/lib/metadata";
@@ -80,7 +81,9 @@ export default async function ProjectDetailPage({
 
           <PageTitle>{project.name}</PageTitle>
 
-          <p className="text-[19px] font-normal leading-[1.58] text-secondary">{project.summary}</p>
+          <p className="text-[19px] font-normal leading-[1.58] text-secondary">
+            <InlineMarkdown text={project.summary} />
+          </p>
 
           <div className="flex flex-wrap items-center gap-2.5 pt-2">
             {project.liveUrl && (
@@ -129,7 +132,9 @@ export default async function ProjectDetailPage({
 
         <Section>
           <SectionHeading>The friction</SectionHeading>
-          <p className="text-[17px] leading-[1.6] text-on-surface">{project.problem}</p>
+          <p className="text-[17px] leading-[1.6] text-on-surface">
+            <InlineMarkdown text={project.problem} />
+          </p>
         </Section>
 
         <Section>
@@ -140,7 +145,7 @@ export default async function ProjectDetailPage({
                 key={point}
                 className="border-l-2 border-border pl-4 text-[16.5px] leading-[1.6] text-on-surface"
               >
-                {point}
+                <InlineMarkdown text={point} />
               </li>
             ))}
           </ul>
@@ -150,7 +155,9 @@ export default async function ProjectDetailPage({
           <SectionHeading>Tradeoffs &amp; decisions</SectionHeading>
           <ul className="flex flex-col gap-3 text-[16.5px] leading-[1.6] text-secondary">
             {project.tradeoffs.map((item) => (
-              <li key={item}>• {item}</li>
+              <li key={item}>
+                • <InlineMarkdown text={item} />
+              </li>
             ))}
           </ul>
         </Section>

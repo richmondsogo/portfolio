@@ -1,7 +1,8 @@
-import React from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 import { ColophonDivider } from "@/components/ColophonDivider";
+import { InlineMarkdown } from "@/components/InlineMarkdown";
 import {
   List,
   ListItem,
@@ -26,49 +27,6 @@ export const metadata = createPageMetadata({
     "Background, SIWES industrial training at Krones LCS Center West Africa, Osun State University Computer Science coursework, and shipped software by Richmond Olorunsogo.",
   path: "/about",
 });
-
-function renderParagraphWithLinks(text: string): React.ReactNode[] {
-  const nodes: React.ReactNode[] = [];
-  const linkRegex = /\[([^\]]+)\]\(([^)]+)\)/g;
-  let lastIndex = 0;
-  let match: RegExpExecArray | null;
-  let idx = 0;
-
-  while ((match = linkRegex.exec(text)) !== null) {
-    if (match.index > lastIndex) {
-      nodes.push(text.slice(lastIndex, match.index));
-    }
-    const label = match[1];
-    const href = match[2];
-    if (href.startsWith("/")) {
-      nodes.push(
-        <Link key={`link-${idx}`} href={href} className="link-body">
-          {label}
-        </Link>
-      );
-    } else {
-      nodes.push(
-        <a
-          key={`link-${idx}`}
-          href={href}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="link-body"
-        >
-          {label}
-        </a>
-      );
-    }
-    idx += 1;
-    lastIndex = match.index + match[0].length;
-  }
-
-  if (lastIndex < text.length) {
-    nodes.push(text.slice(lastIndex));
-  }
-
-  return nodes;
-}
 
 export default function AboutPage() {
   const includeDrafts = process.env.NODE_ENV === "development";
@@ -109,7 +67,7 @@ export default function AboutPage() {
               key={i}
               className="text-[19px] font-normal leading-[1.6] tracking-[-0.01em] text-secondary text-pretty sm:text-[20px]"
             >
-              {renderParagraphWithLinks(paragraph)}
+              <InlineMarkdown text={paragraph} />
             </p>
           ))}
 
@@ -131,7 +89,9 @@ export default function AboutPage() {
                     {item.period}
                   </span>
                 </div>
-                <p className="text-base leading-[1.6] text-secondary">{item.summary}</p>
+                <p className="text-base leading-[1.6] text-secondary">
+                  <InlineMarkdown text={item.summary} />
+                </p>
               </li>
             ))}
           </ul>
@@ -144,12 +104,21 @@ export default function AboutPage() {
             {projects.map((project) => (
               <ListItem
                 key={project.slug}
-                href={`/projects/${project.slug}`}
+                href={project.liveUrl || `/projects/${project.slug}`}
                 className="flex-col items-start gap-0 sm:flex-row sm:items-baseline sm:gap-2.5"
               >
-                <ListItemLabel className="shrink-0">{project.name}</ListItemLabel>
+                <ListItemLabel className="inline-flex shrink-0 items-center gap-1">
+                  <span>{project.name}</span>
+                  {project.liveUrl && (
+                    <ArrowUpRight
+                      weight="bold"
+                      className="h-3.5 w-3.5 text-quaternary transition-[transform,color] duration-150 group-hover/list-item:translate-x-[1.5px] group-hover/list-item:-translate-y-[1.5px] group-hover/list-item:text-on-surface"
+                      aria-hidden="true"
+                    />
+                  )}
+                </ListItemLabel>
                 <ListItemSubLabel className="flex-1 text-[16.5px] sm:truncate">
-                  {project.tagline}
+                  <InlineMarkdown text={project.tagline} allowLinks={false} />
                 </ListItemSubLabel>
               </ListItem>
             ))}

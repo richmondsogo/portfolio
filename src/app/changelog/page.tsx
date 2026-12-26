@@ -1,4 +1,5 @@
 import { ColophonDivider } from "@/components/ColophonDivider";
+import { InlineMarkdown } from "@/components/InlineMarkdown";
 import { PageTitle } from "@/components/ListComponents";
 import { createBreadcrumbJsonLd, createPageMetadata } from "@/lib/metadata";
 import { getChangelogEntries, getHomeContent } from "@/lib/vault";
@@ -43,7 +44,9 @@ export default function ChangelogPage() {
                 </time>
               </div>
               <h2 className="text-lg font-medium leading-[1.45] text-on-surface">{entry.title}</h2>
-              <p className="text-[15.5px] leading-[1.58] text-secondary">{entry.detail}</p>
+              <p className="text-[15.5px] leading-[1.58] text-secondary">
+                <InlineMarkdown text={entry.detail} />
+              </p>
             </li>
           ))}
         </ol>

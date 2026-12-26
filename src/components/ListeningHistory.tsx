@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import type { SpotifyTrack } from "@/lib/spotify";
 
 function AlbumArtwork({
@@ -34,7 +34,26 @@ function AlbumArtwork({
   );
 }
 
-export function ListeningHistory({ tracks }: { tracks: SpotifyTrack[] }) {
+export function ListeningHistory({ initialTracks }: { initialTracks: SpotifyTrack[] }) {
+  const [tracks, setTracks] = useState<SpotifyTrack[]>(initialTracks);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/listening")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { tracks?: SpotifyTrack[] } | null) => {
+        if (active && Array.isArray(data?.tracks) && data.tracks.length > 0) {
+          setTracks(data.tracks);
+        }
+      })
+      .catch(() => {
+        // Keep initial build-time tracks on network failure
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   if (tracks.length === 0) {
     return (
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-3 px-6 py-20">
@@ -48,13 +67,13 @@ export function ListeningHistory({ tracks }: { tracks: SpotifyTrack[] }) {
     <main className="flex w-full flex-1 flex-col pb-16">
       <h1 className="sr-only">Listening</h1>
 
-      {/* Sticky Desktop Table Header (matches briOS ListeningHistory) */}
+      {/* Sticky Desktop Table Header */}
       <div className="sticky top-14 z-10 hidden border-b border-border-subtle bg-surface-dim md:block dark:bg-[#0a0a0a]">
         <div className="flex items-center gap-4 px-4 py-2 text-sm font-medium text-tertiary">
           <div className="min-w-[200px] flex-1 text-left">Song</div>
           <div className="min-w-[150px] flex-1 text-left">Artist</div>
           <div className="min-w-[150px] flex-1 text-left">Album</div>
-          <div className="min-w-[124px] text-left">Played</div>
+          <div className="min-w-[132px] text-left">Played</div>
         </div>
       </div>
 
@@ -112,7 +131,7 @@ export function ListeningHistory({ tracks }: { tracks: SpotifyTrack[] }) {
                       className="inline-block h-2 w-2 rounded-full bg-emerald-500"
                       aria-hidden="true"
                     />
-                    <span className="text-on-surface">Now playing</span>
+                    <span className="font-sans text-on-surface">Now playing</span>
                   </>
                 ) : (
                   <time dateTime={track.playedAtIso}>{track.playedAt}</time>

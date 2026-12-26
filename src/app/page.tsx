@@ -1,7 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
-import { CaretRight } from "@phosphor-icons/react/dist/ssr";
+import { ArrowUpRight, CaretRight } from "@phosphor-icons/react/dist/ssr";
 import { ColophonDivider } from "@/components/ColophonDivider";
+import { InlineMarkdown } from "@/components/InlineMarkdown";
 import {
   List,
   ListItem,
@@ -67,7 +68,7 @@ export default function HomePage() {
           </h1>
 
           <p className="mt-3 text-[19px] font-normal leading-[1.58] tracking-[-0.01em] text-secondary text-pretty sm:text-[20px]">
-            {home.bio}
+            <InlineMarkdown text={home.bio} />
           </p>
 
           <SocialLinks links={home.links} email={home.email} size="lg" className="mt-8" />
@@ -113,12 +114,21 @@ export default function HomePage() {
             {projects.map((project) => (
               <ListItem
                 key={project.slug}
-                href={`/projects/${project.slug}`}
+                href={project.liveUrl || `/projects/${project.slug}`}
                 className="flex-col items-start gap-0 sm:flex-row sm:items-baseline sm:gap-2.5"
               >
-                <ListItemLabel className="shrink-0">{project.name}</ListItemLabel>
+                <ListItemLabel className="inline-flex shrink-0 items-center gap-1">
+                  <span>{project.name}</span>
+                  {project.liveUrl && (
+                    <ArrowUpRight
+                      weight="bold"
+                      className="h-3.5 w-3.5 text-quaternary transition-[transform,color] duration-150 group-hover/list-item:translate-x-[1.5px] group-hover/list-item:-translate-y-[1.5px] group-hover/list-item:text-on-surface"
+                      aria-hidden="true"
+                    />
+                  )}
+                </ListItemLabel>
                 <ListItemSubLabel className="flex-1 text-[16.5px] sm:truncate">
-                  {project.tagline}
+                  <InlineMarkdown text={project.tagline} allowLinks={false} />
                 </ListItemSubLabel>
               </ListItem>
             ))}

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { InlineMarkdown } from "@/components/InlineMarkdown";
 import { LikeButton } from "@/components/LikeButton";
 import type { AmaItem } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -93,7 +94,9 @@ export function AmaSplitView({ items, email }: { items: AmaItem[]; email: string
           </h1>
         </div>
 
-        <p className="max-w-[62ch] text-[17px] leading-[1.65] text-secondary">{current.answer}</p>
+        <p className="max-w-[62ch] text-[17px] leading-[1.65] text-secondary">
+          <InlineMarkdown text={current.answer} />
+        </p>
 
         <div className="pt-1">
           <LikeButton

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { ArrowUpRight } from "@phosphor-icons/react";
 import type { NavProject, SiteLinks } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { MenuMorphIcon } from "./Icons";
@@ -101,7 +102,8 @@ export function SiteShell({
     [pathname]
   );
 
-  const showBreadcrumb = !isHome || menuOpen;
+  // Matches briOS GlobalTopBar: breadcrumb stays completely stable when opening/closing the menu
+  const showBreadcrumb = !isHome;
 
   return (
     <div className="min-h-dvh flex flex-col bg-surface text-on-surface">
@@ -134,7 +136,7 @@ export function SiteShell({
             >
               {siteName}
             </Link>
-            {breadcrumb && !menuOpen && (
+            {breadcrumb && (
               <span
                 key={breadcrumb.label}
                 className="breadcrumb-enter inline-flex min-w-0 items-center gap-1"
@@ -148,6 +150,7 @@ export function SiteShell({
                 <Link
                   href={breadcrumb.href}
                   aria-current="page"
+                  onClick={() => setMenuOpen(false)}
                   className="truncate p-2 text-[15px] font-medium text-on-surface transition-opacity hover:opacity-75"
                 >
                   {breadcrumb.label}
@@ -209,6 +212,25 @@ export function SiteShell({
                   );
                 })}
                 {projects.map((project) => {
+                  if (project.liveUrl) {
+                    return (
+                      <a
+                        key={project.slug}
+                        href={project.liveUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => setMenuOpen(false)}
+                        className="group inline-flex w-fit items-center gap-1.5 py-1.5 text-xl font-semibold tracking-[-0.02em] text-tertiary transition-colors hover:text-on-surface"
+                      >
+                        <span>{project.name}</span>
+                        <ArrowUpRight
+                          weight="bold"
+                          className="external-arrow h-4 w-4 text-quaternary group-hover:text-on-surface"
+                          aria-hidden="true"
+                        />
+                      </a>
+                    );
+                  }
                   const href = `/projects/${project.slug}`;
                   const active = isNavActive(href);
                   return (

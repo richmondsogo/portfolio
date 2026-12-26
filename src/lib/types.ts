@@ -134,4 +134,5 @@ export interface Project {
 export interface NavProject {
   slug: string;
   name: string;
+  liveUrl?: string;
 }

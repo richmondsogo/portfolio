@@ -45,7 +45,6 @@ interface SpotifyCurrentlyPlayingResponse {
 
 function pickAlbumImage(images?: SpotifyApiImage[]): string | undefined {
   if (!images || images.length === 0) return undefined;
-  // Prefer medium ~300px cover for crisp 32px/48px Retina thumbnails, fallback to first available
   const medium = images.find((img) => img.url && img.width && img.width >= 120 && img.width <= 400);
   return medium?.url || images[0]?.url;
 }
@@ -81,7 +80,7 @@ async function getSpotifyAccessToken(): Promise<string | null> {
       grant_type: "refresh_token",
       refresh_token: refreshToken,
     }),
-    next: { revalidate: 300 },
+    cache: "no-store",
   });
 
   if (!response.ok) return null;
@@ -98,11 +97,11 @@ export async function getRecentSpotifyTracks(): Promise<SpotifyTrack[]> {
     const [nowPlayingRes, recentRes] = await Promise.all([
       fetch("https://api.spotify.com/v1/me/player/currently-playing", {
         headers,
-        next: { revalidate: 120 },
+        cache: "no-store",
       }),
       fetch("https://api.spotify.com/v1/me/player/recently-played?limit=50", {
         headers,
-        next: { revalidate: 300 },
+        cache: "no-store",
       }),
     ]);
 
@@ -132,7 +131,6 @@ export async function getRecentSpotifyTracks(): Promise<SpotifyTrack[]> {
         const track = item.track;
         if (!track?.name) continue;
         const key = track.id || track.name;
-        // Avoid duplicating the exact currently playing song at index 0
         if (idx === 0 && nowPlayingId && key === nowPlayingId) continue;
         tracks.push({
           id: `${key}-${item.played_at ?? idx}`,

@@ -2,8 +2,11 @@ import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
 import { compileMDX } from "next-mdx-remote/rsc";
+import React from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import remarkGfm from "remark-gfm";
 import { describe, expect, it } from "vitest";
+import { InlineMarkdown } from "@/components/InlineMarkdown";
 import { Callout } from "@/components/mdx/Callout";
 import {
   extractDisplayTags,
@@ -118,6 +121,35 @@ describe("Obsidian MDX preprocessing & production safety", () => {
     });
 
     expect(compiled.content).toBeTruthy();
+  });
+
+  it("renders inline Markdown tokens across vault pages and blocks unsafe links", () => {
+    const html = renderToStaticMarkup(
+      React.createElement(InlineMarkdown, {
+        text: "Change site to **Nigeria**, check `EXPLAIN`, ==highlight==, ~~old~~, [Daybreak](https://daybreak-reader.vercel.app), and [bad](javascript:alert(1)).",
+      })
+    );
+
+    expect(html).toContain("<strong");
+    expect(html).toContain(">Nigeria</strong>");
+    expect(html).toContain("<code");
+    expect(html).toContain(">EXPLAIN</code>");
+    expect(html).toContain("<mark");
+    expect(html).toContain(">highlight</mark>");
+    expect(html).toContain("<del");
+    expect(html).toContain(">old</del>");
+    expect(html).toContain('href="https://daybreak-reader.vercel.app"');
+    expect(html).not.toContain("javascript:");
+
+    const noLinksHtml = renderToStaticMarkup(
+      React.createElement(InlineMarkdown, {
+        text: "See [Canji](https://canji-nu.vercel.app) for **prices**.",
+        allowLinks: false,
+      })
+    );
+    expect(noLinksHtml).not.toContain("<a ");
+    expect(noLinksHtml).toContain("Canji");
+    expect(noLinksHtml).toContain(">prices</strong>");
   });
 });
 

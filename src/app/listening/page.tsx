@@ -3,7 +3,9 @@ import { createBreadcrumbJsonLd, createPageMetadata } from "@/lib/metadata";
 import { getRecentSpotifyTracks } from "@/lib/spotify";
 import { getHomeContent } from "@/lib/vault";
 
-export const revalidate = 300;
+// Pure static shell at build time (ZERO Vercel ISR Writes!).
+// ListeningHistory refreshes live tracks through CDN-cached /api/listening (s-maxage=300).
+export const dynamic = "force-static";
 
 export const metadata = createPageMetadata({
   title: "Listening",
@@ -13,7 +15,7 @@ export const metadata = createPageMetadata({
 
 export default async function ListeningPage() {
   const home = getHomeContent();
-  const tracks = await getRecentSpotifyTracks();
+  const initialTracks = await getRecentSpotifyTracks();
   const breadcrumbJsonLd = createBreadcrumbJsonLd([
     { name: home.name, path: "/" },
     { name: "Listening", path: "/listening" },
@@ -25,7 +27,7 @@ export default async function ListeningPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
-      <ListeningHistory tracks={tracks} />
+      <ListeningHistory initialTracks={initialTracks} />
     </>
   );
 }

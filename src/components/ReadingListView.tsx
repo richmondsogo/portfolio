@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import React, { useMemo, useState } from "react";
+import { InlineMarkdown } from "@/components/InlineMarkdown";
 import { READING_TOPICS, type ReadingItem, type ReadingTopic } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -181,7 +182,9 @@ export function ReadingListView({ items }: { items: ReadingItem[] }) {
                   </a>
                   <span className="text-sm text-secondary">{item.authors}</span>
                   {item.note && (
-                    <p className="pt-0.5 text-xs leading-relaxed text-tertiary">{item.note}</p>
+                    <p className="pt-0.5 text-xs leading-relaxed text-tertiary">
+                      <InlineMarkdown text={item.note} />
+                    </p>
                   )}
                   <div className="pt-1">
                     <span className="inline-block rounded-md bg-surface-container px-2 py-0.5 text-xs font-medium text-secondary">

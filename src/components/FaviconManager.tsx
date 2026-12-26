@@ -12,32 +12,30 @@ type FaviconState =
   | "spin-2"
   | "spin-3";
 
-// Exact 8-ray metaball spark path (matches src/app/icon.svg and public/favicons/default.svg)
-const SPARK_PATH =
-  "M 30.41 3.64 Q 32 2.4 33.59 3.64 C 33.98 14.61 35.37 19.09 37.02 20.44 C 38.9 20.58 42.08 19.32 46.29 15.83 Q 48.12 15.88 48.17 17.71 C 44.68 21.92 43.42 25.1 43.56 26.98 C 44.91 28.63 49.39 30.02 60.36 30.41 Q 61.6 32 60.36 33.59 C 49.39 33.98 44.91 35.37 43.56 37.02 C 43.42 38.9 44.68 42.08 48.17 46.29 Q 48.12 48.12 46.29 48.17 C 42.08 44.68 38.9 43.42 37.02 43.56 C 35.37 44.91 33.98 49.39 33.59 60.36 Q 32 61.6 30.41 60.36 C 30.02 49.39 28.63 44.91 26.98 43.56 C 25.1 43.42 21.92 44.68 17.71 48.17 Q 15.88 48.12 15.83 46.29 C 19.32 42.08 20.58 38.9 20.44 37.02 C 19.09 35.37 14.61 33.98 3.64 33.59 Q 2.4 32 3.64 30.41 C 14.61 30.02 19.09 28.63 20.44 26.98 C 20.58 25.1 19.32 21.92 15.83 17.71 Q 15.88 15.88 17.71 15.83 C 21.92 19.32 25.1 20.58 26.98 20.44 C 28.63 19.09 30.02 14.61 30.41 3.64 Z";
-
-const INACTIVE_RAYS =
+// 8-spoke radial starburst (matches src/app/icon.svg and public/favicons/*.svg)
+const SPOKES =
   '<line x1="32" y1="15.5" x2="32" y2="3"/><line x1="42.96" y1="21.04" x2="50.53" y2="13.47"/><line x1="48.5" y1="32" x2="61" y2="32"/><line x1="42.96" y1="42.96" x2="50.53" y2="50.53"/><line x1="32" y1="48.5" x2="32" y2="61"/><line x1="21.04" y1="42.96" x2="13.47" y2="50.53"/><line x1="15.5" y1="32" x2="3" y2="32"/><line x1="21.04" y1="21.04" x2="13.47" y2="13.47"/>';
 
 const SPIN_SEQUENCE: FaviconState[] = ["spin-1", "spin-2", "spin-3"];
 
 function buildFaviconDataUri(state: FaviconState, dark: boolean): string {
-  let svg: string;
-
-  if (state === "inactive") {
-    const color = dark ? "#A4ABB8" : "#8C92A4";
-    svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="4.2" fill="${color}"/><g stroke="${color}" stroke-width="3.6" stroke-linecap="round">${INACTIVE_RAYS}</g></svg>`;
-  } else {
-    const rotateDeg =
-      state === "listening" || state === "not-found" || state === "spin-2"
-        ? 45
-        : state === "spin-1"
-          ? 22.5
+  const rotateDeg =
+    state === "listening" || state === "not-found"
+      ? 22.5
+      : state === "spin-1"
+        ? 15
+        : state === "spin-2"
+          ? 30
           : state === "spin-3"
-            ? 67.5
+            ? 45
             : 0;
-    const color =
-      state === "not-found"
+
+  const color =
+    state === "inactive"
+      ? dark
+        ? "#A4ABB8"
+        : "#8C92A4"
+      : state === "not-found"
         ? dark
           ? "#FB7185"
           : "#E11D48"
@@ -48,9 +46,9 @@ function buildFaviconDataUri(state: FaviconState, dark: boolean): string {
           : dark
             ? "#8B5CF6"
             : "#7A3BF2";
-    const transform = rotateDeg ? ` transform="rotate(${rotateDeg} 32 32)"` : "";
-    svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"><path fill="${color}"${transform} d="${SPARK_PATH}"/></svg>`;
-  }
+
+  const transform = rotateDeg ? ` transform="rotate(${rotateDeg} 32 32)"` : "";
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"><g${transform}><circle cx="32" cy="32" r="4.4" fill="${color}"/><g stroke="${color}" stroke-width="4.2" stroke-linecap="round">${SPOKES}</g></g></svg>`;
 
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
@@ -151,7 +149,7 @@ export function FaviconManager() {
         return;
       }
 
-      // Smooth 90-degree symmetry quarter-turn shimmer across 3 frames
+      // Smooth 45-degree 8-fold symmetry shimmer across 3 frames
       SPIN_SEQUENCE.forEach((frame, idx) => {
         spinTimersRef.current.push(
           window.setTimeout(() => {

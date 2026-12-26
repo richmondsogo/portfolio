@@ -1,124 +1,124 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import React, { useEffect, useRef, useState } from "react";
-import { PageTitle } from "@/components/ListComponents";
+import { usePathname } from "next/navigation";
+import React, { useEffect, useState } from "react";
+import {
+  List,
+  ListItem,
+  ListItemLabel,
+  ListItemSubLabel,
+  PageTitle,
+  Section,
+  SectionHeading,
+} from "@/components/ListComponents";
 
-const TAUNTS = [
-  "Nothing here. You typed that yourself.",
-  "Nice try.",
-  "Still not a real page.",
-  "You're really committed to this.",
-  "There is literally nothing back there.",
-  "Okay fine. You win. Click it.",
+const RECOVERY_ROUTES = [
+  { href: "/", label: "Home", description: "Start from the top" },
+  { href: "/projects", label: "Projects", description: "Things I've built" },
+  { href: "/writing", label: "Writing", description: "Notes and essays" },
+  { href: "/listening", label: "Listening", description: "What's been on repeat" },
 ] as const;
 
-export function NotFoundInteractive() {
-  const router = useRouter();
-  const [dodges, setDodges] = useState(0);
-  const [offset, setOffset] = useState({ x: 0, y: 0 });
-  const [caught, setCaught] = useState(false);
-  const lastMoveRef = useRef(0);
+export function NotFoundInteractive({ emailHref }: { emailHref: string }) {
+  const pathname = usePathname();
+  const [fixedIcon, setFixedIcon] = useState(false);
 
   useEffect(() => {
-    window.dispatchEvent(new CustomEvent("portfolio:not-found", { detail: true }));
+    window.dispatchEvent(new CustomEvent("portfolio:not-found", { detail: !fixedIcon }));
     return () => {
       window.dispatchEvent(new CustomEvent("portfolio:not-found", { detail: false }));
     };
-  }, []);
+  }, [fixedIcon]);
 
-  const surrendered = dodges >= TAUNTS.length - 1;
-  const subtitle = caught
-    ? "It was just the homepage the whole time."
-    : TAUNTS[Math.min(dodges, TAUNTS.length - 1)];
-
-  function dodge() {
-    if (surrendered || caught) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setDodges((d) => d + 1);
-      return;
-    }
-
-    const now = Date.now();
-    if (now - lastMoveRef.current < 90) return;
-    lastMoveRef.current = now;
-
-    const nextCount = dodges + 1;
-    setDodges(nextCount);
-
-    if (nextCount >= TAUNTS.length - 1) {
-      setOffset({ x: 0, y: 0 });
-      return;
-    }
-
-    const angle = Math.random() * Math.PI * 2;
-    const radiusX = 72 + Math.random() * 68;
-    const radiusY = 38 + Math.random() * 44;
-    setOffset({
-      x: Math.round(Math.cos(angle) * radiusX),
-      y: Math.round(Math.sin(angle) * radiusY),
-    });
-  }
-
-  function handleSecretClick() {
-    if (!surrendered) {
-      dodge();
-      return;
-    }
-    setCaught(true);
-    window.setTimeout(() => {
-      router.push("/");
-    }, 850);
-  }
+  const displayPath = pathname || "/";
 
   return (
-    <main className="flex flex-1 flex-col items-center justify-center overflow-hidden px-6 py-24 text-center">
-      <div className="flex max-w-md flex-col items-center gap-4">
+    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-16 px-6 py-16 leading-[1.6] sm:py-24">
+      <Section className="gap-0">
+        <button
+          type="button"
+          onClick={() => setFixedIcon((prev) => !prev)}
+          aria-pressed={fixedIcon}
+          aria-label={fixedIcon ? "Break the icon again" : "Straighten the crooked icon"}
+          title={fixedIcon ? "Icon aligned" : "One spoke is loose"}
+          className="pressable -ml-2 mb-6 inline-flex h-11 w-11 items-center justify-center rounded-full text-[#E11D48] transition-colors duration-200 hover:bg-surface-container dark:text-[#FB7185] data-[fixed=true]:text-[#7A3BF2] dark:data-[fixed=true]:text-[#8B5CF6]"
+          data-fixed={fixedIcon}
+        >
+          <svg
+            viewBox="0 0 64 64"
+            fill="none"
+            overflow="visible"
+            className="h-7 w-7 transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none"
+            style={{ transform: fixedIcon ? "rotate(45deg)" : "rotate(0deg)" }}
+            aria-hidden="true"
+          >
+            <circle cx="32" cy="32" r="4.4" fill="currentColor" />
+            <g stroke="currentColor" strokeWidth="4.2" strokeLinecap="round">
+              <line x1="32" y1="15.5" x2="32" y2="3" />
+              <line x1="42.96" y1="21.04" x2="50.53" y2="13.47" />
+              <line x1="48.5" y1="32" x2="61" y2="32" />
+              <line
+                x1="42.96"
+                y1="42.96"
+                x2="50.53"
+                y2="50.53"
+                className="transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none"
+                style={{
+                  transformOrigin: "43px 43px",
+                  transform: fixedIcon ? "translate(0px, 0px) rotate(0deg)" : "translate(3px, 5px) rotate(24deg)",
+                }}
+              />
+              <line x1="32" y1="48.5" x2="32" y2="61" />
+              <line x1="21.04" y1="42.96" x2="13.47" y2="50.53" />
+              <line x1="15.5" y1="32" x2="3" y2="32" />
+              <line x1="21.04" y1="21.04" x2="13.47" y2="13.47" />
+            </g>
+          </svg>
+        </button>
+
         <PageTitle className="tabular-nums">404</PageTitle>
 
-        <p
-          key={subtitle}
-          className="min-h-[1.6em] text-[18.5px] leading-[1.6] text-secondary text-pretty"
-        >
-          {subtitle}
+        <p className="mt-4 text-[18.5px] leading-[1.6] text-secondary text-pretty">
+          <code className="rounded bg-surface-container px-1.5 py-0.5 font-mono text-[0.86em] text-on-surface [overflow-wrap:anywhere]">
+            {displayPath}
+          </code>{" "}
+          isn&apos;t a real page. If you followed a link here, that&apos;s on me; if you typed it
+          yourself, bold guess.
         </p>
 
-        <div className="mt-4 flex flex-wrap items-center justify-center gap-4">
-          <Link
-            href="/"
-            className="pressable inline-flex h-10 items-center rounded-lg bg-primary px-4 text-sm font-medium text-on-primary hover:bg-primary-hover"
-          >
-            Go home
-          </Link>
+        {fixedIcon && (
+          <p className="mt-3 text-[15px] text-tertiary">
+            You fixed the icon. The page is still gone.
+          </p>
+        )}
+      </Section>
 
-          <button
-            type="button"
-            onPointerEnter={(e) => {
-              if (e.pointerType === "mouse") dodge();
-            }}
-            onClick={handleSecretClick}
-            style={{
-              transform: `translate3d(${offset.x}px, ${offset.y}px, 0)`,
-            }}
-            className="inline-flex h-10 items-center rounded-lg border border-border bg-surface px-4 text-sm font-medium text-secondary transition-[transform,color,background-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-surface-container hover:text-on-surface"
-          >
-            {caught ? "Redirecting..." : surrendered ? "Open secret page" : "Fix this page"}
-          </button>
-        </div>
+      <Section aria-labelledby="not-found-routes">
+        <SectionHeading id="not-found-routes">Somewhere real</SectionHeading>
 
-        <div className="pt-4 text-sm text-quaternary">
-          <Link href="/projects" className="link-body text-tertiary">
-            Projects
-          </Link>
-          <span className="mx-2.5" aria-hidden="true">
-            ·
-          </span>
-          <Link href="/writing" className="link-body text-tertiary">
-            Writing
-          </Link>
-        </div>
-      </div>
+        <List>
+          {RECOVERY_ROUTES.map((route) => (
+            <ListItem
+              key={route.href}
+              href={route.href}
+              className="flex-col items-start gap-0 sm:flex-row sm:items-baseline sm:gap-2.5"
+            >
+              <ListItemLabel className="shrink-0">{route.label}</ListItemLabel>
+              <ListItemSubLabel className="flex-1 text-[16.5px] sm:truncate">
+                {route.description}
+              </ListItemSubLabel>
+            </ListItem>
+          ))}
+        </List>
+      </Section>
+
+      <p className="pt-2 text-[15px] text-tertiary">
+        Think a link is actually broken?{" "}
+        <a href={emailHref} className="link-body text-secondary">
+          Send me an email
+        </a>
+        .
+      </p>
     </main>
   );
 }

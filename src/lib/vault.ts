@@ -7,7 +7,9 @@ import {
   STACK_PLATFORMS,
   type AboutContent,
   type AmaItem,
+  type ChangelogContent,
   type ChangelogEntry,
+  type ChangelogNoteSection,
   type ExperienceItem,
   type HomeContent,
   type HomeSectionLink,
@@ -246,17 +248,53 @@ export function getProjectBySlug(
   return getAllProjects(options).find((p) => p.slug === slug);
 }
 
-export function getChangelogEntries(): ChangelogEntry[] {
-  const { content } = readMarkdownFile(path.join(PAGES_DIR, "Changelog.md"));
+export function getChangelogContent(): ChangelogContent {
+  const { data, content } = readMarkdownFile(path.join(PAGES_DIR, "Changelog.md"));
   const sections = parseHeadingSections(content);
 
-  return sections.map((sec, idx) => {
+  const intro: string[] = Array.isArray(data.intro)
+    ? data.intro.map((p) => String(p).trim()).filter(Boolean)
+    : [];
+
+  const closing: ChangelogNoteSection[] = Array.isArray(data.closing)
+    ? data.closing
+        .map((item) => {
+          const obj = (item || {}) as Record<string, unknown>;
+          const rawParagraphs = Array.isArray(obj.paragraphs)
+            ? obj.paragraphs
+            : typeof obj.body === "string"
+              ? [obj.body]
+              : [];
+          return {
+            title: String(obj.title || "").trim(),
+            paragraphs: rawParagraphs.map((p) => String(p).trim()).filter(Boolean),
+          };
+        })
+        .filter((s) => s.title && s.paragraphs.length > 0)
+    : [];
+
+  const entries: ChangelogEntry[] = sections.map((sec, idx) => {
     const lines = sec.body.split(/\r?\n/);
     const metaLine = (lines[0] || "").trim();
     const parts = metaLine.split("|").map((p) => p.trim());
-    const isoDate = parts[0] || "2026-12-01";
-    const project = parts[1] || "Update";
-    const repo = parts[2] || undefined;
+    const rawDate = parts[0] || "2026";
+    const category = parts[1] || "Update";
+    const explicitYear = parts[2] || "";
+    const repo = parts[3] || undefined;
+
+    const isIso = /^\d{4}-\d{2}-\d{2}$/.test(rawDate);
+    const inferredYear =
+      explicitYear ||
+      (rawDate.match(/\b(20\d{2})\b/)?.[1] ?? "2026");
+
+    const dateLabel = isIso
+      ? new Date(`${rawDate}T00:00:00Z`).toLocaleDateString("en-US", {
+          month: "long",
+          day: "numeric",
+          timeZone: "UTC",
+        })
+      : rawDate;
+
     const detail = lines
       .slice(1)
       .join("\n")
@@ -264,15 +302,22 @@ export function getChangelogEntries(): ChangelogEntry[] {
       .replace(/\r?\n+/g, " ");
 
     return {
-      id: `${slugify(project)}-${isoDate}-${idx}`,
-      date: formatShortDate(isoDate),
-      isoDate,
-      project,
+      id: `${slugify(sec.heading).slice(0, 40)}-${idx}`,
+      year: inferredYear,
+      date: dateLabel,
+      ...(isIso ? { isoDate: rawDate } : {}),
+      category,
       ...(repo ? { repo } : {}),
       title: sec.heading,
       detail,
     };
   });
+
+  return { intro, entries, closing };
+}
+
+export function getChangelogEntries(): ChangelogEntry[] {
+  return getChangelogContent().entries;
 }
 
 export function getAmaItems(): AmaItem[] {

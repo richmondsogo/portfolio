@@ -25,44 +25,37 @@ export function ReadingListView({ items }: { items: ReadingItem[] }) {
     <main className="w-full flex-1 pb-20">
       <h1 className="sr-only">Reading List</h1>
 
-      {/* Filter & View Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border px-4 py-3">
+      {/* Quiet Underline Filter Tabs (zero clumsy pills on mobile) */}
+      <div className="flex items-center justify-between gap-4 border-b border-border-subtle px-4">
         <div
-          className="flex flex-wrap items-center gap-2"
+          className="flex items-center gap-5 overflow-x-auto"
           role="tablist"
           aria-label="Filter by topic"
         >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={topic === "all"}
-            onClick={() => setTopic("all")}
-            className={cn(
-              "pressable rounded-full px-3 py-1 text-xs font-medium",
-              topic === "all"
-                ? "bg-primary text-on-primary"
-                : "bg-surface-container text-secondary hover:text-on-surface"
-            )}
-          >
-            All
-          </button>
-          {READING_TOPICS.map((t) => {
-            const active = topic === t;
+          {(["all", ...READING_TOPICS] as const).map((entry) => {
+            const active = topic === entry;
+            const label = entry === "all" ? "All" : entry;
             return (
               <button
-                key={t}
+                key={entry}
                 type="button"
                 role="tab"
                 aria-selected={active}
-                onClick={() => setTopic(t)}
+                onClick={() => setTopic(entry)}
                 className={cn(
-                  "pressable rounded-full px-3 py-1 text-xs font-medium",
+                  "relative shrink-0 py-3 text-sm transition-colors",
                   active
-                    ? "bg-primary text-on-primary"
-                    : "bg-surface-container text-secondary hover:text-on-surface"
+                    ? "font-medium text-on-surface"
+                    : "text-quaternary hover:text-secondary"
                 )}
               >
-                {t}
+                {label}
+                {active && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-x-0 bottom-0 h-[1.5px] bg-on-surface"
+                  />
+                )}
               </button>
             );
           })}
@@ -70,7 +63,7 @@ export function ReadingListView({ items }: { items: ReadingItem[] }) {
 
         {hasCovers && (
           <div
-            className="inline-flex items-center rounded-lg border border-border bg-surface p-0.5"
+            className="flex shrink-0 items-center gap-3 text-sm"
             role="group"
             aria-label="Layout view"
           >
@@ -79,10 +72,10 @@ export function ReadingListView({ items }: { items: ReadingItem[] }) {
               onClick={() => setView("list")}
               aria-pressed={activeView === "list"}
               className={cn(
-                "rounded-md px-2.5 py-1 text-xs font-medium transition-colors",
+                "transition-colors",
                 activeView === "list"
-                  ? "bg-surface-container text-on-surface"
-                  : "text-secondary hover:text-on-surface"
+                  ? "font-medium text-on-surface"
+                  : "text-quaternary hover:text-secondary"
               )}
             >
               List
@@ -92,10 +85,10 @@ export function ReadingListView({ items }: { items: ReadingItem[] }) {
               onClick={() => setView("grid")}
               aria-pressed={activeView === "grid"}
               className={cn(
-                "rounded-md px-2.5 py-1 text-xs font-medium transition-colors",
+                "transition-colors",
                 activeView === "grid"
-                  ? "bg-surface-container text-on-surface"
-                  : "text-secondary hover:text-on-surface"
+                  ? "font-medium text-on-surface"
+                  : "text-quaternary hover:text-secondary"
               )}
             >
               Grid

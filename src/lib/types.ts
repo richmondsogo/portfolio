@@ -1,6 +1,6 @@
-export type Platform = "Windows" | "Web" | "CLI" | "Physical";
+export type Platform = "Windows" | "Web" | "CLI" | "iOS" | "Physical";
 
-export const STACK_PLATFORMS: Platform[] = ["Windows", "Web", "CLI", "Physical"];
+export const STACK_PLATFORMS: Platform[] = ["Windows", "Web", "CLI", "iOS", "Physical"];
 
 export interface StackItem {
   id: string;
@@ -48,12 +48,24 @@ export interface AmaItem {
 
 export interface ChangelogEntry {
   id: string;
+  year: string;
   date: string;
-  isoDate: string;
-  project: string;
+  isoDate?: string;
+  category: string;
   repo?: string;
   title: string;
   detail: string;
+}
+
+export interface ChangelogNoteSection {
+  title: string;
+  paragraphs: string[];
+}
+
+export interface ChangelogContent {
+  intro: string[];
+  entries: ChangelogEntry[];
+  closing: ChangelogNoteSection[];
 }
 
 export interface ExperienceItem {

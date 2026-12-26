@@ -36,4 +36,4 @@ sections:
     description: "Background, Krones SIWES, and education"
 ---
 
-I'm a third-year computer science undergraduate at Osun State University building backend systems, data pipelines, and applied machine learning tools. Outside coursework and code, I read quite a bit and have a thing for fragrances.
+I'm a third-year computer science undergraduate at Osun State University building backend systems and applied machine learning tools. Outside coursework and code, I read quite a bit and have a thing for fragrances.

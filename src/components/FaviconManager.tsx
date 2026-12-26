@@ -3,14 +3,26 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 
-type FaviconState = "default" | "outline" | "purple" | "not-found";
+type FaviconState =
+  | "default"
+  | "outline"
+  | "purple"
+  | "not-found"
+  | "spin-90"
+  | "spin-180"
+  | "spin-270";
 
 const FAVICON_HREFS: Record<FaviconState, string> = {
   default: "/favicons/default.svg",
   outline: "/favicons/outline.svg",
   purple: "/favicons/purple.svg",
   "not-found": "/favicons/not-found.svg",
+  "spin-90": "/favicons/spin-90.svg",
+  "spin-180": "/favicons/spin-180.svg",
+  "spin-270": "/favicons/spin-270.svg",
 };
+
+const SPIN_SEQUENCE: FaviconState[] = ["spin-90", "spin-180", "spin-270"];
 
 function applyFavicon(href: string) {
   let link = document.querySelector<HTMLLinkElement>('link[data-dynamic-favicon="true"]');
@@ -45,18 +57,18 @@ function applyFavicon(href: string) {
 export function FaviconManager() {
   const pathname = usePathname();
   const pathnameRef = useRef(pathname);
-  const likeFlashRef = useRef(false);
+  const spinFrameRef = useRef<FaviconState | null>(null);
   const notFoundRef = useRef(false);
-  const likeTimerRef = useRef<number | null>(null);
+  const spinTimersRef = useRef<number[]>([]);
 
   useEffect(() => {
     pathnameRef.current = pathname;
-    const sync = () => {
+    const resolveAndApply = () => {
       let state: FaviconState = "default";
       if (document.hidden) {
         state = "outline";
-      } else if (likeFlashRef.current) {
-        state = "purple";
+      } else if (spinFrameRef.current) {
+        state = spinFrameRef.current;
       } else if (notFoundRef.current) {
         state = "not-found";
       } else if (pathnameRef.current === "/listening") {
@@ -65,16 +77,16 @@ export function FaviconManager() {
       applyFavicon(FAVICON_HREFS[state]);
     };
 
-    sync();
+    resolveAndApply();
   }, [pathname]);
 
   useEffect(() => {
-    const sync = () => {
+    const resolveAndApply = () => {
       let state: FaviconState = "default";
       if (document.hidden) {
         state = "outline";
-      } else if (likeFlashRef.current) {
-        state = "purple";
+      } else if (spinFrameRef.current) {
+        state = spinFrameRef.current;
       } else if (notFoundRef.current) {
         state = "not-found";
       } else if (pathnameRef.current === "/listening") {
@@ -83,32 +95,63 @@ export function FaviconManager() {
       applyFavicon(FAVICON_HREFS[state]);
     };
 
-    const onVisibility = () => sync();
-    const onLike = () => {
-      likeFlashRef.current = true;
-      sync();
-      if (likeTimerRef.current) window.clearTimeout(likeTimerRef.current);
-      likeTimerRef.current = window.setTimeout(() => {
-        likeFlashRef.current = false;
-        sync();
-      }, 1400);
+    const clearSpin = () => {
+      spinTimersRef.current.forEach((id) => window.clearTimeout(id));
+      spinTimersRef.current = [];
+      spinFrameRef.current = null;
     };
+
+    const onVisibility = () => resolveAndApply();
+
+    const onLike = () => {
+      clearSpin();
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reduced) {
+        spinFrameRef.current = "purple";
+        resolveAndApply();
+        spinTimersRef.current.push(
+          window.setTimeout(() => {
+            spinFrameRef.current = null;
+            resolveAndApply();
+          }, 800)
+        );
+        return;
+      }
+
+      // One crisp 360-degree kinetic spin across the dot-matrix frames
+      SPIN_SEQUENCE.forEach((frame, idx) => {
+        spinTimersRef.current.push(
+          window.setTimeout(() => {
+            spinFrameRef.current = frame;
+            resolveAndApply();
+          }, idx * 115)
+        );
+      });
+
+      spinTimersRef.current.push(
+        window.setTimeout(() => {
+          spinFrameRef.current = null;
+          resolveAndApply();
+        }, SPIN_SEQUENCE.length * 115)
+      );
+    };
+
     const onNotFound = (e: Event) => {
       const custom = e as CustomEvent<boolean>;
       notFoundRef.current = Boolean(custom.detail);
-      sync();
+      resolveAndApply();
     };
 
-    sync();
+    resolveAndApply();
     document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("portfolio:like", onLike);
     window.addEventListener("portfolio:not-found", onNotFound);
 
     return () => {
+      clearSpin();
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("portfolio:like", onLike);
       window.removeEventListener("portfolio:not-found", onNotFound);
-      if (likeTimerRef.current) window.clearTimeout(likeTimerRef.current);
     };
   }, []);
 

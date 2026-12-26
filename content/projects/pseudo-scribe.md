@@ -2,13 +2,13 @@
 name: "Pseudo-Scribe"
 slug: "pseudo-scribe"
 order: 4
-tagline: "LaTeX university lecture note compiler and pure-Markdown agent skill suite"
+tagline: "Syllabus-to-LaTeX lecture notes and pure-Markdown agent skills"
 status: "Active"
 year: "2026"
 category: "Applied AI & Publishing"
 repoUrl: "https://github.com/richmondsogo/pseudo-scribe-skills"
 featured: true
-summary: "Started as a Python CLI that compiles a university syllabus into a Latin Modern LaTeX PDF textbook with a locked terminology registry, then evolved into a four-skill pure-Markdown suite for coding agents and web chats."
+summary: "Compiles a course outline into a Latin Modern LaTeX PDF textbook with locked notation, plus four standalone Markdown skills for coding agents."
 stack:
   - Python
   - LaTeX
@@ -22,16 +22,15 @@ tags:
 
 ## The friction
 
-Long LLM-generated study notes drift in notation across chapters, repeat filler, and fail LaTeX compilation silently when raw text gets converted downstream.
+Long AI study notes drift in terminology by chapter three and fail LaTeX builds silently.
 
 ## How it works
 
-- Central terminology.json registry locks canonical definitions and symbols from the syllabus before Chapter 1; later chapters cannot overwrite earlier definitions.
-- Generates LaTeX fragments directly, sanitizes unescaped percent comments and delimiter leaks, runs bounded cross-chapter QA, and compiles through three pdflatex passes.
-- Resumable generation_state.json pipeline lets interrupted runs pick up without burning duplicate API calls.
-- Companion pseudo-scribe-skills repo packages the workflow as single-file SKILL.md definitions with zero scripts so Claude, Gemini, Codex, and web chats accept them without execution friction.
+- Locks canonical definitions and symbols in a registry before chapter one so later chapters cannot contradict earlier ones.
+- Generates LaTeX directly, cleans escaping bugs, and resumes interrupted runs without repeating API calls.
+- Packages the workflow as zero-script `SKILL.md` files that drop straight into Claude, Codex, and Gemini.
 
 ## Tradeoffs & decisions
 
-- Batched 2 to 3 chapters inside one cached session instead of fanning out parallel subagents, cutting token overhead and keeping terminology consistent.
-- Kept the offline Python CLI separated under tools/ so the core skills directory stays 100% inspectable Markdown.
+- Batched chapters in one session instead of fanning out subagents to cut token waste and notation drift.
+- Separated the offline Python compiler under `tools/` so the skills directory stays plain inspectable Markdown.

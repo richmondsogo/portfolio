@@ -65,50 +65,37 @@ export function ReadingListView({ items }: { items: ReadingItem[] }) {
           })}
         </div>
 
-        <div className="flex items-center gap-3">
-          <span className="text-sm tabular-nums text-tertiary">
-            {filtered.length}{" "}
-            {view === "grid"
-              ? filtered.length === 1
-                ? "book"
-                : "books"
-              : filtered.length === 1
-                ? "item"
-                : "items"}
-          </span>
-
-          <div
-            className="inline-flex items-center rounded-lg border border-border bg-surface p-0.5"
-            role="group"
-            aria-label="Layout view"
+        <div
+          className="inline-flex items-center rounded-lg border border-border bg-surface p-0.5"
+          role="group"
+          aria-label="Layout view"
+        >
+          <button
+            type="button"
+            onClick={() => setView("list")}
+            aria-pressed={view === "list"}
+            className={cn(
+              "rounded-md px-2.5 py-1 text-xs font-medium transition-colors",
+              view === "list"
+                ? "bg-surface-container text-on-surface"
+                : "text-secondary hover:text-on-surface"
+            )}
           >
-            <button
-              type="button"
-              onClick={() => setView("list")}
-              aria-pressed={view === "list"}
-              className={cn(
-                "rounded-md px-2.5 py-1 text-xs font-medium transition-colors",
-                view === "list"
-                  ? "bg-surface-container text-on-surface"
-                  : "text-secondary hover:text-on-surface"
-              )}
-            >
-              List
-            </button>
-            <button
-              type="button"
-              onClick={() => setView("grid")}
-              aria-pressed={view === "grid"}
-              className={cn(
-                "rounded-md px-2.5 py-1 text-xs font-medium transition-colors",
-                view === "grid"
-                  ? "bg-surface-container text-on-surface"
-                  : "text-secondary hover:text-on-surface"
-              )}
-            >
-              Grid
-            </button>
-          </div>
+            List
+          </button>
+          <button
+            type="button"
+            onClick={() => setView("grid")}
+            aria-pressed={view === "grid"}
+            className={cn(
+              "rounded-md px-2.5 py-1 text-xs font-medium transition-colors",
+              view === "grid"
+                ? "bg-surface-container text-on-surface"
+                : "text-secondary hover:text-on-surface"
+            )}
+          >
+            Grid
+          </button>
         </div>
       </div>
 
@@ -140,10 +127,8 @@ export function ReadingListView({ items }: { items: ReadingItem[] }) {
                 <div className="hidden pr-4 text-sm text-secondary sm:col-span-3 sm:block">
                   {item.authors}
                 </div>
-                <div className="col-span-4 sm:col-span-2">
-                  <span className="inline-block rounded-md bg-surface-container px-2 py-0.5 text-xs font-medium text-secondary">
-                    {item.topic}
-                  </span>
+                <div className="col-span-4 text-sm text-tertiary sm:col-span-2">
+                  {item.topic}
                 </div>
                 <div className="col-span-2 text-right text-sm text-tertiary">{item.status}</div>
               </li>
@@ -186,11 +171,7 @@ export function ReadingListView({ items }: { items: ReadingItem[] }) {
                       <InlineMarkdown text={item.note} />
                     </p>
                   )}
-                  <div className="pt-1">
-                    <span className="inline-block rounded-md bg-surface-container px-2 py-0.5 text-xs font-medium text-secondary">
-                      {item.status}
-                    </span>
-                  </div>
+                  <span className="pt-0.5 text-xs text-quaternary">{item.status}</span>
                 </div>
               </article>
             ))}

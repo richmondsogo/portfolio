@@ -104,7 +104,6 @@ export function AmaSplitView({ items, email }: { items: AmaItem[]; email: string
             storageKey={`ama:${current.id}`}
             initialCount={current.initialLikes}
             maxClicks={16}
-            showHint
           />
         </div>
 
@@ -131,23 +130,20 @@ export function AmaSplitView({ items, email }: { items: AmaItem[]; email: string
               placeholder="Ask about systems, Bottom Pot, SIWES, ML, or fragrances..."
               className="w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-on-surface placeholder:text-quaternary focus:border-primary focus:outline-none"
             />
-            <div className="flex items-center justify-between gap-3">
-              <span className="text-xs text-tertiary">Routes directly to {email}</span>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setComposerOpen(false)}
-                  className="pressable rounded-md border border-border bg-surface px-3 py-1.5 text-sm text-secondary hover:text-on-surface"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="pressable rounded-md bg-primary px-3.5 py-1.5 text-sm font-medium text-on-primary hover:bg-primary-hover"
-                >
-                  Send question
-                </button>
-              </div>
+            <div className="flex items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setComposerOpen(false)}
+                className="pressable rounded-md border border-border bg-surface px-3 py-1.5 text-sm text-secondary hover:text-on-surface"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="pressable rounded-md bg-primary px-3.5 py-1.5 text-sm font-medium text-on-primary hover:bg-primary-hover"
+              >
+                Send
+              </button>
             </div>
           </form>
         )}

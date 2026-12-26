@@ -77,7 +77,10 @@ Every push to `main` is gated twice before touching production:
 
 ## Live Spotify Listening on `/listening`
 
-`/listening` displays live `currently-playing` and `recently-played` tracks from Spotify Web API in a full-width album-artwork table (no personal Spotify profile link is exposed), while `/changelog` stays a dedicated minimal shipping log. The page itself builds statically (`force-static`) and refreshes through `/api/listening` with edge CDN caching (`Cache-Control: public, s-maxage=300, stale-while-revalidate=3600`) so it incurs zero Vercel ISR Writes.
+`/listening` displays live `currently-playing` and infinite-scroll `recently-played` tracks from Spotify Web API in a full-width album-artwork table (no personal Spotify profile link is exposed), while `/changelog` stays a dedicated minimal shipping log.
+
+- **Zero Vercel ISR Writes:** The page builds statically (`force-static`) and loads additional batches on scroll through `/api/listening?offset=<n>&limit=25` cached at the Vercel Edge CDN (`s-maxage=300, stale-while-revalidate=3600`).
+- **Growing long-term archive:** `.github/workflows/sync-listening.yml` runs `scripts/sync-listening.mjs` every 2 hours and appends newly played Spotify tracks onto an orphan `listening-data` branch (`history.json`) without touching `main`, avoiding extra Vercel rebuilds and Obsidian Git conflicts.
 
 Configure locally in `.env.local` and run the one-time OAuth helper:
 

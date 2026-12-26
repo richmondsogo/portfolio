@@ -65,7 +65,7 @@ export function StackTable({ items }: { items: StackItem[] }) {
       <h1 className="sr-only">Stack</h1>
 
       {/* Filter Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border-subtle px-4 py-3">
+      <div className="flex flex-wrap items-center border-b border-border-subtle px-4 py-3">
         <div
           className="flex flex-wrap items-center gap-2"
           role="tablist"
@@ -106,10 +106,6 @@ export function StackTable({ items }: { items: StackItem[] }) {
             );
           })}
         </div>
-
-        <span className="font-mono text-xs tabular-nums text-tertiary">
-          {filtered.length} {filtered.length === 1 ? "item" : "items"}
-        </span>
       </div>
 
       {/* Sticky Desktop Header (matches briOS StackPageClient) */}

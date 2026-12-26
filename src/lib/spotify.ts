@@ -10,6 +10,12 @@ export interface SpotifyTrack {
   isPlaying?: boolean;
 }
 
+export interface ListeningPageResult {
+  tracks: SpotifyTrack[];
+  nextOffset: number | null;
+  hasMore: boolean;
+}
+
 interface SpotifyTokenResponse {
   access_token?: string;
 }
@@ -42,6 +48,10 @@ interface SpotifyCurrentlyPlayingResponse {
   is_playing?: boolean;
   item?: SpotifyApiTrack;
 }
+
+const ARCHIVE_URL =
+  process.env.LISTENING_ARCHIVE_URL ||
+  "https://raw.githubusercontent.com/richmondsogo/portfolio/listening-data/history.json";
 
 function pickAlbumImage(images?: SpotifyApiImage[]): string | undefined {
   if (!images || images.length === 0) return undefined;
@@ -81,6 +91,7 @@ async function getSpotifyAccessToken(): Promise<string | null> {
       refresh_token: refreshToken,
     }),
     cache: "no-store",
+    signal: AbortSignal.timeout(6000),
   });
 
   if (!response.ok) return null;
@@ -88,32 +99,53 @@ async function getSpotifyAccessToken(): Promise<string | null> {
   return data.access_token ?? null;
 }
 
-export async function getRecentSpotifyTracks(): Promise<SpotifyTrack[]> {
+async function getArchivedTracks(): Promise<SpotifyTrack[]> {
+  try {
+    const res = await fetch(ARCHIVE_URL, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(4000),
+    });
+    if (!res.ok) return [];
+    const data = (await res.json()) as unknown;
+    if (!Array.isArray(data)) return [];
+    return data.filter(
+      (item): item is SpotifyTrack =>
+        Boolean(item && typeof item === "object" && "id" in item && "song" in item)
+    );
+  } catch {
+    return [];
+  }
+}
+
+async function getLiveSpotifyTracks(): Promise<{
+  nowPlaying: SpotifyTrack | null;
+  recent: SpotifyTrack[];
+}> {
   try {
     const token = await getSpotifyAccessToken();
-    if (!token) return [];
+    if (!token) return { nowPlaying: null, recent: [] };
 
     const headers = { Authorization: `Bearer ${token}` };
     const [nowPlayingRes, recentRes] = await Promise.all([
       fetch("https://api.spotify.com/v1/me/player/currently-playing", {
         headers,
         cache: "no-store",
+        signal: AbortSignal.timeout(6000),
       }),
       fetch("https://api.spotify.com/v1/me/player/recently-played?limit=50", {
         headers,
         cache: "no-store",
+        signal: AbortSignal.timeout(6000),
       }),
     ]);
 
-    const tracks: SpotifyTrack[] = [];
-    let nowPlayingId: string | null = null;
-
+    let nowPlaying: SpotifyTrack | null = null;
     if (nowPlayingRes.status === 200) {
       const nowData = (await nowPlayingRes.json()) as SpotifyCurrentlyPlayingResponse;
       if (nowData.is_playing && nowData.item?.name) {
-        nowPlayingId = nowData.item.id || nowData.item.name;
-        tracks.push({
-          id: `now-${nowPlayingId}`,
+        const nowId = nowData.item.id || nowData.item.name;
+        nowPlaying = {
+          id: `now-${nowId}`,
           song: nowData.item.name,
           artist: (nowData.item.artists ?? []).map((a) => a.name).filter(Boolean).join(", "),
           album: nowData.item.album?.name ?? "",
@@ -121,18 +153,18 @@ export async function getRecentSpotifyTracks(): Promise<SpotifyTrack[]> {
           url: nowData.item.external_urls?.spotify ?? "https://open.spotify.com",
           playedAt: "Now playing",
           isPlaying: true,
-        });
+        };
       }
     }
 
+    const recent: SpotifyTrack[] = [];
     if (recentRes.ok) {
       const recentData = (await recentRes.json()) as SpotifyRecentlyPlayedResponse;
       for (const [idx, item] of (recentData.items ?? []).entries()) {
         const track = item.track;
         if (!track?.name) continue;
         const key = track.id || track.name;
-        if (idx === 0 && nowPlayingId && key === nowPlayingId) continue;
-        tracks.push({
+        recent.push({
           id: `${key}-${item.played_at ?? idx}`,
           song: track.name,
           artist: (track.artists ?? []).map((a) => a.name).filter(Boolean).join(", "),
@@ -145,8 +177,59 @@ export async function getRecentSpotifyTracks(): Promise<SpotifyTrack[]> {
       }
     }
 
-    return tracks;
+    return { nowPlaying, recent };
   } catch {
-    return [];
+    return { nowPlaying: null, recent: [] };
   }
+}
+
+export async function getRecentSpotifyTracks(): Promise<SpotifyTrack[]> {
+  const [{ nowPlaying, recent }, archived] = await Promise.all([
+    getLiveSpotifyTracks(),
+    getArchivedTracks(),
+  ]);
+
+  const byId = new Map<string, SpotifyTrack>();
+  for (const track of [...recent, ...archived]) {
+    if (!track.id || !track.song) continue;
+    if (!byId.has(track.id)) {
+      byId.set(track.id, {
+        ...track,
+        playedAt: track.playedAt || formatPlayedDate(track.playedAtIso),
+      });
+    }
+  }
+
+  const ordered = [...byId.values()].sort((a, b) => {
+    const ta = a.playedAtIso ? Date.parse(a.playedAtIso) : 0;
+    const tb = b.playedAtIso ? Date.parse(b.playedAtIso) : 0;
+    return tb - ta;
+  });
+
+  if (nowPlaying) {
+    const nowKey = nowPlaying.id.replace(/^now-/, "");
+    const first = ordered[0];
+    if (first && first.id.startsWith(`${nowKey}-`)) {
+      return [nowPlaying, ...ordered.slice(1)];
+    }
+    return [nowPlaying, ...ordered];
+  }
+
+  return ordered;
+}
+
+export async function getListeningPage(
+  offset = 0,
+  limit = 25
+): Promise<ListeningPageResult> {
+  const safeOffset = Math.max(0, Math.floor(offset));
+  const safeLimit = Math.min(50, Math.max(1, Math.floor(limit)));
+  const all = await getRecentSpotifyTracks();
+  const tracks = all.slice(safeOffset, safeOffset + safeLimit);
+  const nextOffset = safeOffset + tracks.length < all.length ? safeOffset + tracks.length : null;
+  return {
+    tracks,
+    nextOffset,
+    hasMore: nextOffset !== null,
+  };
 }

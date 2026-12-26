@@ -2,14 +2,14 @@
 name: "Bottom Pot"
 slug: "bottom-pot"
 order: 1
-tagline: "Job search across 12 ATS platforms with applicant-country eligibility checks"
+tagline: "Job search that checks country eligibility before you apply"
 status: "Active"
 year: "2026"
 category: "Search & Data Systems"
 liveUrl: "https://bottom-pot-puce.vercel.app"
 repoUrl: "https://github.com/richmondsogo/bottom-pot"
 featured: true
-summary: "Bottom Pot indexes open roles directly from company hiring boards and Nigerian RSS feeds, links straight to the employer's application page, and tells you whether your country qualifies before you burn twenty minutes on a form."
+summary: "Indexes open roles straight from 12 hiring platforms and tells you if your country qualifies before you burn twenty minutes on a form."
 stack:
   - Python
   - FastAPI
@@ -25,17 +25,15 @@ tags:
 
 ## The friction
 
-Job hunting from Nigeria means wading through remote listings that quietly require US or EU work authorization, dead reposts on aggregator boards, and forced account walls just to save a link.
+Job boards plaster "Remote" on roles that quietly require US or EU work authorization. You usually only find out at the last dropdown of the form.
 
 ## How it works
 
-- FastAPI backend over PostgreSQL (Neon) using weighted tsvector, pg_trgm, and unaccent GIN indexes so user searches hit the index directly without live scraping.
-- Twice-daily GitHub Actions ingestion polling 9 ATS engines (Greenhouse, Lever, Ashby, Workable, Recruitee, SmartRecruiters, Teamtailor, Personio, Pinpoint), Workday discovery, and Nigerian RSS boards.
-- Two-tier country eligibility pipeline: fast deterministic rules run at ingest on structured ATS location fields, while a separate background worker verifies ambiguous postings with verbatim quotes.
-- Zero-account React + TypeScript split-pane workspace with keyboard triage (j/k, s to save, / to filter), local shortlist stages, and CSV/JSON export.
+- Twice-daily workers pull open roles from 9 ATS platforms and Nigerian boards into Postgres.
+- Searches hit weighted full-text and trigram indexes directly, never live scrapes.
+- Country eligibility runs deterministic rules first, then verifies edge cases against verbatim quotes from the listing.
 
 ## Tradeoffs & decisions
 
-- Dropped SQLite for PostgreSQL everywhere after concurrent crawler writes and full-text ranking outgrew file locking.
-- Kept user requests strictly index-first; live HTML scraping in synchronous search paths was too brittle and slow.
-- Leaves missing salary or work-model fields blank instead of guessing, because wrong metadata wastes more trust than empty cells.
+- Dropped SQLite early once concurrent crawls and full-text ranking needed real Postgres.
+- Missing salaries stay blank instead of guessed. Wrong numbers burn more trust than empty cells.

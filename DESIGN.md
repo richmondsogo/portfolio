@@ -15,8 +15,8 @@ Quiet, typography-led personal site calibrated closely to Brian Lovin's `briOS` 
 - `Inter` loaded via `next/font/google` with `subpixel-antialiased`, `-0.011em` tracking, and OpenType alternates (`cv02`, `cv03`, `cv04`, `cv11`) for sharp rendering on both desktop and mobile screens (matching `briOS`).
 - `IBM Plex Mono` loaded via `next/font/google` strictly for code blocks, inline code, and quiet tabular dates/years/periods (never decorative micro-labels).
 - Editorial scale: `24px` semibold hero display name, calm `19–20px` regular bio and About prose, `18px` list items with quiet `text-quaternary` sub-labels, `28–38px` semibold `PageTitle` on subpages, two-column date/content rhythm on `/til`.
-- Seamless sticky `56px` top bar (no bottom divider line) with `=` morphing to `×`, a stable breadcrumb trail that stays unchanged when toggling the full-screen navigation overlay, and direct external links (`↗`) for deployed projects.
-- Structural breaks on select seams (home bio, about intro, changelog header, article/project endings, and MDX horizontal rules) use Daybreak's `┼──` colophon divider.
+- Seamless sticky `56px` top bar (no bottom divider line) with `=` morphing to `×`, a stable breadcrumb trail with a subtle slash settle animation that stays unchanged when toggling the full-screen navigation overlay, and direct external links (`↗`) for deployed projects.
+- Quiet editorial finish: essays use a `680px` reading measure, a whisper-quiet right-margin scroll tick ruler on desktop (`xl+`), and a muted `┼──` end-of-essay colophon (pure whitespace separates sections on Home, About, and Changelog). Zero item counters or badge noise across tables and headers.
 
 ## Motion
 

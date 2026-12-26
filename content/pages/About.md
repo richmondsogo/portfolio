@@ -4,34 +4,34 @@ experience:
     role: "IT & Supply Chain Intern (SIWES)"
     period: "Sep - Nov '26"
     location: "Lagos"
-    summary: "Rotated across IT infrastructure and Materials Management. Built and presented Camera Monitor for facility IP camera fleets, imaged ThinkPad laptops with OSDCloud, reconciled SAP sales orders against POs, and worked on Power Automate approval flows."
+    summary: "Built Camera Monitor for facility CCTV fleets, imaged ThinkPads with OSDCloud, and reconciled SAP sales orders against POs."
   - org: "Dalinksride Communications"
     role: "Backend Intern"
     period: "Aug - Oct '25"
     location: "Lagos"
-    summary: "Supported live backend operations, debugged service issues, and helped maintain exam infrastructure for ICT certification assessments."
+    summary: "Kept live exam infrastructure running and debugged backend issues during ICT certification sittings."
   - org: "Osun State University"
     role: "B.Sc. Computer Science (Third Year, First Class)"
     period: "2024 - 2028"
     location: "Osogbo"
-    summary: "Focused on data structures, algorithms, operating systems, databases, computer networks, and applied machine learning."
+    summary: "Studying algorithms, operating systems, databases, networks, and applied machine learning."
 presentations:
   - title: "SIWES Technical Defense: IT Infrastructure & Supply Chain Operations"
     context: "Osun State University, CS Department"
     date: "Dec '26"
   - title: "Camera Monitor: Offline ICMP Uptime Monitoring for Facility Camera Fleets"
-    context: "Krones LCS Center West Africa Management Review"
+    context: "Krones LCS Center West Africa"
     date: "Nov '26"
     href: "/projects/camera-ping"
   - title: "Transforming Magboro through ICT: Present Impact and Infrastructure Gaps"
-    context: "Information Technology for Development Seminar"
+    context: "ICT for Development Seminar"
     date: "Jun '25"
 ---
 
-I'm a third-year computer science undergraduate at Osun State University (UNIOSUN), focused on backend architecture, data systems, and applied machine learning.
+I build software to kill annoyances I keep hitting myself. Most things here started as a quick script on my laptop and turned into a real tool once the problem refused to go away.
 
-Most of what I build starts as friction I run into myself. [Bottom Pot](/projects/bottom-pot) grew out of remote job boards wasting my time on US-only forms. [Daybreak](/projects/daybreak) came from wanting to read Medium digests offline without noise. [Canji](/projects/canji) removes constant currency math when browsing foreign storefronts.
+[Bottom Pot](https://bottom-pot-puce.vercel.app) indexes open roles straight from company boards and tells you if your country qualifies before you apply. [Daybreak](https://daybreak-reader.vercel.app) pulls Medium digests out of Gmail into a quiet offline reader. [Canji](https://canji-nu.vercel.app) converts storefront prices right on the page across 170+ currencies without touching a server.
 
-In late 2026 I completed my SIWES industrial training at Krones LCS Center West Africa, rotating through IT infrastructure and Supply Chain. There I built and presented [Camera Monitor](/projects/camera-ping) for local IP camera fleets, provisioned ThinkPads with OSDCloud, and reconciled SAP sales orders against purchase orders.
+Last year I spent three months at Krones LCS Center West Africa across IT and Supply Chain. I shipped [Camera Monitor](/projects/camera-ping) for their local camera fleets, imaged ThinkPads with OSDCloud, and reconciled SAP orders in the warehouse.
 
-Outside software and coursework, I read quite a bit, keep an Obsidian vault where most of my writing starts, and have a growing interest in warm-weather fragrances.
+I'm in my third year studying Computer Science at Osun State University. Outside code, I read a lot, keep most of my writing in Obsidian, and collect warm-weather fragrances.

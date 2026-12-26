@@ -1,5 +1,5 @@
 ---
-title: "Running @libsql/client locally and on Turso kills dual-database drift"
+title: "One SQLite dialect locally and on Turso kills dual-database drift"
 date: "2026-12-05"
 project: "Daybreak"
 initialLikes: 19
@@ -8,4 +8,4 @@ tags:
   - databases
 ---
 
-Using Drizzle on `@libsql/client` meant Daybreak's local file database and production Turso instance share the exact same SQL dialect, indexes, and migration files. Adding an index on `ingested_at` and bounding sidebar reads to 500 rows kept cold loads crisp.
+Drizzle on `@libsql/client` lets Daybreak talk to a local file in dev and Turso in production with the exact same SQL, indexes, and migrations. Indexing `ingested_at` and capping sidebar reads at 500 rows kept cold loads fast.

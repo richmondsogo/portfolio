@@ -1,8 +1,10 @@
 "use client";
 
 import Image from "next/image";
-import React, { useEffect, useState } from "react";
-import type { SpotifyTrack } from "@/lib/spotify";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import type { ListeningPageResult, SpotifyTrack } from "@/lib/spotify";
+
+const PAGE_SIZE = 25;
 
 function AlbumArtwork({
   src,
@@ -34,31 +36,99 @@ function AlbumArtwork({
   );
 }
 
-export function ListeningHistory({ initialTracks }: { initialTracks: SpotifyTrack[] }) {
-  const [tracks, setTracks] = useState<SpotifyTrack[]>(initialTracks);
+function mergeUniqueTracks(existing: SpotifyTrack[], incoming: SpotifyTrack[]): SpotifyTrack[] {
+  const seen = new Set(existing.map((t) => t.id));
+  const next = [...existing];
+  for (const track of incoming) {
+    if (!seen.has(track.id)) {
+      seen.add(track.id);
+      next.push(track);
+    }
+  }
+  return next;
+}
 
+export function ListeningHistory({
+  initialTracks,
+  initialNextOffset,
+}: {
+  initialTracks: SpotifyTrack[];
+  initialNextOffset: number | null;
+}) {
+  const [tracks, setTracks] = useState<SpotifyTrack[]>(initialTracks);
+  const [nextOffset, setNextOffset] = useState<number | null>(initialNextOffset);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const sentinelRef = useRef<HTMLDivElement>(null);
+  const loadingRef = useRef(false);
+
+  // Silently refresh page 1 on mount to pick up "Now playing" and fresh tracks
   useEffect(() => {
     let active = true;
-    fetch("/api/listening")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: { tracks?: SpotifyTrack[] } | null) => {
-        if (active && Array.isArray(data?.tracks) && data.tracks.length > 0) {
-          setTracks(data.tracks);
-        }
+    fetch(`/api/listening?offset=0&limit=${PAGE_SIZE}`)
+      .then((res) => (res.ok ? (res.json() as Promise<ListeningPageResult>) : null))
+      .then((data) => {
+        if (!active || !data || !Array.isArray(data.tracks) || data.tracks.length === 0) return;
+        setTracks((prev) => {
+          // If the user has already scrolled past page 1, prepend fresh page 1 cleanly
+          if (prev.length > PAGE_SIZE) {
+            return mergeUniqueTracks(data.tracks, prev);
+          }
+          return data.tracks;
+        });
+        setNextOffset((prev) => (prev === null || prev <= PAGE_SIZE ? data.nextOffset : prev));
       })
       .catch(() => {
-        // Keep initial build-time tracks on network failure
+        // Keep static build-time tracks on network failure
       });
     return () => {
       active = false;
     };
   }, []);
 
+  const loadMore = useCallback(async () => {
+    if (nextOffset === null || loadingRef.current) return;
+    loadingRef.current = true;
+    setLoadingMore(true);
+
+    try {
+      const res = await fetch(`/api/listening?offset=${nextOffset}&limit=${PAGE_SIZE}`);
+      if (!res.ok) return;
+      const data = (await res.json()) as ListeningPageResult;
+      if (Array.isArray(data.tracks) && data.tracks.length > 0) {
+        setTracks((prev) => mergeUniqueTracks(prev, data.tracks));
+      }
+      setNextOffset(data.nextOffset ?? null);
+    } catch {
+      // Stop silently on network failure; user can scroll again later
+    } finally {
+      loadingRef.current = false;
+      setLoadingMore(false);
+    }
+  }, [nextOffset]);
+
+  // Trigger next batch continuously as the visitor scrolls toward the bottom
+  useEffect(() => {
+    const sentinel = sentinelRef.current;
+    if (!sentinel || nextOffset === null) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          void loadMore();
+        }
+      },
+      { rootMargin: "360px 0px" }
+    );
+
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [loadMore, nextOffset]);
+
   if (tracks.length === 0) {
     return (
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-3 px-6 py-20">
         <h1 className="sr-only">Listening</h1>
-        <p className="text-base text-tertiary">No recent listening history available right now.</p>
+        <p className="text-base text-tertiary">Nothing played recently.</p>
       </main>
     );
   }
@@ -141,6 +211,18 @@ export function ListeningHistory({ initialTracks }: { initialTracks: SpotifyTrac
           </li>
         ))}
       </ul>
+
+      {/* Infinite Scroll Sentinel */}
+      {nextOffset !== null && (
+        <div ref={sentinelRef} className="flex h-16 items-center justify-center">
+          {loadingMore && (
+            <span
+              className="h-4 w-4 animate-spin rounded-full border-[1.5px] border-quaternary border-t-on-surface"
+              aria-label="Loading more tracks"
+            />
+          )}
+        </div>
+      )}
     </main>
   );
 }

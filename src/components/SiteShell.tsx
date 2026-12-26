@@ -127,7 +127,7 @@ export function SiteShell({
         {showBreadcrumb && (
           <nav
             aria-label="Breadcrumb"
-            className="breadcrumb-enter flex min-w-0 items-center gap-1"
+            className="group/breadcrumb breadcrumb-enter flex min-w-0 items-center gap-1"
           >
             <Link
               href="/"
@@ -142,7 +142,8 @@ export function SiteShell({
                 className="breadcrumb-enter inline-flex min-w-0 items-center gap-1"
               >
                 <span
-                  className="select-none font-medium text-quaternary opacity-55 dark:opacity-75"
+                  key={pathname}
+                  className="breadcrumb-slash inline-block select-none font-medium text-quaternary opacity-55 transition-transform duration-200 ease-out group-hover/breadcrumb:rotate-[10deg] dark:opacity-75"
                   aria-hidden="true"
                 >
                   /

@@ -1,5 +1,5 @@
 ---
-title: "Windows ping.exe returns exit code 0 even when a gateway replies 'Destination host unreachable'"
+title: "Windows ping.exe exits 0 even on 'Destination host unreachable'"
 date: "2026-11-18"
 project: "Camera Monitor"
 initialLikes: 41
@@ -8,4 +8,4 @@ tags:
   - windows
 ---
 
-When building Camera Monitor during SIWES, offline cameras on a local subnet initially showed up as green because the router answered with an ICMP unreachable packet and Windows exited 0. Checking exit code, echoed target IP, and a `TTL=` token together eliminated the false positives.
+Dead cameras on the Krones subnet kept showing up green because the local gateway sent an ICMP unreachable reply and Windows exited 0 anyway. Checking exit code, echoed target IP, and `TTL=` together killed the false positives.

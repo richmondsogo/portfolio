@@ -18,7 +18,7 @@ import {
 import { getAllWritingPosts } from "@/lib/writing";
 
 const BANNED_SLOP_PATTERN =
-  /\b(delve|delves|delving|tapestry|testament|vibrant|pivotal|crucial|intricate|intricacies|meticulous|meticulously|bolster|bolstered|underscore|underscores|interplay|multifaceted|foster|fostering|leverage|utilize|facilitate|encompass|paramount|groundbreaking|cutting-edge|game-changing|game-changer|transformative|revolutionize|seamless|seamlessly|supercharge|streamline|elevate|empower|empowering|unprecedented)\b/i;
+  /\b(delve|delves|delving|tapestry|testament|vibrant|pivotal|crucial|intricate|intricacies|meticulous|meticulously|bolster|bolstered|underscore|underscores|interplay|multifaceted|foster|fostering|leverage|leveraged|utilize|utilized|facilitate|encompass|paramount|groundbreaking|cutting-edge|game-changing|game-changer|transformative|revolutionize|seamless|seamlessly|robust|innovative|passionate|excited|supercharge|streamline|elevate|empower|empowering|unprecedented)\b/i;
 
 describe("SEO & Discovery routes", () => {
   it("generates sitemap URLs on the canonical domain without exposing drafts", () => {

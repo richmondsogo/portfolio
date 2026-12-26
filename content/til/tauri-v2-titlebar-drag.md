@@ -1,5 +1,5 @@
 ---
-title: "Explicit startDragging() beats CSS drag regions for custom Tauri v2 titlebars on Windows"
+title: "Call startDragging() in JS instead of CSS drag regions in Tauri v2"
 date: "2026-08-14"
 project: "Clear Lines"
 initialLikes: 16
@@ -8,4 +8,4 @@ tags:
   - desktop
 ---
 
-Nested `data-tauri-drag-region` attributes swallowed clicks on minimize and close buttons on Windows. Triggering `getCurrentWindow().startDragging()` directly on titlebar `mousedown` while excluding button elements made dragging and clicks work predictably.
+Nested `data-tauri-drag-region` attributes swallowed minimize and close clicks on Windows. Calling `getCurrentWindow().startDragging()` on titlebar `mousedown` while skipping buttons fixed both dragging and clicks cleanly.

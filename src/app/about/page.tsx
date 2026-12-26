@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
-import { ColophonDivider } from "@/components/ColophonDivider";
 import { InlineMarkdown } from "@/components/InlineMarkdown";
 import {
   List,
@@ -73,8 +72,6 @@ export default function AboutPage() {
 
           <SocialLinks links={home.links} email={home.email} size="lg" className="pt-2" />
         </Section>
-
-        <ColophonDivider className="-my-6" />
 
         {/* Work & Education */}
         <Section aria-labelledby="about-experience">

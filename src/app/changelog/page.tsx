@@ -1,4 +1,3 @@
-import { ColophonDivider } from "@/components/ColophonDivider";
 import { InlineMarkdown } from "@/components/InlineMarkdown";
 import { PageTitle } from "@/components/ListComponents";
 import { createBreadcrumbJsonLd, createPageMetadata } from "@/lib/metadata";
@@ -26,10 +25,7 @@ export default function ChangelogPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-12 px-6 py-16 sm:py-24">
-        <div className="flex flex-col gap-5">
-          <PageTitle>Changelog</PageTitle>
-          <ColophonDivider />
-        </div>
+        <PageTitle>Changelog</PageTitle>
 
         <ol className="flex flex-col gap-9">
           {entries.map((entry) => (

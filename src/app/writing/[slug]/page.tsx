@@ -4,6 +4,7 @@ import { ColophonDivider } from "@/components/ColophonDivider";
 import { LikeButton } from "@/components/LikeButton";
 import { List, ListItem, ListItemLabel, PageTitle } from "@/components/ListComponents";
 import { MdxContent } from "@/components/mdx/MdxContent";
+import { ReadingRuler } from "@/components/ReadingRuler";
 import {
   createArticleJsonLd,
   createBreadcrumbJsonLd,
@@ -79,19 +80,18 @@ export default async function WritingPostPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify([articleJsonLd, breadcrumbJsonLd]) }}
       />
-      <article className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-10 px-6 py-12 md:px-8 lg:py-16 xl:py-20">
-        <header className="flex flex-col gap-6">
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[13.5px] text-tertiary">
+      <ReadingRuler />
+      <article className="mx-auto flex w-full max-w-[680px] flex-1 flex-col gap-10 px-6 py-12 md:px-8 lg:py-16 xl:py-20">
+        <header className="flex flex-col gap-5">
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[13px] text-tertiary">
             <time dateTime={post.date} className="tabular-nums">
               {formatShortDate(post.date)}
             </time>
-            <span aria-hidden="true">·</span>
-            <span className="tabular-nums">{post.readingTimeMinutes} min read</span>
             {!post.published && (
               <>
                 <span aria-hidden="true">·</span>
                 <span className="rounded bg-surface-container px-2 py-0.5 text-xs text-on-surface">
-                  Unpublished draft
+                  Draft
                 </span>
               </>
             )}
@@ -99,7 +99,7 @@ export default async function WritingPostPage({
 
           <PageTitle>{post.title}</PageTitle>
 
-          <div className="w-fit">
+          <div className="w-fit pt-1">
             <LikeButton storageKey={`writing:${post.slug}`} initialCount={12} maxClicks={16} />
           </div>
         </header>

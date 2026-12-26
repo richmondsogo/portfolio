@@ -36,9 +36,11 @@ export async function CodeBlock({
   }
 
   return (
-    <div className="my-6 overflow-hidden rounded-lg border border-border bg-surface-dim">
-      <div className="flex items-center justify-between border-b border-border-subtle px-3.5 py-1.5">
-        <span className="text-xs font-medium text-secondary">{language}</span>
+    <div className="my-7 overflow-hidden rounded-lg border border-border-subtle bg-surface-dim">
+      <div className="flex items-center justify-between border-b border-border-subtle px-4 py-1.5">
+        <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-quaternary">
+          {language}
+        </span>
         <CopyCodeButton code={cleanCode} />
       </div>
       <div

@@ -70,18 +70,16 @@ export default async function ProjectDetailPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify([breadcrumbJsonLd, softwareJsonLd]) }}
       />
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-12 px-6 py-16 sm:py-24">
-        <header className="flex flex-col gap-5">
-          <div className="flex flex-wrap items-center gap-2 text-sm text-tertiary">
+        <header className="flex flex-col gap-4">
+          <PageTitle>{project.name}</PageTitle>
+
+          <div className="flex flex-wrap items-center gap-2 text-sm text-quaternary">
             <span>{project.category}</span>
             <span aria-hidden="true">·</span>
             <span className="font-mono text-[13px] tabular-nums">{project.year}</span>
-            <span aria-hidden="true">·</span>
-            <span>{project.status}</span>
           </div>
 
-          <PageTitle>{project.name}</PageTitle>
-
-          <p className="text-[19px] font-normal leading-[1.58] text-secondary">
+          <p className="pt-1 text-[19px] font-normal leading-[1.58] text-secondary">
             <InlineMarkdown text={project.summary} />
           </p>
 
@@ -152,11 +150,11 @@ export default async function ProjectDetailPage({
         </Section>
 
         <Section>
-          <SectionHeading>Tradeoffs &amp; decisions</SectionHeading>
+          <SectionHeading>Tradeoffs</SectionHeading>
           <ul className="flex flex-col gap-3 text-[16.5px] leading-[1.6] text-secondary">
             {project.tradeoffs.map((item) => (
               <li key={item}>
-                • <InlineMarkdown text={item} />
+                <InlineMarkdown text={item} />
               </li>
             ))}
           </ul>

@@ -21,7 +21,9 @@ Open this `content/` folder in Obsidian (**Open folder as vault → `portfolio/c
 
 ### Option 1: Directly inside Obsidian (Obsidian Git plugin)
 1. In Obsidian: **Settings → Community Plugins → Browse → install & enable `Git`** (`obsidian-git`).
-2. In the Git plugin settings, set **Custom base path (Git repository path)** to `..` (one directory up from `content/`).
+2. In **Settings → Git → Advanced**:
+   - Leave **Repository folder within the vault** empty (`No folder selected`) and **Custom Git directory path** at `.git` (Git automatically finds the parent `portfolio/.git` repo).
+   - Toggle **ON**: **Limit file operations to the vault** (scopes staging/commits strictly to `content/`).
 3. Press `Ctrl+P` → **Git: Commit-and-sync** whenever you finish editing or flip a `published` tag.
 
 ### Option 2: From your terminal

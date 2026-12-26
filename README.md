@@ -33,7 +33,7 @@ The repository's `content/` directory is a ready-to-open Obsidian vault where al
 ### Obsidian Git setup (push straight from Obsidian)
 
 1. Install & enable **Git** (`obsidian-git`) in Obsidian Community Plugins.
-2. Set **Custom base path (Git repository path)** to `..` (one folder up from `content/`).
+2. Under **Settings → Git → Advanced**, leave **Repository folder within the vault** empty and toggle **ON** **Limit file operations to the vault** (Git auto-detects the parent `portfolio/.git` repo and scopes staging strictly to `content/`).
 3. Run `Ctrl+P` → **Git: Commit-and-sync** whenever you edit copy or flip a `published` tag (or run `pnpm publish:vault` from your terminal).
 
 ### Tag-to-publish workflow

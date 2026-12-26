@@ -15,6 +15,7 @@ const eslintConfig = [
       "build/**",
       "next-env.d.ts",
       ".tmp/**",
+      "content/.obsidian/**",
       "scripts/**",
       "node_modules/**",
     ],

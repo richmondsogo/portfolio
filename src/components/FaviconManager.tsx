@@ -55,32 +55,31 @@ function buildFaviconDataUri(state: FaviconState, dark: boolean): string {
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
 
+/**
+ * Updates every `<link rel="icon">` in `<head>` in place so Next.js's streamed
+ * `/icon.svg` link can never sit below ours and override Chrome/Safari's tab icon.
+ */
 function applyFavicon(href: string) {
   const existing = document.querySelectorAll<HTMLLinkElement>(
     'link[rel="icon"], link[rel="shortcut icon"]'
   );
-  let target: HTMLLinkElement | null = null;
+
+  if (existing.length === 0) {
+    const link = document.createElement("link");
+    link.rel = "icon";
+    link.type = "image/svg+xml";
+    link.dataset.dynamicFavicon = "true";
+    link.setAttribute("href", href);
+    document.head.appendChild(link);
+    return;
+  }
 
   existing.forEach((el) => {
-    if (el.dataset.dynamicFavicon === "true" && !target) {
-      target = el;
-    } else {
-      el.remove();
+    if (el.getAttribute("href") !== href) {
+      el.type = "image/svg+xml";
+      el.setAttribute("href", href);
     }
   });
-
-  if (!target) {
-    target = document.createElement("link");
-    target.rel = "icon";
-    target.type = "image/svg+xml";
-    target.dataset.dynamicFavicon = "true";
-    document.head.appendChild(target);
-  }
-
-  if (target.getAttribute("href") !== href) {
-    target.type = "image/svg+xml";
-    target.setAttribute("href", href);
-  }
 }
 
 export function FaviconManager() {
@@ -88,6 +87,7 @@ export function FaviconManager() {
   const pathnameRef = useRef(pathname);
   const spinFrameRef = useRef<FaviconState | null>(null);
   const notFoundRef = useRef(false);
+  const currentHrefRef = useRef<string>("");
   const spinTimersRef = useRef<number[]>([]);
 
   useEffect(() => {
@@ -103,7 +103,9 @@ export function FaviconManager() {
     } else if (pathnameRef.current === "/listening") {
       state = "listening";
     }
-    applyFavicon(buildFaviconDataUri(state, dark));
+    const href = buildFaviconDataUri(state, dark);
+    currentHrefRef.current = href;
+    applyFavicon(href);
   }, [pathname]);
 
   useEffect(() => {
@@ -120,7 +122,9 @@ export function FaviconManager() {
       } else if (pathnameRef.current === "/listening") {
         state = "listening";
       }
-      applyFavicon(buildFaviconDataUri(state, colorSchemeQuery.matches));
+      const href = buildFaviconDataUri(state, colorSchemeQuery.matches);
+      currentHrefRef.current = href;
+      applyFavicon(href);
     };
 
     const clearSpin = () => {
@@ -171,7 +175,22 @@ export function FaviconManager() {
       resolveAndApply();
     };
 
+    // Guard against Next.js streaming or re-inserting `<link rel="icon">` after mount
+    const headObserver = new MutationObserver(() => {
+      if (!currentHrefRef.current) return;
+      const icons = document.querySelectorAll<HTMLLinkElement>(
+        'link[rel="icon"], link[rel="shortcut icon"]'
+      );
+      for (const el of icons) {
+        if (el.getAttribute("href") !== currentHrefRef.current) {
+          el.type = "image/svg+xml";
+          el.setAttribute("href", currentHrefRef.current);
+        }
+      }
+    });
+
     resolveAndApply();
+    headObserver.observe(document.head, { childList: true });
     document.addEventListener("visibilitychange", onVisibility);
     colorSchemeQuery.addEventListener("change", onSchemeChange);
     window.addEventListener("portfolio:like", onLike);
@@ -179,6 +198,7 @@ export function FaviconManager() {
 
     return () => {
       clearSpin();
+      headObserver.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
       colorSchemeQuery.removeEventListener("change", onSchemeChange);
       window.removeEventListener("portfolio:like", onLike);

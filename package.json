@@ -1,0 +1,49 @@
+{
+  "name": "richmondsogo-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "packageManager": "pnpm@12.4.1",
+  "scripts": {
+    "predev": "node scripts/sync-vault-assets.mjs",
+    "dev": "next dev --turbopack",
+    "prebuild": "node scripts/sync-vault-assets.mjs",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "check": "pnpm typecheck && pnpm lint && pnpm test",
+    "sync:obsidian": "node scripts/obsidian-publish.mjs",
+    "publish:obsidian": "node scripts/obsidian-publish.mjs --push",
+    "watch:obsidian": "node scripts/obsidian-publish.mjs --watch",
+    "publish:vault": "node scripts/publish-vault.mjs",
+    "spotify:auth": "node scripts/spotify-auth.mjs",
+    "lab": "node scripts/lab/benchmark.mjs"
+  },
+  "dependencies": {
+    "@phosphor-icons/react": "^2.1.10",
+    "@vercel/analytics": "^1.5.0",
+    "@vercel/speed-insights": "^1.2.0",
+    "clsx": "^2.1.1",
+    "gray-matter": "^4.0.3",
+    "next": "^16.1.6",
+    "next-mdx-remote": "^6.0.0",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "remark-gfm": "^4.0.1",
+    "shiki": "^3.15.0",
+    "tailwind-merge": "^3.3.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.11",
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "eslint": "^9.30.0",
+    "eslint-config-next": "^16.1.6",
+    "sharp": "^0.34.3",
+    "tailwindcss": "^4.1.11",
+    "typescript": "^5.8.3",
+    "vitest": "^3.2.4"
+  }
+}

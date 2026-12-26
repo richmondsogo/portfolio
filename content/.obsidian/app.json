@@ -1,0 +1,11 @@
+{
+  "newFileLocation": "folder",
+  "newFileFolderPath": "writing",
+  "attachmentFolderPath": "assets",
+  "useMarkdownLinks": false,
+  "readableLineLength": true,
+  "showFrontmatter": true,
+  "propertiesInDocument": "visible",
+  "strictLineBreaks": false,
+  "livePreview": true
+}

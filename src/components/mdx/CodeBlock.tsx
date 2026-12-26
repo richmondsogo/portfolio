@@ -1,0 +1,50 @@
+import React from "react";
+import { codeToHtml } from "shiki";
+import { CopyCodeButton } from "./CopyCodeButton";
+
+const FALLBACK_LANG = "text";
+
+export async function CodeBlock({
+  code,
+  lang,
+}: {
+  code: string;
+  lang?: string;
+}) {
+  const cleanCode = code.replace(/\n$/, "");
+  const language = (lang || FALLBACK_LANG).toLowerCase();
+
+  let html: string;
+  try {
+    html = await codeToHtml(cleanCode, {
+      lang: language,
+      themes: {
+        light: "github-light",
+        dark: "github-dark-dimmed",
+      },
+      defaultColor: false,
+    });
+  } catch {
+    html = await codeToHtml(cleanCode, {
+      lang: FALLBACK_LANG,
+      themes: {
+        light: "github-light",
+        dark: "github-dark-dimmed",
+      },
+      defaultColor: false,
+    });
+  }
+
+  return (
+    <div className="my-6 overflow-hidden rounded-lg border border-border bg-surface-dim">
+      <div className="flex items-center justify-between border-b border-border-subtle px-3.5 py-1.5">
+        <span className="text-xs font-medium text-secondary">{language}</span>
+        <CopyCodeButton code={cleanCode} />
+      </div>
+      <div
+        className="shiki-code overflow-x-auto"
+        dangerouslySetInnerHTML={{ __html: html }}
+      />
+    </div>
+  );
+}

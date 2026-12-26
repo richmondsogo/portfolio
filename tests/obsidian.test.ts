@@ -1,0 +1,176 @@
+import fs from "node:fs";
+import path from "node:path";
+import matter from "gray-matter";
+import { compileMDX } from "next-mdx-remote/rsc";
+import remarkGfm from "remark-gfm";
+import { describe, expect, it } from "vitest";
+import { Callout } from "@/components/mdx/Callout";
+import {
+  extractDisplayTags,
+  isNotePublished,
+  preprocessObsidianMdx,
+} from "@/lib/obsidian";
+import { getAllTilEntries } from "@/lib/til";
+import { getAllWritingPosts, getWritingPostBySlug } from "@/lib/writing";
+
+describe("Obsidian tag-to-publish gate", () => {
+  it("publishes notes tagged `published` in YAML tags array", () => {
+    expect(isNotePublished({ tags: ["systems", "published"] }, "Hello")).toBe(true);
+    expect(isNotePublished({ tags: ["#Published"] }, "Hello")).toBe(true);
+  });
+
+  it("publishes notes with status: published or published: true or inline #published", () => {
+    expect(isNotePublished({ status: "published" }, "Hello")).toBe(true);
+    expect(isNotePublished({ published: true }, "Hello")).toBe(true);
+    expect(isNotePublished({}, "Draft text\n\n#published")).toBe(true);
+  });
+
+  it("blocks drafts and ignores #published inside fenced code blocks", () => {
+    expect(isNotePublished({ tags: ["systems", "draft"] }, "Hello")).toBe(false);
+    expect(isNotePublished({ published: false, tags: ["published"] }, "Hello")).toBe(false);
+    expect(isNotePublished({ draft: true, status: "published" }, "Hello")).toBe(false);
+    expect(isNotePublished({}, "```md\n#published\n```")).toBe(false);
+  });
+
+  it("strips workflow tags from public display tags", () => {
+    expect(
+      extractDisplayTags({ tags: ["systems", "published", "draft"] }, "#databases #published")
+    ).toEqual(["systems", "databases"]);
+  });
+});
+
+describe("Obsidian MDX preprocessing & production safety", () => {
+  it("transforms callouts, wikilinks, highlights, and embeds while protecting code fences", () => {
+    const lookup = new Map<string, string>([
+      ["bottom-pot-country-eligibility", "bottom-pot-country-eligibility"],
+    ]);
+
+    const input = [
+      "#published",
+      "",
+      "See [[bottom-pot-country-eligibility|Bottom Pot]] and [[Private Note]].",
+      "",
+      "This is ==highlighted== text.",
+      "",
+      "![[arch diagram.png|Architecture]]",
+      "",
+      "> [!tip] Keep it fast",
+      "> Measure real routes first.",
+      "",
+      "```md",
+      "[[Not Transformed]] #published",
+      "```",
+    ].join("\n");
+
+    const out = preprocessObsidianMdx(input, {
+      slug: "sample-post",
+      publishedSlugLookup: lookup,
+    });
+
+    expect(out).not.toMatch(/^#published$/m);
+    expect(out).toContain("[Bottom Pot](/writing/bottom-pot-country-eligibility)");
+    expect(out).toContain("and Private Note.");
+    expect(out).toContain("<mark>highlighted</mark>");
+    expect(out).toContain("![Architecture](/images/writing/arch%20diagram.png)");
+    expect(out).toContain('<Callout type="tip" title="Keep it fast">');
+    expect(out).toContain("[[Not Transformed]] #published");
+  });
+
+  it("safely compiles raw Obsidian edge cases without crashing MDX in production", async () => {
+    const trickyObsidianNote = [
+      "%% private obsidian comment %%",
+      "<!-- raw html comment -->",
+      "",
+      "Keep p95 latency < 50ms and use {slug} with Vec<String> in Rust.",
+      "",
+      "Autolink: <https://richmondsogo.vercel.app>",
+      "",
+      "Inline code keeps `{raw}` and `<T>` intact.",
+      "",
+      "> [!note] Safe callout",
+      "> Still works when prose has <10ms or {braces}.",
+    ].join("\n");
+
+    const prepared = preprocessObsidianMdx(trickyObsidianNote, {
+      slug: "edge-case",
+      publishedSlugLookup: new Map(),
+    });
+
+    expect(prepared).not.toContain("private obsidian comment");
+    expect(prepared).not.toContain("raw html comment");
+
+    const compiled = await compileMDX({
+      source: prepared,
+      options: {
+        parseFrontmatter: false,
+        mdxOptions: { remarkPlugins: [remarkGfm] },
+      },
+      components: { Callout },
+    });
+
+    expect(compiled.content).toBeTruthy();
+  });
+});
+
+describe("Obsidian vault integrity (writing + TIL)", () => {
+  it("excludes draft notes in production mode and includes them when includeDrafts is true", () => {
+    const prodPosts = getAllWritingPosts({ includeDrafts: false });
+    const devPosts = getAllWritingPosts({ includeDrafts: true });
+
+    expect(prodPosts.length).toBeGreaterThanOrEqual(5);
+    expect(prodPosts.some((p) => p.slug === "nabu-singleflight-draft")).toBe(false);
+    expect(devPosts.some((p) => p.slug === "nabu-singleflight-draft")).toBe(true);
+    expect(getWritingPostBySlug("nabu-singleflight-draft", { includeDrafts: false })).toBeNull();
+    expect(getWritingPostBySlug("nabu-singleflight-draft", { includeDrafts: true })).not.toBeNull();
+  });
+
+  it("validates YAML frontmatter, unique slugs, ISO dates, and MDX compilation for every vault note", async () => {
+    const writingDir = path.join(process.cwd(), "content", "writing");
+    const tilDir = path.join(process.cwd(), "content", "til");
+
+    for (const dir of [writingDir, tilDir]) {
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        if (!entry.isFile() || !/\.(mdx?|MDX?)$/.test(entry.name)) continue;
+        const raw = fs.readFileSync(path.join(dir, entry.name), "utf8");
+        expect(() => matter(raw), `Invalid YAML frontmatter in ${entry.name}`).not.toThrow();
+      }
+    }
+
+    const publishedPosts = getAllWritingPosts({ includeDrafts: false });
+    const seenSlugs = new Set<string>();
+
+    for (const meta of publishedPosts) {
+      expect(seenSlugs.has(meta.slug), `Duplicate writing slug: ${meta.slug}`).toBe(false);
+      seenSlugs.add(meta.slug);
+      expect(
+        Number.isNaN(new Date(meta.date).getTime()),
+        `Invalid date "${meta.date}" in ${meta.sourceFile}`
+      ).toBe(false);
+
+      const post = getWritingPostBySlug(meta.slug, { includeDrafts: false });
+      expect(post, `Missing post for slug ${meta.slug}`).not.toBeNull();
+
+      const compiled = await compileMDX({
+        source: post!.mdxSource,
+        options: {
+          parseFrontmatter: false,
+          mdxOptions: { remarkPlugins: [remarkGfm] },
+        },
+        components: { Callout },
+      });
+      expect(compiled.content, `MDX compile failed for ${meta.sourceFile}`).toBeTruthy();
+    }
+
+    const publishedTils = getAllTilEntries({ includeDrafts: false });
+    expect(publishedTils.length).toBeGreaterThanOrEqual(6);
+    const seenTilIds = new Set<string>();
+    for (const til of publishedTils) {
+      expect(seenTilIds.has(til.id), `Duplicate TIL id: ${til.id}`).toBe(false);
+      seenTilIds.add(til.id);
+      expect(
+        Number.isNaN(new Date(til.isoDate).getTime()),
+        `Invalid TIL date "${til.isoDate}" in ${til.sourceFile}`
+      ).toBe(false);
+    }
+  });
+});

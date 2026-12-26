@@ -7,7 +7,7 @@ Open this `content/` folder in Obsidian (**Open folder as vault → `portfolio/c
 - **`pages/`** — Edit all static site text directly:
   - `Home.md` — Bio paragraph, display name, SEO description, social links, and Home section descriptions.
   - `About.md` — Full About page prose (with standard Markdown links) plus Work & Presentations in Properties.
-  - `Changelog.md` — Shipping updates on `/activity` (`## Title`, then `YYYY-MM-DD | Project | repo`, then description).
+  - `Changelog.md` — Shipping updates on `/changelog` (`## Title`, then `YYYY-MM-DD | Project | repo`, then description).
   - `AMA.md` — Q&As on `/ama` (`## Question?`, then `YYYY-MM-DD | 18 likes`, then answer).
   - `Stack.md` — Daily tools and hardware in a visual Obsidian Markdown table.
   - `Reading List.md` — Books and papers in a visual Obsidian Markdown table.

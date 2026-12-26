@@ -46,7 +46,8 @@ export function GET() {
     `- [Stack](${SITE_URL}/stack)`,
     `- [AMA](${SITE_URL}/ama)`,
     `- [TIL](${SITE_URL}/til)`,
-    `- [Activity](${SITE_URL}/activity)`,
+    `- [Changelog](${SITE_URL}/changelog)`,
+    `- [Listening](${SITE_URL}/listening)`,
   ];
 
   return new Response(lines.join("\n") + "\n", {

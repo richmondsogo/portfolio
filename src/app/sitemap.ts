@@ -12,7 +12,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/stack",
     "/ama",
     "/til",
-    "/activity",
+    "/changelog",
+    "/listening",
   ].map((route) => ({
     url: `${SITE_URL}${route}`,
     lastModified: new Date("2026-12-26"),

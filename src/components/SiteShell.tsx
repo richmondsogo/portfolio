@@ -11,7 +11,8 @@ import { SocialLinks } from "./SocialLinks";
 const PRIMARY_NAV = [
   { href: "/", label: "Home" },
   { href: "/about", label: "About" },
-  { href: "/activity", label: "Activity" },
+  { href: "/changelog", label: "Changelog" },
+  { href: "/listening", label: "Listening" },
   { href: "/writing", label: "Writing" },
 ] as const;
 
@@ -24,7 +25,8 @@ const SECTION_NAV = [
 
 const ROUTE_LABELS: Record<string, { label: string; href: string }> = {
   "/about": { label: "About", href: "/about" },
-  "/activity": { label: "Activity", href: "/activity" },
+  "/changelog": { label: "Changelog", href: "/changelog" },
+  "/listening": { label: "Listening", href: "/listening" },
   "/writing": { label: "Writing", href: "/writing" },
   "/stack": { label: "Stack", href: "/stack" },
   "/ama": { label: "AMA", href: "/ama" },

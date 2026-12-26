@@ -15,7 +15,7 @@ Quiet, typography-led personal site calibrated closely to Brian Lovin's `briOS` 
 - `Inter` loaded via `next/font/google` across all UI, headings, labels, and editorial copy. System monospace is reserved strictly for actual code blocks.
 - Editorial scale: `text-2xl` (`24px`) semibold hero/bio, `text-xl` (`20px`) list items with quiet `text-quaternary` sub-labels, bold `PageTitle` (`30px–40px`) on subpages, two-column date/content rhythm on `/til`.
 - Seamless sticky `56px` top bar (no bottom divider line) with `=` morphing to `×`, animated breadcrumb trail, and full-screen navigation overlay.
-- Structural breaks on select seams (home bio, about intro, activity header, article/project endings, and MDX horizontal rules) use Daybreak's `┼──` colophon divider.
+- Structural breaks on select seams (home bio, about intro, changelog header, article/project endings, and MDX horizontal rules) use Daybreak's `┼──` colophon divider.
 
 ## Motion
 

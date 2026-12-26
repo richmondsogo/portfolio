@@ -8,7 +8,7 @@ Live at [richmondsogo.vercel.app](https://richmondsogo.vercel.app).
 
 ## Why it is built this way
 
-Every route stays static at the edge (with 5-minute ISR on `/activity` for live Spotify Listening) so pages load immediately without waiting on a CMS or runtime database. Theme follows native OS light and dark preferences via CSS media queries, UI typography stays strictly in `Inter` (reserving monospace for code blocks), and select structural seams use Daybreak's `┼──` colophon divider and purple highlight tint.
+Every route stays static at the edge (with 5-minute ISR on `/listening` for live Spotify Listening) so pages load immediately without waiting on a CMS or runtime database. Theme follows native OS light and dark preferences via CSS media queries, UI typography stays strictly in `Inter` (reserving monospace for code blocks), and select structural seams use Daybreak's `┼──` colophon divider and purple highlight tint.
 
 | Dark mode | Full-screen navigation |
 | --- | --- |
@@ -74,9 +74,9 @@ Every push to `main` is gated twice before touching production:
 1. **GitHub Actions** (`.github/workflows/ci.yml`) runs `pnpm check` (TypeScript, ESLint, Vitest YAML/frontmatter/slug/date/MDX-compilation/SEO/copy tests) and `pnpm build`.
 2. **Vercel** (`vercel.json`) runs `pnpm check && pnpm build` before promoting a new deployment. If a note has malformed YAML or broken syntax, the deploy fails safely and the last live production version stays online.
 
-## Live Spotify Listening on `/activity`
+## Live Spotify Listening on `/listening`
 
-`/activity` displays the shipping changelog and, when configured, live `currently-playing` and `recently-played` tracks from Spotify Web API (no personal Spotify profile link is exposed).
+`/listening` displays live `currently-playing` and `recently-played` tracks from Spotify Web API in a full-width album-artwork table (no personal Spotify profile link is exposed), while `/changelog` stays a dedicated minimal shipping log.
 
 Configure locally in `.env.local` and run the one-time OAuth helper:
 

@@ -3,8 +3,10 @@ export interface SpotifyTrack {
   song: string;
   artist: string;
   album: string;
+  image?: string;
   url: string;
   playedAt: string;
+  playedAtIso?: string;
   isPlaying?: boolean;
 }
 
@@ -12,11 +14,20 @@ interface SpotifyTokenResponse {
   access_token?: string;
 }
 
+interface SpotifyApiImage {
+  url?: string;
+  width?: number;
+  height?: number;
+}
+
 interface SpotifyApiTrack {
   id?: string;
   name?: string;
   artists?: Array<{ name?: string }>;
-  album?: { name?: string };
+  album?: {
+    name?: string;
+    images?: SpotifyApiImage[];
+  };
   external_urls?: { spotify?: string };
 }
 
@@ -32,6 +43,13 @@ interface SpotifyCurrentlyPlayingResponse {
   item?: SpotifyApiTrack;
 }
 
+function pickAlbumImage(images?: SpotifyApiImage[]): string | undefined {
+  if (!images || images.length === 0) return undefined;
+  // Prefer medium ~300px cover for crisp 32px/48px Retina thumbnails, fallback to first available
+  const medium = images.find((img) => img.url && img.width && img.width >= 120 && img.width <= 400);
+  return medium?.url || images[0]?.url;
+}
+
 function formatPlayedDate(iso?: string): string {
   if (!iso) return "";
   const date = new Date(iso);
@@ -39,6 +57,7 @@ function formatPlayedDate(iso?: string): string {
   return date.toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",
+    year: "numeric",
   });
 }
 
@@ -81,25 +100,25 @@ export async function getRecentSpotifyTracks(): Promise<SpotifyTrack[]> {
         headers,
         next: { revalidate: 120 },
       }),
-      fetch("https://api.spotify.com/v1/me/player/recently-played?limit=15", {
+      fetch("https://api.spotify.com/v1/me/player/recently-played?limit=50", {
         headers,
         next: { revalidate: 300 },
       }),
     ]);
 
     const tracks: SpotifyTrack[] = [];
-    const seen = new Set<string>();
+    let nowPlayingId: string | null = null;
 
     if (nowPlayingRes.status === 200) {
       const nowData = (await nowPlayingRes.json()) as SpotifyCurrentlyPlayingResponse;
       if (nowData.is_playing && nowData.item?.name) {
-        const key = nowData.item.id || nowData.item.name;
-        seen.add(key);
+        nowPlayingId = nowData.item.id || nowData.item.name;
         tracks.push({
-          id: `now-${key}`,
+          id: `now-${nowPlayingId}`,
           song: nowData.item.name,
           artist: (nowData.item.artists ?? []).map((a) => a.name).filter(Boolean).join(", "),
           album: nowData.item.album?.name ?? "",
+          image: pickAlbumImage(nowData.item.album?.images),
           url: nowData.item.external_urls?.spotify ?? "https://open.spotify.com",
           playedAt: "Now playing",
           isPlaying: true,
@@ -109,19 +128,21 @@ export async function getRecentSpotifyTracks(): Promise<SpotifyTrack[]> {
 
     if (recentRes.ok) {
       const recentData = (await recentRes.json()) as SpotifyRecentlyPlayedResponse;
-      for (const item of recentData.items ?? []) {
+      for (const [idx, item] of (recentData.items ?? []).entries()) {
         const track = item.track;
         if (!track?.name) continue;
         const key = track.id || track.name;
-        if (seen.has(key)) continue;
-        seen.add(key);
+        // Avoid duplicating the exact currently playing song at index 0
+        if (idx === 0 && nowPlayingId && key === nowPlayingId) continue;
         tracks.push({
-          id: `${key}-${item.played_at ?? tracks.length}`,
+          id: `${key}-${item.played_at ?? idx}`,
           song: track.name,
           artist: (track.artists ?? []).map((a) => a.name).filter(Boolean).join(", "),
           album: track.album?.name ?? "",
+          image: pickAlbumImage(track.album?.images),
           url: track.external_urls?.spotify ?? "https://open.spotify.com",
           playedAt: formatPlayedDate(item.played_at),
+          playedAtIso: item.played_at,
         });
       }
     }

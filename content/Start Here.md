@@ -1,35 +1,34 @@
 # Portfolio Vault
 
-Open this `content/` folder in Obsidian (`Open folder as vault -> portfolio/content`). Only content that belongs on the site lives here — no `node_modules` or app source clutter.
+Open this `content/` folder in Obsidian (**Open folder as vault → `portfolio/content`**). Almost every piece of copy on the website lives here as plain Markdown — no `node_modules` or app code clutter.
 
 ## Folders
 
-- **`writing/`** — Long-form articles rendered at `/writing/[slug]`.
-- **`til/`** — Short engineering notes rendered at `/til`.
-- **`assets/`** — Screenshots and diagrams pasted into Obsidian (`![[diagram.png]]` auto-syncs into `public/images/writing/` at build time).
-- **`templates/`** — Starter templates (`New Article` and `New TIL`) wired to Obsidian's Templates core plugin.
+- **`pages/`** — Edit all static site text directly:
+  - `Home.md` — Bio paragraph, display name, SEO description, social links, and Home section descriptions.
+  - `About.md` — Full About page prose (with standard Markdown links) plus Work & Presentations in Properties.
+  - `Changelog.md` — Shipping updates on `/activity` (`## Title`, then `YYYY-MM-DD | Project | repo`, then description).
+  - `AMA.md` — Q&As on `/ama` (`## Question?`, then `YYYY-MM-DD | 18 likes`, then answer).
+  - `Stack.md` — Daily tools and hardware in a visual Obsidian Markdown table.
+  - `Reading List.md` — Books and papers in a visual Obsidian Markdown table.
+- **`projects/`** — One `.md` note per project. Flip `tags` between `draft` and `published` to show or hide a project.
+- **`writing/`** — Long-form essays rendered at `/writing/[slug]`. Flip `published` tag to go live.
+- **`til/`** — Short engineering notes rendered at `/til`. Flip `published` tag to go live.
+- **`assets/`** — Screenshots pasted into Obsidian (`![[diagram.png]]` auto-syncs into `public/images/writing/` at build time).
+- **`templates/`** — Starter templates (`New Article`, `New Project`, `New TIL`).
 
-## Publishing with a tag
+## Publishing with Obsidian Git (or CLI)
 
-Add `published` to `tags` in Properties (or set `status: published`, `published: true`, or write `#published` in the note):
+### Option 1: Directly inside Obsidian (Obsidian Git plugin)
+1. In Obsidian: **Settings → Community Plugins → Browse → install & enable `Git`** (`obsidian-git`).
+2. In the Git plugin settings, set **Custom base path (Git repository path)** to `..` (one directory up from `content/`).
+3. Press `Ctrl+P` → **Git: Commit-and-sync** whenever you finish editing or flip a `published` tag.
 
-```yaml
----
-title: "My note title"
-date: "2026-12-26"
-summary: "One crisp sentence for RSS and OpenGraph."
-tags:
-  - systems
-  - published
----
-```
+### Option 2: From your terminal
+Run `pnpm publish:vault` inside `C:\Users\Richmond\Desktop\Codebase\portfolio` — it runs all checks locally first, then commits and pushes `content/`.
 
-- Removing `published` (or setting `draft: true`) hides the note from production, `/sitemap.xml`, `/writing/rss.xml`, and `/llms.txt` on the next push.
-- While running `pnpm dev` locally, drafts stay visible with a `Draft` label so you can preview them before publishing.
+## Why edits cannot break production
 
-## Safe publishing & checks
-
-Push changes from Git (or Obsidian Git, or run `pnpm publish:vault` in the repo root):
-
-1. **GitHub Actions CI** runs TypeScript, ESLint, full Obsidian frontmatter & MDX compilation tests, SEO checks, and a full `next build`.
-2. **Vercel** runs `pnpm check && pnpm build` before promoting to `richmondsogo.vercel.app`. If a note has broken syntax or invalid YAML, the deploy fails safely and the last live production site stays up untouched.
+Every push to `main` (whether from Obsidian Git or CLI) passes two strict gates:
+1. **GitHub Actions CI** validates all YAML frontmatter, Markdown tables, project fields, dates, slugs, full `compileMDX` compilation, SEO routes, and `next build`.
+2. **Vercel** runs `pnpm check && pnpm build` before promoting to `richmondsogo.vercel.app`. If any file has malformed syntax, the deploy aborts safely and the previous live site stays online untouched.

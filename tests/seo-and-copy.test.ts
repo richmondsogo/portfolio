@@ -4,14 +4,17 @@ import { describe, expect, it } from "vitest";
 import robots from "@/app/robots";
 import sitemap from "@/app/sitemap";
 import { GET as getLlmsTxt } from "@/app/llms.txt/route";
-import { GET as getRss } from "@/app/writing/rss.xml/route";
-import { EXPERIENCE, PRESENTATIONS, SITE } from "@/config/site";
-import { AMA_ITEMS } from "@/data/ama";
-import { CHANGELOG_ENTRIES } from "@/data/activity";
-import { PROJECTS } from "@/data/projects";
-import { READING_ITEMS } from "@/data/reading";
-import { STACK_ITEMS } from "@/data/stack";
+import { SITE_URL } from "@/config/site";
 import { getAllTilEntries } from "@/lib/til";
+import {
+  getAboutContent,
+  getAllProjects,
+  getAmaItems,
+  getChangelogEntries,
+  getHomeContent,
+  getReadingItems,
+  getStackItems,
+} from "@/lib/vault";
 import { getAllWritingPosts } from "@/lib/writing";
 
 const BANNED_SLOP_PATTERN =
@@ -22,49 +25,55 @@ describe("SEO & Discovery routes", () => {
     const entries = sitemap();
     const urls = entries.map((e) => e.url);
 
-    expect(urls).toContain(SITE.url);
-    expect(urls).toContain(`${SITE.url}/writing`);
-    expect(urls).toContain(`${SITE.url}/projects/bottom-pot`);
-    expect(urls).toContain(`${SITE.url}/writing/bottom-pot-country-eligibility`);
+    expect(urls).toContain(SITE_URL);
+    expect(urls).toContain(`${SITE_URL}/writing`);
+    expect(urls).toContain(`${SITE_URL}/projects/bottom-pot`);
+    expect(urls).toContain(`${SITE_URL}/writing/bottom-pot-country-eligibility`);
     expect(urls.some((u) => u.includes("nabu-singleflight-draft"))).toBe(false);
   });
 
-  it("exposes valid robots.txt, RSS feed, and llms.txt", async () => {
+  it("exposes valid robots.txt and llms.txt without RSS feed advertisement", async () => {
     const r = robots();
-    expect(r.sitemap).toBe(`${SITE.url}/sitemap.xml`);
-
-    const rssText = await getRss().text();
-    expect(rssText).toContain("<rss version=\"2.0\"");
-    expect(rssText).toContain("bottom-pot-country-eligibility");
-    expect(rssText).not.toContain("nabu-singleflight-draft");
+    expect(r.sitemap).toBe(`${SITE_URL}/sitemap.xml`);
 
     const llmsText = await getLlmsTxt().text();
     expect(llmsText).toContain("# Richmond Olorunsogo");
     expect(llmsText).toContain("Bottom Pot");
     expect(llmsText).toContain("https://x.com/richmondsogoo");
     expect(llmsText).toContain("https://www.linkedin.com/in/richmondsogo/");
+    expect(llmsText).not.toContain("/writing/rss.xml");
     expect(llmsText).not.toContain("nabu-singleflight-draft");
   });
 });
 
 describe("Copy hygiene (zero AI slop, zero prose em dashes)", () => {
-  it("has zero banned AI words or prose em dashes across site copy and published articles", () => {
+  it("has zero banned AI words or prose em dashes across vault copy and published articles", () => {
+    const home = getHomeContent();
+    const about = getAboutContent();
+
     const corpus: Array<{ source: string; text: string }> = [
-      { source: "site.ts", text: [SITE.headline, SITE.bio, SITE.seoDescription].join(" ") },
-      ...EXPERIENCE.map((e) => ({ source: `exp:${e.org}`, text: `${e.role} ${e.summary}` })),
-      ...PRESENTATIONS.map((p) => ({ source: `pres:${p.title}`, text: `${p.title} ${p.context}` })),
-      ...PROJECTS.map((p) => ({
+      { source: "Home.md", text: [home.headline, home.bio, home.seoDescription].join(" ") },
+      { source: "About.md", text: about.paragraphs.join(" ") },
+      ...about.experience.map((e) => ({ source: `exp:${e.org}`, text: `${e.role} ${e.summary}` })),
+      ...about.presentations.map((p) => ({
+        source: `pres:${p.title}`,
+        text: `${p.title} ${p.context}`,
+      })),
+      ...getAllProjects({ includeDrafts: false }).map((p) => ({
         source: `project:${p.slug}`,
         text: [p.tagline, p.summary, p.problem, ...p.architecture, ...p.tradeoffs].join(" "),
       })),
-      ...STACK_ITEMS.map((s) => ({ source: `stack:${s.id}`, text: s.description })),
-      ...READING_ITEMS.map((r) => ({ source: `reading:${r.id}`, text: r.note || "" })),
+      ...getStackItems().map((s) => ({ source: `stack:${s.id}`, text: s.description })),
+      ...getReadingItems().map((r) => ({ source: `reading:${r.id}`, text: r.note || "" })),
       ...getAllTilEntries({ includeDrafts: false }).map((t) => ({
         source: `til:${t.id}`,
         text: `${t.title} ${t.body}`,
       })),
-      ...AMA_ITEMS.map((a) => ({ source: `ama:${a.id}`, text: `${a.question} ${a.answer}` })),
-      ...CHANGELOG_ENTRIES.map((c) => ({ source: `act:${c.id}`, text: `${c.title} ${c.detail}` })),
+      ...getAmaItems().map((a) => ({ source: `ama:${a.id}`, text: `${a.question} ${a.answer}` })),
+      ...getChangelogEntries().map((c) => ({
+        source: `changelog:${c.id}`,
+        text: `${c.title} ${c.detail}`,
+      })),
     ];
 
     const writingDir = path.join(process.cwd(), "content", "writing");

@@ -1,50 +1,52 @@
-import { EXPERIENCE, SITE } from "@/config/site";
-import { PROJECTS } from "@/data/projects";
+import { SITE_URL } from "@/config/site";
+import { getAboutContent, getAllProjects, getHomeContent } from "@/lib/vault";
 import { getAllWritingPosts } from "@/lib/writing";
 
 export const dynamic = "force-static";
 
 export function GET() {
+  const home = getHomeContent();
+  const about = getAboutContent();
+  const projects = getAllProjects({ includeDrafts: false });
   const posts = getAllWritingPosts({ includeDrafts: false });
 
   const lines: string[] = [
-    `# ${SITE.name}`,
+    `# ${home.name}`,
     "",
-    `> ${SITE.bio}`,
+    `> ${home.bio}`,
     "",
-    `- Website: ${SITE.url}`,
-    `- GitHub: ${SITE.links.github}`,
-    `- X / Twitter: ${SITE.links.twitter}`,
-    `- LinkedIn: ${SITE.links.linkedin}`,
-    `- Email: ${SITE.email}`,
-    `- RSS: ${SITE.url}/writing/rss.xml`,
+    `- Website: ${SITE_URL}`,
+    `- GitHub: ${home.links.github}`,
+    `- X / Twitter: ${home.links.twitter}`,
+    `- LinkedIn: ${home.links.linkedin}`,
+    `- Email: ${home.email}`,
     "",
     "## Experience & Education",
-    ...EXPERIENCE.map((e) => `- ${e.org} (${e.role}, ${e.period}): ${e.summary}`),
+    ...about.experience.map((e) => `- ${e.org} (${e.role}, ${e.period}): ${e.summary}`),
     "",
     "## Projects",
-    ...PROJECTS.map((p) => {
+    ...projects.map((p) => {
       const links = [
-        `${SITE.url}/projects/${p.slug}`,
+        `${SITE_URL}/projects/${p.slug}`,
         p.liveUrl ? `live: ${p.liveUrl}` : null,
         p.repoUrl ? `code: ${p.repoUrl}` : null,
       ]
         .filter(Boolean)
         .join(" | ");
-      return `- [${p.name}](${SITE.url}/projects/${p.slug}): ${p.tagline} (${links})`;
+      return `- [${p.name}](${SITE_URL}/projects/${p.slug}): ${p.tagline} (${links})`;
     }),
     "",
     "## Writing",
-    ...posts.map((p) => `- [${p.title}](${SITE.url}/writing/${p.slug}) (${p.date}): ${p.summary}`),
+    ...posts.map((p) => `- [${p.title}](${SITE_URL}/writing/${p.slug}) (${p.date}): ${p.summary}`),
     "",
     "## Sections",
-    `- [About](${SITE.url}/about)`,
-    `- [Writing](${SITE.url}/writing)`,
-    `- [Reading List](${SITE.url}/reading)`,
-    `- [Stack](${SITE.url}/stack)`,
-    `- [AMA](${SITE.url}/ama)`,
-    `- [TIL](${SITE.url}/til)`,
-    `- [Activity](${SITE.url}/activity)`,
+    `- [About](${SITE_URL}/about)`,
+    `- [Writing](${SITE_URL}/writing)`,
+    `- [Reading List](${SITE_URL}/reading)`,
+    `- [Stack](${SITE_URL}/stack)`,
+    `- [AMA](${SITE_URL}/ama)`,
+    `- [TIL](${SITE_URL}/til)`,
+    `- [Activity](${SITE_URL}/activity)`,
   ];
 
   return new Response(lines.join("\n") + "\n", {

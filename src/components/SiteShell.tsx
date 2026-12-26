@@ -3,8 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { SITE } from "@/config/site";
-import { PROJECTS } from "@/data/projects";
+import type { NavProject, SiteLinks } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { MenuMorphIcon } from "./Icons";
 import { SocialLinks } from "./SocialLinks";
@@ -34,22 +33,37 @@ const ROUTE_LABELS: Record<string, { label: string; href: string }> = {
   "/projects": { label: "Projects", href: "/about#projects" },
 };
 
-function resolveBreadcrumb(pathname: string): { label: string; href: string } | null {
+function resolveBreadcrumb(
+  pathname: string,
+  projects: NavProject[]
+): { label: string; href: string } | null {
   if (pathname === "/") return null;
   if (pathname.startsWith("/writing/")) return { label: "Writing", href: "/writing" };
   if (pathname.startsWith("/projects/")) {
     const slug = pathname.replace("/projects/", "").split("/")[0];
-    const match = PROJECTS.find((p) => p.slug === slug);
+    const match = projects.find((p) => p.slug === slug);
     return match ? { label: match.name, href: pathname } : { label: "Projects", href: "/about" };
   }
   return ROUTE_LABELS[pathname] ?? null;
 }
 
-export function SiteShell({ children }: { children: React.ReactNode }) {
+export function SiteShell({
+  siteName,
+  email,
+  links,
+  projects,
+  children,
+}: {
+  siteName: string;
+  email: string;
+  links: SiteLinks;
+  projects: NavProject[];
+  children: React.ReactNode;
+}) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const breadcrumb = useMemo(() => resolveBreadcrumb(pathname), [pathname]);
+  const breadcrumb = useMemo(() => resolveBreadcrumb(pathname, projects), [pathname, projects]);
   const isHome = pathname === "/";
 
   useEffect(() => {
@@ -85,18 +99,14 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
     [pathname]
   );
 
-  const showBorder = !isHome && !menuOpen;
   const showBreadcrumb = !isHome || menuOpen;
 
   return (
     <div className="min-h-dvh flex flex-col bg-surface text-on-surface">
-      {/* Sticky Top Navigation Bar (pure minimal: = / x toggle + animated breadcrumb) */}
+      {/* Seamless Sticky Top Bar */}
       <header
         onClick={handleHeaderClick}
-        className={cn(
-          "sticky top-0 z-30 flex h-14 w-full items-center gap-1 bg-surface px-3",
-          showBorder && "border-b border-border-subtle"
-        )}
+        className="sticky top-0 z-30 flex h-14 w-full items-center gap-1 bg-surface px-3"
       >
         <button
           type="button"
@@ -118,22 +128,25 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
             <Link
               href="/"
               onClick={() => setMenuOpen(false)}
-              className="truncate rounded-md px-2 py-1 text-[15px] font-medium text-on-surface transition-colors hover:bg-surface-container"
+              className="truncate p-2 text-[15px] font-medium text-on-surface transition-opacity hover:opacity-75"
             >
-              {SITE.name}
+              {siteName}
             </Link>
             {breadcrumb && !menuOpen && (
               <span
                 key={breadcrumb.label}
                 className="breadcrumb-enter inline-flex min-w-0 items-center gap-1"
               >
-                <span className="select-none text-[15px] text-secondary/50" aria-hidden="true">
+                <span
+                  className="select-none font-medium text-quaternary opacity-55 dark:opacity-75"
+                  aria-hidden="true"
+                >
                   /
                 </span>
                 <Link
                   href={breadcrumb.href}
                   aria-current="page"
-                  className="truncate rounded-md px-2 py-1 text-[15px] font-medium text-on-surface transition-colors hover:bg-surface-container"
+                  className="truncate p-2 text-[15px] font-medium text-on-surface transition-opacity hover:opacity-75"
                 >
                   {breadcrumb.label}
                 </Link>
@@ -143,7 +156,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
         )}
       </header>
 
-      {/* Full-Screen Navigation Menu Overlay (matches NavigationMenuExact.html) */}
+      {/* Full-Screen Navigation Menu Overlay */}
       {menuOpen && (
         <div
           id="site-nav-overlay"
@@ -152,8 +165,8 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           aria-label="Site navigation"
           className="nav-overlay-enter fixed inset-0 top-14 z-20 flex flex-col bg-surface"
         >
-          <nav className="flex-1 overflow-y-auto px-6 py-5 sm:px-8">
-            <div className="flex flex-col gap-0.5">
+          <nav className="flex-1 overflow-y-auto p-6">
+            <div className="flex flex-col gap-1">
               {PRIMARY_NAV.map((item) => {
                 const active = isNavActive(item.href);
                 return (
@@ -163,8 +176,8 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
                     aria-current={active ? "page" : undefined}
                     onClick={() => setMenuOpen(false)}
                     className={cn(
-                      "w-fit py-1.5 text-[20px] font-semibold tracking-[-0.02em] transition-colors",
-                      active ? "text-on-surface" : "text-secondary hover:text-on-surface"
+                      "w-fit py-2 text-xl font-semibold tracking-[-0.02em] transition-colors",
+                      active ? "text-on-surface" : "text-tertiary hover:text-on-surface"
                     )}
                   >
                     {item.label}
@@ -173,9 +186,9 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
               })}
             </div>
 
-            <div className="mt-7">
-              <span className="text-[13px] font-medium text-secondary">Projects &amp; Pages</span>
-              <div className="mt-2.5 flex flex-col gap-0.5">
+            <div className="mt-8">
+              <span className="text-sm font-medium text-quaternary">Projects</span>
+              <div className="mt-3 flex flex-col gap-1">
                 {SECTION_NAV.map((item) => {
                   const active = isNavActive(item.href);
                   return (
@@ -185,15 +198,15 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
                       aria-current={active ? "page" : undefined}
                       onClick={() => setMenuOpen(false)}
                       className={cn(
-                        "w-fit py-1 text-[18px] font-semibold tracking-[-0.015em] transition-colors",
-                        active ? "text-on-surface" : "text-secondary hover:text-on-surface"
+                        "w-fit py-1.5 text-xl font-semibold tracking-[-0.02em] transition-colors",
+                        active ? "text-on-surface" : "text-tertiary hover:text-on-surface"
                       )}
                     >
                       {item.label}
                     </Link>
                   );
                 })}
-                {PROJECTS.map((project) => {
+                {projects.map((project) => {
                   const href = `/projects/${project.slug}`;
                   const active = isNavActive(href);
                   return (
@@ -203,8 +216,8 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
                       aria-current={active ? "page" : undefined}
                       onClick={() => setMenuOpen(false)}
                       className={cn(
-                        "w-fit py-1 text-[18px] font-semibold tracking-[-0.015em] transition-colors",
-                        active ? "text-on-surface" : "text-secondary hover:text-on-surface"
+                        "w-fit py-1.5 text-xl font-semibold tracking-[-0.02em] transition-colors",
+                        active ? "text-on-surface" : "text-tertiary hover:text-on-surface"
                       )}
                     >
                       {project.name}
@@ -215,9 +228,11 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
             </div>
 
             <SocialLinks
-              size="lg"
+              links={links}
+              email={email}
+              size="md"
               onNavigate={() => setMenuOpen(false)}
-              className="mt-7 pb-8"
+              className="mt-8 pb-8"
             />
           </nav>
         </div>

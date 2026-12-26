@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { SITE } from "@/config/site";
+import { SITE_ASSETS, SITE_URL } from "@/config/site";
+import { getHomeContent } from "@/lib/vault";
 
 export function createPageMetadata({
   title,
@@ -18,9 +19,10 @@ export function createPageMetadata({
   modifiedTime?: string;
   hasRouteOgImage?: boolean;
 }): Metadata {
-  const resolvedTitle = title ? `${title} - ${SITE.name}` : SITE.name;
-  const resolvedDescription = description || SITE.seoDescription;
-  const url = `${SITE.url}${path === "/" ? "" : path}`;
+  const home = getHomeContent();
+  const resolvedTitle = title ? `${title} - ${home.name}` : home.name;
+  const resolvedDescription = description || home.seoDescription;
+  const url = `${SITE_URL}${path === "/" ? "" : path}`;
 
   const defaultImages = hasRouteOgImage
     ? undefined
@@ -38,15 +40,12 @@ export function createPageMetadata({
     description: resolvedDescription,
     alternates: {
       canonical: url,
-      types: {
-        "application/rss+xml": `${SITE.url}/writing/rss.xml`,
-      },
     },
     openGraph: {
       title: resolvedTitle,
       description: resolvedDescription,
       url,
-      siteName: SITE.name,
+      siteName: home.name,
       locale: "en_US",
       type,
       ...(defaultImages ? { images: defaultImages } : {}),
@@ -57,28 +56,29 @@ export function createPageMetadata({
       card: "summary_large_image",
       title: resolvedTitle,
       description: resolvedDescription,
-      creator: SITE.links.twitterHandle,
+      creator: home.links.twitterHandle,
       ...(defaultImages ? { images: ["/opengraph-image"] } : {}),
     },
   };
 }
 
 export function createPersonJsonLd() {
+  const home = getHomeContent();
   return {
     "@context": "https://schema.org",
     "@type": "Person",
-    name: SITE.name,
-    alternateName: SITE.handle,
-    url: SITE.url,
-    image: `${SITE.url}${SITE.avatarFallback}`,
+    name: home.name,
+    alternateName: home.handle,
+    url: SITE_URL,
+    image: `${SITE_URL}${SITE_ASSETS.avatarFallback}`,
     jobTitle: "Computer Science Undergraduate & Software Engineer",
-    description: SITE.seoDescription,
-    email: `mailto:${SITE.email}`,
+    description: home.seoDescription,
+    email: `mailto:${home.email}`,
     alumniOf: {
       "@type": "CollegeOrUniversity",
       name: "Osun State University",
     },
-    sameAs: [SITE.links.github, SITE.links.twitter, SITE.links.linkedin],
+    sameAs: [home.links.github, home.links.twitter, home.links.linkedin],
     knowsAbout: [
       "Backend Systems",
       "Python",
@@ -94,16 +94,17 @@ export function createPersonJsonLd() {
 }
 
 export function createWebSiteJsonLd() {
+  const home = getHomeContent();
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    name: SITE.name,
-    url: SITE.url,
-    description: SITE.seoDescription,
+    name: home.name,
+    url: SITE_URL,
+    description: home.seoDescription,
     author: {
       "@type": "Person",
-      name: SITE.name,
-      url: SITE.url,
+      name: home.name,
+      url: SITE_URL,
     },
   };
 }
@@ -116,7 +117,8 @@ export function createArticleJsonLd(input: {
   dateModified?: string;
   tags?: string[];
 }) {
-  const url = `${SITE.url}/writing/${input.slug}`;
+  const home = getHomeContent();
+  const url = `${SITE_URL}/writing/${input.slug}`;
   return {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
@@ -132,13 +134,13 @@ export function createArticleJsonLd(input: {
     keywords: input.tags?.join(", "),
     author: {
       "@type": "Person",
-      name: SITE.name,
-      url: SITE.url,
+      name: home.name,
+      url: SITE_URL,
     },
     publisher: {
       "@type": "Person",
-      name: SITE.name,
-      url: SITE.url,
+      name: home.name,
+      url: SITE_URL,
     },
   };
 }
@@ -151,7 +153,7 @@ export function createBreadcrumbJsonLd(items: Array<{ name: string; path: string
       "@type": "ListItem",
       position: idx + 1,
       name: item.name,
-      item: `${SITE.url}${item.path === "/" ? "" : item.path}`,
+      item: `${SITE_URL}${item.path === "/" ? "" : item.path}`,
     })),
   };
 }

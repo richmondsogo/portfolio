@@ -1,6 +1,6 @@
 import { ReadingListView } from "@/components/ReadingListView";
-import { SITE } from "@/config/site";
 import { createBreadcrumbJsonLd, createPageMetadata } from "@/lib/metadata";
+import { getHomeContent, getReadingItems } from "@/lib/vault";
 
 export const metadata = createPageMetadata({
   title: "Reading List",
@@ -10,8 +10,10 @@ export const metadata = createPageMetadata({
 });
 
 export default function ReadingPage() {
+  const home = getHomeContent();
+  const items = getReadingItems();
   const breadcrumbJsonLd = createBreadcrumbJsonLd([
-    { name: SITE.name, path: "/" },
+    { name: home.name, path: "/" },
     { name: "Reading List", path: "/reading" },
   ]);
 
@@ -21,7 +23,7 @@ export default function ReadingPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
-      <ReadingListView />
+      <ReadingListView items={items} />
     </>
   );
 }

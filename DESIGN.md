@@ -1,23 +1,24 @@
 # Design System
 
-Quiet, typography-led personal site inspired by Brian Lovin's restraint and grounded in the Stitch Systems Editorial tokens.
+Quiet, typography-led personal site calibrated closely to Brian Lovin's `briOS` restraint, paired with Daybreak's purple highlight and `┼──` colophon divider.
 
 ## Surfaces & Ink
 
-- Light canvas `#ffffff`, dimmed header/row tint `#f8fafc`, recessed chip container `#f1f5f9`, primary ink `#0f172a`, secondary ink `#475569`, hairlines `#e2e8f0`.
-- Dark canvas `#0a0a0a`, dimmed surface `#121214`, container `#1b1b1f`, primary ink `#f4f4f5`, secondary ink `#a1a1aa`, hairlines `rgba(255, 255, 255, 0.12)`.
+- Pure 4-tier neutral scale (no blue-tinted Slate):
+  - Light: `#ffffff` canvas, `#fafafa` dim, `#f5f5f5` container, `#171717` primary ink, `#525252` secondary, `#737373` tertiary, `#a3a3a3` quaternary, `rgba(0, 0, 0, 0.11)` hairlines.
+  - Dark: `#0a0a0a` canvas, `#121212` dim, `#1b1b1b` container, `rgba(255, 255, 255, 0.92)` primary ink, `rgba(255, 255, 255, 0.68)` secondary, `rgba(255, 255, 255, 0.50)` tertiary, `rgba(255, 255, 255, 0.34)` quaternary, `rgba(255, 255, 255, 0.12)` hairlines.
 - Theme follows native OS preference automatically via `@media (prefers-color-scheme: dark)` with zero toggle chrome.
-- Text selection and Obsidian highlights use Daybreak's purple tint (`#5c6bff1c` / `#4352eb` light, `#5c6bff26` / `#8a96ff` dark) paired with compact line heights (`1.55` to `1.58`) so highlights never stretch vertically.
+- Text selection and Obsidian highlights use Daybreak's purple tint (`#5c6bff1c` / `#4352eb` light, `#5c6bff26` / `#8a96ff` dark) paired with compact line heights so highlights never stretch vertically.
 
 ## Typography & Layout
 
-- `Inter` loaded via `next/font/google` across all UI, headings, labels, tags, and editorial copy. System monospace is reserved strictly for actual code blocks.
-- Single-column editorial measures (`600px` home and activity, `576px` writing/about, `680px` articles/projects); full-width hairline tables for `/stack` and `/reading` list view; master-detail split pane (`lg:grid-cols-12`) for `/ama`.
-- Structural breaks on select seams (home bio, about intro, activity tabs, article/project endings, and MDX horizontal rules) use Daybreak's `┼──` colophon divider.
-- Minimal sticky `56px` top bar (`=` morphs cleanly to `×`) with an animated breadcrumb trail and a full-screen navigation overlay anchored beneath it.
+- `Inter` loaded via `next/font/google` across all UI, headings, labels, and editorial copy. System monospace is reserved strictly for actual code blocks.
+- Editorial scale: `text-2xl` (`24px`) semibold hero/bio, `text-xl` (`20px`) list items with quiet `text-quaternary` sub-labels, bold `PageTitle` (`30px–40px`) on subpages, two-column date/content rhythm on `/til`.
+- Seamless sticky `56px` top bar (no bottom divider line) with `=` morphing to `×`, animated breadcrumb trail, and full-screen navigation overlay.
+- Structural breaks on select seams (home bio, about intro, activity header, article/project endings, and MDX horizontal rules) use Daybreak's `┼──` colophon divider.
 
 ## Motion
 
-- Composite-only transitions (`transform`, `opacity`), `< 200ms`, `cubic-bezier(0.23, 1, 0.32, 1)`.
-- Social icons rest in quiet neutral ink and shift to brand colors on hover.
+- Composite-only transitions (`transform`, `opacity`), `< 180ms`, `cubic-bezier(0.23, 1, 0.32, 1)`.
+- Social icons rest in quiet quaternary ink and shift to brand/primary color on hover.
 - Full `prefers-reduced-motion: reduce` support.

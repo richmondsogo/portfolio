@@ -11,6 +11,15 @@ import {
   preprocessObsidianMdx,
 } from "@/lib/obsidian";
 import { getAllTilEntries } from "@/lib/til";
+import {
+  getAboutContent,
+  getAllProjects,
+  getAmaItems,
+  getChangelogEntries,
+  getHomeContent,
+  getReadingItems,
+  getStackItems,
+} from "@/lib/vault";
 import { getAllWritingPosts, getWritingPostBySlug } from "@/lib/writing";
 
 describe("Obsidian tag-to-publish gate", () => {
@@ -112,7 +121,7 @@ describe("Obsidian MDX preprocessing & production safety", () => {
   });
 });
 
-describe("Obsidian vault integrity (writing + TIL)", () => {
+describe("Obsidian vault integrity (pages, projects, writing, TIL)", () => {
   it("excludes draft notes in production mode and includes them when includeDrafts is true", () => {
     const prodPosts = getAllWritingPosts({ includeDrafts: false });
     const devPosts = getAllWritingPosts({ includeDrafts: true });
@@ -124,11 +133,12 @@ describe("Obsidian vault integrity (writing + TIL)", () => {
     expect(getWritingPostBySlug("nabu-singleflight-draft", { includeDrafts: true })).not.toBeNull();
   });
 
-  it("validates YAML frontmatter, unique slugs, ISO dates, and MDX compilation for every vault note", async () => {
-    const writingDir = path.join(process.cwd(), "content", "writing");
-    const tilDir = path.join(process.cwd(), "content", "til");
+  it("validates YAML frontmatter, site pages, projects, TILs, unique slugs, dates, and MDX compilation", async () => {
+    const dirs = ["pages", "projects", "writing", "til"].map((sub) =>
+      path.join(process.cwd(), "content", sub)
+    );
 
-    for (const dir of [writingDir, tilDir]) {
+    for (const dir of dirs) {
       for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
         if (!entry.isFile() || !/\.(mdx?|MDX?)$/.test(entry.name)) continue;
         const raw = fs.readFileSync(path.join(dir, entry.name), "utf8");
@@ -136,6 +146,32 @@ describe("Obsidian vault integrity (writing + TIL)", () => {
       }
     }
 
+    // Validate editable site pages
+    const home = getHomeContent();
+    expect(home.name).toBeTruthy();
+    expect(home.bio.length).toBeGreaterThan(20);
+    expect(home.sections.length).toBeGreaterThanOrEqual(4);
+
+    const about = getAboutContent();
+    expect(about.paragraphs.length).toBeGreaterThanOrEqual(2);
+    expect(about.experience.length).toBeGreaterThanOrEqual(2);
+
+    const projects = getAllProjects({ includeDrafts: false });
+    expect(projects.length).toBeGreaterThanOrEqual(6);
+    const seenProjectSlugs = new Set<string>();
+    for (const p of projects) {
+      expect(seenProjectSlugs.has(p.slug), `Duplicate project slug: ${p.slug}`).toBe(false);
+      seenProjectSlugs.add(p.slug);
+      expect(p.summary, `Missing summary in ${p.sourceFile}`).toBeTruthy();
+      expect(p.architecture.length, `Missing How it works list in ${p.sourceFile}`).toBeGreaterThan(0);
+    }
+
+    expect(getChangelogEntries().length).toBeGreaterThanOrEqual(5);
+    expect(getAmaItems().length).toBeGreaterThanOrEqual(4);
+    expect(getStackItems().length).toBeGreaterThanOrEqual(8);
+    expect(getReadingItems().length).toBeGreaterThanOrEqual(10);
+
+    // Validate every published writing post compiles cleanly through MDX
     const publishedPosts = getAllWritingPosts({ includeDrafts: false });
     const seenSlugs = new Set<string>();
 
@@ -161,6 +197,7 @@ describe("Obsidian vault integrity (writing + TIL)", () => {
       expect(compiled.content, `MDX compile failed for ${meta.sourceFile}`).toBeTruthy();
     }
 
+    // Validate every published TIL
     const publishedTils = getAllTilEntries({ includeDrafts: false });
     expect(publishedTils.length).toBeGreaterThanOrEqual(6);
     const seenTilIds = new Set<string>();

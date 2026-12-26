@@ -18,7 +18,10 @@ next-env.d.ts
 .vercel/
 content/.obsidian/workspace.json
 content/.obsidian/workspace-mobile.json
+content/.obsidian/appearance.json
 content/.obsidian/cache
+content/.obsidian/plugins/
+content/.obsidian/community-plugins.json
 
 # debug
 npm-debug.log*

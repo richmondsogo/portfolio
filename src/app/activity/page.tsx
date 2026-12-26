@@ -1,7 +1,7 @@
 import { ActivityView } from "@/components/ActivityView";
-import { SITE } from "@/config/site";
 import { createBreadcrumbJsonLd, createPageMetadata } from "@/lib/metadata";
 import { getRecentSpotifyTracks } from "@/lib/spotify";
+import { getChangelogEntries, getHomeContent } from "@/lib/vault";
 
 export const revalidate = 300;
 
@@ -13,9 +13,11 @@ export const metadata = createPageMetadata({
 });
 
 export default async function ActivityPage() {
+  const home = getHomeContent();
+  const entries = getChangelogEntries();
   const tracks = await getRecentSpotifyTracks();
   const breadcrumbJsonLd = createBreadcrumbJsonLd([
-    { name: SITE.name, path: "/" },
+    { name: home.name, path: "/" },
     { name: "Activity", path: "/activity" },
   ]);
 
@@ -25,7 +27,7 @@ export default async function ActivityPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
-      <ActivityView tracks={tracks} />
+      <ActivityView entries={entries} tracks={tracks} />
     </>
   );
 }

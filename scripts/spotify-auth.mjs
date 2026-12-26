@@ -6,7 +6,9 @@ import { spawn } from "node:child_process";
 
 const ENV_PATH = path.join(process.cwd(), ".env.local");
 const REDIRECT_URI = process.env.SPOTIFY_REDIRECT_URI || "http://127.0.0.1:8888/callback";
-const SCOPES = ["user-read-currently-playing", "user-read-recently-played"];
+// Matches briOS scopes (user-read-recently-played + user-read-playback-state covers currently playing too)
+const SCOPES = ["user-read-recently-played", "user-read-playback-state"];
+const NO_OPEN = process.argv.includes("--no-open");
 
 function readEnvFile(filePath) {
   if (!fs.existsSync(filePath)) return {};
@@ -60,8 +62,8 @@ function openBrowser(url) {
 }
 
 const fileEnv = readEnvFile(ENV_PATH);
-const clientId = process.env.SPOTIFY_CLIENT_ID || fileEnv.SPOTIFY_CLIENT_ID || "";
-const clientSecret = process.env.SPOTIFY_CLIENT_SECRET || fileEnv.SPOTIFY_CLIENT_SECRET || "";
+const clientId = (process.env.SPOTIFY_CLIENT_ID || fileEnv.SPOTIFY_CLIENT_ID || "").trim();
+const clientSecret = (process.env.SPOTIFY_CLIENT_SECRET || fileEnv.SPOTIFY_CLIENT_SECRET || "").trim();
 
 if (!clientId || !clientSecret) {
   console.error(
@@ -80,6 +82,7 @@ authUrl.searchParams.set("client_id", clientId);
 authUrl.searchParams.set("scope", SCOPES.join(" "));
 authUrl.searchParams.set("redirect_uri", REDIRECT_URI);
 authUrl.searchParams.set("state", state);
+authUrl.searchParams.set("show_dialog", "true");
 
 const server = http.createServer(async (req, res) => {
   try {
@@ -91,13 +94,25 @@ const server = http.createServer(async (req, res) => {
     }
 
     const error = reqUrl.searchParams.get("error");
+    const errorDesc = reqUrl.searchParams.get("error_description");
     const returnedState = reqUrl.searchParams.get("state");
     const code = reqUrl.searchParams.get("code");
 
     if (error || !code || returnedState !== state) {
       res.writeHead(400, { "Content-Type": "text/html; charset=utf-8" });
-      res.end("<h2>Spotify authorization failed or was cancelled.</h2>");
-      console.error(`Spotify auth error: ${error || "invalid state/code"}`);
+      res.end(
+        `<!doctype html><meta charset='utf-8'><body style='font-family:system-ui;padding:48px;color:#171717;max-width:600px'><h2>Spotify authorization returned: ${error || "invalid_state"}</h2><p>${errorDesc || "Check your terminal for exact Spotify Developer Dashboard fixes."}</p></body>`
+      );
+      console.error(`Spotify auth error: ${error || "invalid state/code"}${errorDesc ? ` (${errorDesc})` : ""}`);
+      if (error === "server_error") {
+        console.error(
+          "\nHow to fix Spotify `server_error`:\n" +
+            "  1. In Spotify Developer Dashboard -> Your App -> Settings -> APIs used: check 'Web API' and click Save.\n" +
+            "  2. Under User Management, make sure your Spotify account email is added (required in Development Mode).\n" +
+            `  3. Confirm Redirect URIs has the exact string '${REDIRECT_URI}' (no trailing slash) and click Save.\n` +
+            "  4. Try opening the authorize URL in an Incognito / Private browser window (`pnpm spotify:auth -- --no-open`).\n"
+        );
+      }
       server.close(() => process.exit(1));
       return;
     }
@@ -140,7 +155,7 @@ const server = http.createServer(async (req, res) => {
 
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
     res.end(
-      "<!doctype html><meta charset='utf-8'><body style='font-family:system-ui;padding:48px;color:#0f172a'><h2>Spotify Listening connected.</h2><p>Saved your refresh token to <code>.env.local</code>. You can close this tab.</p></body>"
+      "<!doctype html><meta charset='utf-8'><body style='font-family:system-ui;padding:48px;color:#171717'><h2>Spotify Listening connected.</h2><p>Saved your refresh token to <code>.env.local</code>. You can close this tab.</p></body>"
     );
 
     console.log("Spotify Listening connected. Saved SPOTIFY_REFRESH_TOKEN to .env.local.");
@@ -155,7 +170,12 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(Number(redirectUrl.port || 8888), redirectUrl.hostname, () => {
   console.log(`Listening on ${REDIRECT_URI}`);
-  console.log("Opening Spotify authorization in your browser...");
-  console.log(`If it does not open automatically, visit:\n${authUrl.toString()}\n`);
-  openBrowser(authUrl.toString());
+  if (NO_OPEN) {
+    console.log("Open this URL in your browser (or an Incognito window):\n");
+    console.log(authUrl.toString() + "\n");
+  } else {
+    console.log("Opening Spotify authorization in your browser...");
+    console.log(`If it does not open automatically (or to try Incognito), visit:\n${authUrl.toString()}\n`);
+    openBrowser(authUrl.toString());
+  }
 });

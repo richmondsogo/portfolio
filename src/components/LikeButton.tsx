@@ -79,13 +79,13 @@ export function LikeButton({
         disabled={maxed}
         aria-label={`Like (${total})`}
         className={cn(
-          "pressable inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium tabular-nums",
-          active ? "border-border text-error" : "text-secondary hover:text-on-surface",
+          "pressable inline-flex h-7 items-center gap-1.5 rounded-full bg-surface pl-2 pr-2.5 text-xs font-medium tabular-nums shadow-[0_1px_2px_rgba(0,0,0,0.06)] ring-[0.5px] ring-black/10 transition-colors hover:bg-surface-dim dark:bg-surface-container dark:shadow-[inset_0_0.5px_0_rgba(255,255,255,0.06),0_1px_3px_rgba(0,0,0,0.4)] dark:ring-white/10",
+          active ? "text-red-500 hover:text-red-600 dark:text-red-400" : "text-quaternary hover:text-secondary",
           maxed && "cursor-default"
         )}
       >
         <Heart
-          weight={active ? "fill" : "regular"}
+          weight="fill"
           className="h-3.5 w-3.5 shrink-0"
           aria-hidden="true"
         />

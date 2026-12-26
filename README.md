@@ -20,13 +20,21 @@ Every route stays static at the edge (with 5-minute ISR on `/activity` for live 
 
 ## Built-in Obsidian vault (`content/`)
 
-The repository's `content/` directory is a ready-to-open Obsidian vault containing only the files that belong on the site (zero `node_modules` or source-code clutter):
+The repository's `content/` directory is a ready-to-open Obsidian vault where almost every piece of text on the site lives as plain Markdown (zero `node_modules` or source-code clutter):
 
 - Open `content/` in Obsidian (**Open folder as vault → `portfolio/content`**)
+- **`content/pages/`** — Edit static site copy directly: `Home.md` (bio, social links, section labels), `About.md` (editorial intro + work/presentations), `Changelog.md`, `AMA.md`, `Stack.md` (Markdown table), and `Reading List.md` (Markdown table)
+- **`content/projects/*.md`** — One note per project (flip `published` tag to show/hide)
 - **`content/writing/*.md`** — Long-form articles rendered at `/writing/[slug]`
 - **`content/til/*.md`** — Short engineering notes rendered at `/til`
 - **`content/assets/`** — Screenshots pasted in Obsidian (`![[diagram.png]]` auto-syncs into `public/images/writing/` during `predev` and `prebuild`)
-- **`content/templates/`** — Starter templates (`New Article.md`, `New TIL.md`)
+- **`content/templates/`** — Starter templates (`New Article.md`, `New Project.md`, `New TIL.md`)
+
+### Obsidian Git setup (push straight from Obsidian)
+
+1. Install & enable **Git** (`obsidian-git`) in Obsidian Community Plugins.
+2. Set **Custom base path (Git repository path)** to `..` (one folder up from `content/`).
+3. Run `Ctrl+P` → **Git: Commit-and-sync** whenever you edit copy or flip a `published` tag (or run `pnpm publish:vault` from your terminal).
 
 ### Tag-to-publish workflow
 
@@ -36,14 +44,14 @@ Flip any note live by adding `published` to its Obsidian Properties (or `status:
 ---
 title: My Article Title
 date: 2026-12-26
-summary: One crisp sentence for RSS and OpenGraph.
+summary: One crisp sentence for SEO and OpenGraph.
 tags:
   - published
   - systems
 ---
 ```
 
-Remove `published` (or set `draft: true`) to hide a note from production, `/sitemap.xml`, `/writing/rss.xml`, and `/llms.txt`. Drafts stay visible locally during `pnpm dev` with a quiet `Draft` label.
+Remove `published` (or set `draft: true`) to hide a note from production, `/sitemap.xml`, and `/llms.txt`. Drafts stay visible locally during `pnpm dev` with a quiet `Draft` label.
 
 Supported Obsidian syntax is preprocessed safely for production MDX without touching code blocks:
 
@@ -82,7 +90,7 @@ Set `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, and `SPOTIFY_REFRESH_TOKEN` in
 
 - **Framework:** Next.js 16 (App Router, Turbopack), React 19, TypeScript, Tailwind CSS v4
 - **Code highlighting:** Build-time dual-theme Shiki (`github-light` / `github-dark-default`) with zero client syntax-highlighting JS
-- **SEO & discovery:** Canonical metadata, dynamic `next/og` social cards (`/` and `/writing/[slug]`), JSON-LD (`Person`, `WebSite`, `BlogPosting`, `SoftwareApplication`, `BreadcrumbList`), `/sitemap.xml`, `/robots.txt`, `/writing/rss.xml`, and `/llms.txt`
+- **SEO & discovery:** Canonical metadata, dynamic `next/og` social cards (`/` and `/writing/[slug]`), JSON-LD (`Person`, `WebSite`, `BlogPosting`, `SoftwareApplication`, `BreadcrumbList`), `/sitemap.xml`, `/robots.txt`, and `/llms.txt`
 - **Telemetry:** `@vercel/analytics` and `@vercel/speed-insights` enabled automatically on Vercel deployments
 
 ## Local development & lab

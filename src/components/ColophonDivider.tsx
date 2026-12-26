@@ -12,7 +12,7 @@ export function ColophonDivider({ className }: ColophonDividerProps) {
       role="separator"
       aria-hidden="true"
       className={cn(
-        "w-full overflow-hidden whitespace-nowrap select-none text-[14px] leading-[20px] font-normal text-muted/60",
+        "w-full overflow-hidden whitespace-nowrap select-none text-[14px] leading-[20px] font-normal text-quaternary/75",
         className
       )}
     >

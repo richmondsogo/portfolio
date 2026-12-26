@@ -2,33 +2,37 @@ import Image from "next/image";
 import Link from "next/link";
 import { CaretRight } from "@phosphor-icons/react/dist/ssr";
 import { ColophonDivider } from "@/components/ColophonDivider";
+import {
+  List,
+  ListItem,
+  ListItemLabel,
+  ListItemSubLabel,
+  Section,
+  SectionHeading,
+} from "@/components/ListComponents";
 import { SocialLinks } from "@/components/SocialLinks";
-import { SITE } from "@/config/site";
-import { PROJECTS } from "@/data/projects";
+import { SITE_ASSETS } from "@/config/site";
 import {
   createPageMetadata,
   createPersonJsonLd,
   createWebSiteJsonLd,
 } from "@/lib/metadata";
+import { getAllProjects, getHomeContent } from "@/lib/vault";
 import { getAllWritingPosts } from "@/lib/writing";
 
-export const metadata = createPageMetadata({
-  path: "/",
-  description: SITE.seoDescription,
-  hasRouteOgImage: true,
-});
-
-const SITE_SECTIONS = [
-  { href: "/stack", name: "Stack", description: "My daily languages, tools, and hardware" },
-  { href: "/ama", name: "AMA", description: "Ask me anything about systems, ML, or fragrances" },
-  { href: "/til", name: "TIL", description: "Short notes from bugs and things I learned" },
-  { href: "/reading", name: "Reading List", description: "Books and papers on systems, ML, and craft" },
-  { href: "/activity", name: "Activity", description: "Shipping changelog across recent builds" },
-  { href: "/about", name: "About", description: "Background, SIWES at Krones, and education" },
-] as const;
+export function generateMetadata() {
+  const home = getHomeContent();
+  return createPageMetadata({
+    path: "/",
+    description: home.seoDescription,
+    hasRouteOgImage: true,
+  });
+}
 
 export default function HomePage() {
   const includeDrafts = process.env.NODE_ENV === "development";
+  const home = getHomeContent();
+  const projects = getAllProjects({ includeDrafts });
   const recentPosts = getAllWritingPosts({ includeDrafts }).slice(0, 5);
   const personJsonLd = createPersonJsonLd();
   const webSiteJsonLd = createWebSiteJsonLd();
@@ -39,114 +43,107 @@ export default function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify([personJsonLd, webSiteJsonLd]) }}
       />
-      <main className="mx-auto flex w-full max-w-[600px] flex-1 flex-col gap-14 px-6 pb-32 pt-12 sm:px-8 sm:pt-20">
-        {/* Bio Profile */}
-        <section className="flex flex-col gap-6" aria-label="Profile">
-          <div>
-            <Link
-              href="/about"
-              className="inline-block rounded-full outline-none focus-visible:ring-2 focus-visible:ring-primary"
-            >
-              <Image
-                src={SITE.avatar}
-                alt={SITE.name}
-                width={60}
-                height={60}
-                unoptimized
-                priority
-                className="h-[60px] w-[60px] rounded-full border border-border-subtle object-cover"
-              />
-            </Link>
-          </div>
+      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-16 px-6 py-16 leading-[1.6] sm:py-28">
+        {/* Hero */}
+        <Section aria-label="Profile" className="gap-0">
+          <Link
+            href="/about"
+            className="mb-8 inline-block w-fit rounded-full outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            <Image
+              src={SITE_ASSETS.avatar}
+              alt={home.name}
+              width={60}
+              height={60}
+              unoptimized
+              priority
+              draggable={false}
+              className="h-[60px] w-[60px] rounded-full object-cover select-none"
+            />
+          </Link>
 
-          <div className="flex flex-col gap-3">
-            <h1 className="text-[22px] font-semibold leading-[1.3] tracking-[-0.024em] text-on-surface">
-              {SITE.displayName}
-            </h1>
-            <p className="max-w-[54ch] text-[16px] leading-[1.55] text-secondary">
-              {SITE.bio}
-            </p>
-          </div>
+          <h1 className="text-2xl font-semibold leading-[1.4] tracking-[-0.022em] text-on-surface">
+            {home.displayName}
+          </h1>
 
-          <SocialLinks size="md" variant="primary" />
-        </section>
+          <p className="mt-1 text-2xl font-semibold leading-[1.45] tracking-[-0.02em] text-secondary text-pretty">
+            {home.bio}
+          </p>
 
-        <ColophonDivider className="-my-4" />
+          <SocialLinks links={home.links} email={home.email} size="lg" className="mt-8" />
+        </Section>
+
+        <ColophonDivider className="-my-6" />
 
         {/* Writing */}
-        <section className="flex flex-col gap-4" aria-labelledby="home-writing">
-          <h2 id="home-writing">
-            <Link
-              href="/writing"
-              className="group inline-flex items-center gap-1 text-[15px] font-normal text-secondary transition-colors hover:text-on-surface"
+        <Section aria-labelledby="home-writing">
+          <Link href="/writing" className="group flex w-fit items-center gap-1">
+            <SectionHeading
+              id="home-writing"
+              className="transition-colors group-hover:text-on-surface"
             >
-              <span>Writing</span>
-              <CaretRight
-                weight="bold"
-                className="h-3.5 w-3.5 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5"
-                aria-hidden="true"
-              />
-            </Link>
-          </h2>
+              Writing
+            </SectionHeading>
+            <CaretRight
+              weight="bold"
+              className="h-4 w-4 shrink-0 text-quaternary transition-all duration-150 group-hover:translate-x-0.5 group-hover:text-on-surface"
+              aria-hidden="true"
+            />
+          </Link>
 
-          <ul className="flex flex-col gap-3">
+          <List>
             {recentPosts.map((post) => (
-              <li key={post.slug} className="leading-[1.55]">
-                <Link
-                  href={`/writing/${post.slug}`}
-                  className="text-[16px] font-medium text-on-surface underline-offset-4 transition-colors hover:underline"
-                >
-                  {post.title}
-                </Link>
+              <ListItem key={post.slug} href={`/writing/${post.slug}`}>
+                <ListItemLabel>{post.title}</ListItemLabel>
                 {!post.published && (
-                  <span className="ml-2 rounded bg-surface-container px-1.5 py-0.5 text-xs text-secondary">
+                  <span className="shrink-0 rounded bg-surface-container px-2 py-0.5 text-xs font-normal text-tertiary">
                     Draft
                   </span>
                 )}
-              </li>
+              </ListItem>
             ))}
-          </ul>
-        </section>
+          </List>
+        </Section>
 
         {/* Shipped Projects */}
-        <section className="flex flex-col gap-4" aria-labelledby="home-projects">
-          <h2 id="home-projects" className="text-[15px] font-normal text-secondary">
-            Projects
-          </h2>
+        <Section aria-labelledby="home-projects">
+          <SectionHeading id="home-projects">Projects</SectionHeading>
 
-          <ul className="flex flex-col gap-3">
-            {PROJECTS.map((project) => (
-              <li key={project.slug} className="text-[16px] leading-[1.6]">
-                <Link href={`/projects/${project.slug}`} className="group">
-                  <span className="font-medium text-on-surface underline-offset-4 group-hover:underline">
-                    {project.name}
-                  </span>
-                  <span className="ml-2 text-[15px] text-secondary">{project.tagline}</span>
-                </Link>
-              </li>
+          <List>
+            {projects.map((project) => (
+              <ListItem
+                key={project.slug}
+                href={`/projects/${project.slug}`}
+                className="flex-col items-start gap-0 sm:flex-row sm:items-baseline sm:gap-2.5"
+              >
+                <ListItemLabel className="shrink-0">{project.name}</ListItemLabel>
+                <ListItemSubLabel className="flex-1 text-[18px] sm:truncate">
+                  {project.tagline}
+                </ListItemSubLabel>
+              </ListItem>
             ))}
-          </ul>
-        </section>
+          </List>
+        </Section>
 
-        {/* Site Sections */}
-        <section className="flex flex-col gap-4" aria-labelledby="home-pages">
-          <h2 id="home-pages" className="text-[15px] font-normal text-secondary">
-            Pages
-          </h2>
+        {/* Pages */}
+        <Section aria-labelledby="home-pages">
+          <SectionHeading id="home-pages">Pages</SectionHeading>
 
-          <ul className="flex flex-col gap-3">
-            {SITE_SECTIONS.map((item) => (
-              <li key={item.href} className="text-[16px] leading-[1.6]">
-                <Link href={item.href} className="group">
-                  <span className="font-medium text-on-surface underline-offset-4 group-hover:underline">
-                    {item.name}
-                  </span>
-                  <span className="ml-2 text-[15px] text-secondary">{item.description}</span>
-                </Link>
-              </li>
+          <List>
+            {home.sections.map((item) => (
+              <ListItem
+                key={item.href}
+                href={item.href}
+                className="flex-col items-start gap-0 sm:flex-row sm:items-baseline sm:gap-2.5"
+              >
+                <ListItemLabel className="shrink-0">{item.name}</ListItemLabel>
+                <ListItemSubLabel className="flex-1 text-[18px] sm:truncate">
+                  {item.description}
+                </ListItemSubLabel>
+              </ListItem>
             ))}
-          </ul>
-        </section>
+          </List>
+        </Section>
       </main>
     </>
   );

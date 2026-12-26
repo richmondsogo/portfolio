@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ColophonDivider } from "@/components/ColophonDivider";
 import { LikeButton } from "@/components/LikeButton";
+import { List, ListItem, ListItemLabel, PageTitle } from "@/components/ListComponents";
 import { MdxContent } from "@/components/mdx/MdxContent";
-import { SITE } from "@/config/site";
 import {
   createArticleJsonLd,
   createBreadcrumbJsonLd,
   createPageMetadata,
 } from "@/lib/metadata";
 import { formatShortDate } from "@/lib/utils";
+import { getHomeContent } from "@/lib/vault";
 import { getAllWritingPosts, getWritingPostBySlug } from "@/lib/writing";
 
 export function generateStaticParams() {
@@ -53,6 +53,7 @@ export default async function WritingPostPage({
 
   if (!post) notFound();
 
+  const home = getHomeContent();
   const otherPosts = getAllWritingPosts({ includeDrafts })
     .filter((p) => p.slug !== post.slug)
     .slice(0, 4);
@@ -67,7 +68,7 @@ export default async function WritingPostPage({
   });
 
   const breadcrumbJsonLd = createBreadcrumbJsonLd([
-    { name: SITE.name, path: "/" },
+    { name: home.name, path: "/" },
     { name: "Writing", path: "/writing" },
     { name: post.title, path: `/writing/${post.slug}` },
   ]);
@@ -78,9 +79,9 @@ export default async function WritingPostPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify([articleJsonLd, breadcrumbJsonLd]) }}
       />
-      <article className="mx-auto flex w-full max-w-[680px] flex-1 flex-col gap-10 px-6 py-12 sm:py-16">
-        <header className="flex flex-col gap-5">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-secondary">
+      <article className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-10 px-6 py-12 md:px-8 lg:py-16 xl:py-20">
+        <header className="flex flex-col gap-6">
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-base text-tertiary">
             <time dateTime={post.date} className="tabular-nums">
               {formatShortDate(post.date)}
             </time>
@@ -96,24 +97,10 @@ export default async function WritingPostPage({
             )}
           </div>
 
-          <h1 className="text-[30px] font-bold leading-[1.2] tracking-[-0.028em] text-on-surface sm:text-[36px]">
-            {post.title}
-          </h1>
+          <PageTitle>{post.title}</PageTitle>
 
-          <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
+          <div className="w-fit">
             <LikeButton storageKey={`writing:${post.slug}`} initialCount={12} maxClicks={16} />
-            {post.tags.length > 0 && (
-              <div className="flex flex-wrap items-center gap-1.5">
-                {post.tags.map((tag) => (
-                  <span
-                    key={tag}
-                    className="rounded-md bg-surface-container px-2.5 py-0.5 text-xs font-medium text-secondary"
-                  >
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            )}
           </div>
         </header>
 
@@ -122,22 +109,15 @@ export default async function WritingPostPage({
         <ColophonDivider className="mt-4" />
 
         {otherPosts.length > 0 && (
-          <footer className="pt-2">
-            <div className="flex flex-col gap-4">
-              <h2 className="text-sm font-medium text-secondary">Read next</h2>
-              <ul className="flex flex-col gap-2.5">
-                {otherPosts.map((nextPost) => (
-                  <li key={nextPost.slug}>
-                    <Link
-                      href={`/writing/${nextPost.slug}`}
-                      className="text-[17px] font-medium text-on-surface underline-offset-4 hover:underline"
-                    >
-                      {nextPost.title}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
+          <footer className="flex flex-col gap-4 pt-2">
+            <h2 className="text-base font-normal text-tertiary select-none">Read next</h2>
+            <List>
+              {otherPosts.map((nextPost) => (
+                <ListItem key={nextPost.slug} href={`/writing/${nextPost.slug}`}>
+                  <ListItemLabel>{nextPost.title}</ListItemLabel>
+                </ListItem>
+              ))}
+            </List>
           </footer>
         )}
       </article>

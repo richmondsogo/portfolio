@@ -1,6 +1,6 @@
 import { StackTable } from "@/components/StackTable";
-import { SITE } from "@/config/site";
 import { createBreadcrumbJsonLd, createPageMetadata } from "@/lib/metadata";
+import { getHomeContent, getStackItems } from "@/lib/vault";
 
 export const metadata = createPageMetadata({
   title: "Stack",
@@ -10,8 +10,10 @@ export const metadata = createPageMetadata({
 });
 
 export default function StackPage() {
+  const home = getHomeContent();
+  const items = getStackItems();
   const breadcrumbJsonLd = createBreadcrumbJsonLd([
-    { name: SITE.name, path: "/" },
+    { name: home.name, path: "/" },
     { name: "Stack", path: "/stack" },
   ]);
 
@@ -21,7 +23,7 @@ export default function StackPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
-      <StackTable />
+      <StackTable items={items} />
     </>
   );
 }

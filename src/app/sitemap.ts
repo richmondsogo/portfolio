@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
-import { SITE } from "@/config/site";
-import { PROJECTS } from "@/data/projects";
+import { SITE_URL } from "@/config/site";
+import { getAllProjects } from "@/lib/vault";
 import { getAllWritingPosts } from "@/lib/writing";
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -14,7 +14,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/til",
     "/activity",
   ].map((route) => ({
-    url: `${SITE.url}${route}`,
+    url: `${SITE_URL}${route}`,
     lastModified: new Date("2026-12-26"),
     changeFrequency: (route === "" || route === "/writing" ? "weekly" : "monthly") as
       | "weekly"
@@ -22,15 +22,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: route === "" ? 1.0 : route === "/writing" || route === "/about" ? 0.9 : 0.7,
   }));
 
-  const projectRoutes = PROJECTS.map((project) => ({
-    url: `${SITE.url}/projects/${project.slug}`,
+  const projectRoutes = getAllProjects({ includeDrafts: false }).map((project) => ({
+    url: `${SITE_URL}/projects/${project.slug}`,
     lastModified: new Date("2026-12-26"),
     changeFrequency: "monthly" as const,
     priority: 0.8,
   }));
 
   const writingRoutes = getAllWritingPosts({ includeDrafts: false }).map((post) => ({
-    url: `${SITE.url}/writing/${post.slug}`,
+    url: `${SITE_URL}/writing/${post.slug}`,
     lastModified: new Date(post.updated || post.date),
     changeFrequency: "monthly" as const,
     priority: 0.85,

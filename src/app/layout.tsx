@@ -3,7 +3,8 @@ import { Inter } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { SiteShell } from "@/components/SiteShell";
-import { SITE } from "@/config/site";
+import { SITE_URL } from "@/config/site";
+import { getAllProjects, getHomeContent } from "@/lib/vault";
 import "./globals.css";
 
 const inter = Inter({
@@ -21,62 +22,62 @@ export const viewport: Viewport = {
   ],
 };
 
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE.url),
-  title: {
-    default: SITE.name,
-    template: `%s - ${SITE.name}`,
-  },
-  description: SITE.seoDescription,
-  authors: [{ name: SITE.name, url: SITE.url }],
-  creator: SITE.name,
-  publisher: SITE.name,
-  keywords: [
-    "Richmond Olorunsogo",
-    "richmondsogo",
-    "Computer Science Undergraduate",
-    "Osun State University",
-    "Backend Systems Engineer",
-    "Machine Learning Engineer",
-    "Bottom Pot",
-    "Daybreak",
-    "Canji",
-    "Pseudo-Scribe",
-    "Camera Monitor",
-    "Portfolio",
-  ],
-  alternates: {
-    canonical: SITE.url,
-    types: {
-      "application/rss+xml": `${SITE.url}/writing/rss.xml`,
+export function generateMetadata(): Metadata {
+  const home = getHomeContent();
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: {
+      default: home.name,
+      template: `%s - ${home.name}`,
     },
-  },
-  openGraph: {
-    title: SITE.name,
-    description: SITE.seoDescription,
-    url: SITE.url,
-    siteName: SITE.name,
-    locale: "en_US",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: SITE.name,
-    description: SITE.seoDescription,
-    creator: SITE.links.twitterHandle,
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
+    description: home.seoDescription,
+    authors: [{ name: home.name, url: SITE_URL }],
+    creator: home.name,
+    publisher: home.name,
+    keywords: [
+      home.name,
+      home.handle,
+      "Computer Science Undergraduate",
+      "Osun State University",
+      "Backend Systems Engineer",
+      "Machine Learning Engineer",
+      "Bottom Pot",
+      "Daybreak",
+      "Canji",
+      "Pseudo-Scribe",
+      "Camera Monitor",
+      "Portfolio",
+    ],
+    alternates: {
+      canonical: SITE_URL,
+    },
+    openGraph: {
+      title: home.name,
+      description: home.seoDescription,
+      url: SITE_URL,
+      siteName: home.name,
+      locale: "en_US",
+      type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: home.name,
+      description: home.seoDescription,
+      creator: home.links.twitterHandle,
+    },
+    robots: {
       index: true,
       follow: true,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-      "max-video-preview": -1,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+        "max-video-preview": -1,
+      },
     },
-  },
-};
+  };
+}
 
 const SPECULATION_RULES = JSON.stringify({
   prerender: [
@@ -94,6 +95,10 @@ const SPECULATION_RULES = JSON.stringify({
 });
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const includeDrafts = process.env.NODE_ENV === "development";
+  const home = getHomeContent();
+  const navProjects = getAllProjects({ includeDrafts }).map(({ slug, name }) => ({ slug, name }));
+
   return (
     <html lang="en" className={inter.variable}>
       <head>
@@ -103,7 +108,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body className="antialiased">
-        <SiteShell>{children}</SiteShell>
+        <SiteShell
+          siteName={home.name}
+          email={home.email}
+          links={home.links}
+          projects={navProjects}
+        >
+          {children}
+        </SiteShell>
         {process.env.VERCEL === "1" && (
           <>
             <Analytics />

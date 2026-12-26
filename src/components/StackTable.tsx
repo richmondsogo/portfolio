@@ -2,16 +2,16 @@
 
 import React, { useMemo, useState } from "react";
 import { LikeButton } from "@/components/LikeButton";
-import { STACK_ITEMS, STACK_PLATFORMS, type Platform } from "@/data/stack";
+import { STACK_PLATFORMS, type Platform, type StackItem } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-export function StackTable() {
+export function StackTable({ items }: { items: StackItem[] }) {
   const [platform, setPlatform] = useState<"all" | Platform>("all");
 
   const filtered = useMemo(() => {
-    if (platform === "all") return STACK_ITEMS;
-    return STACK_ITEMS.filter((item) => item.platforms.includes(platform));
-  }, [platform]);
+    if (platform === "all") return items;
+    return items.filter((item) => item.platforms.includes(platform));
+  }, [items, platform]);
 
   return (
     <main className="w-full flex-1 pb-20">
@@ -60,31 +60,31 @@ export function StackTable() {
           })}
         </div>
 
-        <span className="text-xs font-medium tabular-nums text-secondary">
+        <span className="text-xs font-medium tabular-nums text-tertiary">
           {filtered.length} {filtered.length === 1 ? "tool" : "tools & hardware"}
         </span>
       </div>
 
-      {/* Full-width Hairline Table (Stack.html) */}
+      {/* Full-width Hairline Table */}
       <div className="w-full overflow-x-auto">
         <table className="w-full border-collapse text-left">
           <thead>
             <tr className="border-b border-border bg-surface-dim">
-              <th scope="col" className="py-2.5 pl-4 pr-3 text-xs font-medium text-secondary">
+              <th scope="col" className="py-2.5 pl-4 pr-3 text-xs font-medium text-tertiary">
                 Name
               </th>
-              <th scope="col" className="py-2.5 px-3 text-xs font-medium text-secondary">
+              <th scope="col" className="py-2.5 px-3 text-xs font-medium text-tertiary">
                 Description
               </th>
               <th
                 scope="col"
-                className="hidden py-2.5 px-3 text-xs font-medium text-secondary sm:table-cell"
+                className="hidden py-2.5 px-3 text-xs font-medium text-tertiary sm:table-cell"
               >
                 Platforms
               </th>
               <th
                 scope="col"
-                className="py-2.5 pl-3 pr-4 text-right text-xs font-medium text-secondary"
+                className="py-2.5 pl-3 pr-4 text-right text-xs font-medium text-tertiary"
               >
                 Likes
               </th>

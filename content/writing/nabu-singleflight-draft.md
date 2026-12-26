@@ -10,7 +10,7 @@ tags:
 
 This note is intentionally tagged `draft` so you can test the Obsidian tag-to-publish gate.
 
-Flip `draft` to `published` in the YAML properties above, run a build (or refresh in `pnpm dev`), and this article immediately appears on `/writing`, `/writing/rss.xml`, `/sitemap.xml`, and `/llms.txt`.
+Flip `draft` to `published` in the YAML properties above, run a build (or refresh in `pnpm dev`), and this article immediately appears on `/writing`, `/sitemap.xml`, and `/llms.txt`.
 
 ## Notes to finish before publishing
 

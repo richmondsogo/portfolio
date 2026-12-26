@@ -6,7 +6,7 @@
  * Audits:
  *  1. Static asset budgets (.next JS/CSS compressed bytes + public/images)
  *  2. Cold/warm TTFB across all production routes
- *  3. SEO invariants (canonical, description, og:image, JSON-LD, H1, robots, sitemap, RSS, llms.txt)
+ *  3. SEO invariants (canonical, description, og:image, JSON-LD, H1, robots, sitemap, llms.txt)
  *  4. Draft isolation (verifies unpublished Obsidian drafts return 404 in production)
  */
 
@@ -32,7 +32,6 @@ const ROUTES = [
   { path: "/activity", expectType: "html" },
   { path: "/sitemap.xml", expectType: "xml" },
   { path: "/robots.txt", expectType: "text" },
-  { path: "/writing/rss.xml", expectType: "xml" },
   { path: "/llms.txt", expectType: "text" },
   { path: "/opengraph-image", expectType: "image" },
 ];

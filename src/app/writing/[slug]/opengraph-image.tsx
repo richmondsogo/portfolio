@@ -1,8 +1,8 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { ImageResponse } from "next/og";
-import { SITE } from "@/config/site";
 import { formatShortDate } from "@/lib/utils";
+import { getHomeContent } from "@/lib/vault";
 import { getAllWritingPosts, getWritingPostBySlug } from "@/lib/writing";
 
 export const size = { width: 1200, height: 630 };
@@ -18,12 +18,13 @@ export default async function ArticleOpenGraphImage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  const home = getHomeContent();
   const post = getWritingPostBySlug(slug, { includeDrafts: true });
   const avatarBytes = await readFile(path.join(process.cwd(), "public", "images", "avatar.png"));
   const avatarDataUrl = `data:image/png;base64,${avatarBytes.toString("base64")}`;
 
-  const title = post?.title || SITE.name;
-  const subtitle = post?.summary || SITE.headline;
+  const title = post?.title || home.name;
+  const subtitle = post?.summary || home.headline;
   const dateLabel = post ? formatShortDate(post.date) : "";
 
   return new ImageResponse(
@@ -36,7 +37,7 @@ export default async function ArticleOpenGraphImage({
           flexDirection: "column",
           justifyContent: "space-between",
           backgroundColor: "#ffffff",
-          color: "#0f172a",
+          color: "#171717",
           padding: "72px 84px",
           fontFamily: "system-ui, -apple-system, sans-serif",
         }}
@@ -46,14 +47,14 @@ export default async function ArticleOpenGraphImage({
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={avatarDataUrl}
-              alt={SITE.name}
+              alt={home.name}
               width={64}
               height={64}
-              style={{ borderRadius: "9999px", objectFit: "cover", border: "1px solid #e2e8f0" }}
+              style={{ borderRadius: "9999px", objectFit: "cover", border: "1px solid #e5e5e5" }}
             />
-            <span style={{ fontSize: 26, fontWeight: 600 }}>{SITE.name}</span>
+            <span style={{ fontSize: 26, fontWeight: 600 }}>{home.name}</span>
           </div>
-          {dateLabel && <span style={{ fontSize: 22, color: "#64748b" }}>{dateLabel}</span>}
+          {dateLabel && <span style={{ fontSize: 22, color: "#737373" }}>{dateLabel}</span>}
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: "20px", maxWidth: "1000px" }}>
@@ -63,22 +64,22 @@ export default async function ArticleOpenGraphImage({
               fontWeight: 700,
               lineHeight: 1.15,
               letterSpacing: "-0.03em",
-              color: "#0f172a",
+              color: "#171717",
             }}
           >
             {title}
           </div>
-          <div style={{ fontSize: 25, color: "#475569", lineHeight: 1.45 }}>{subtitle}</div>
+          <div style={{ fontSize: 25, color: "#525252", lineHeight: 1.45 }}>{subtitle}</div>
         </div>
 
         <div
           style={{
             display: "flex",
             justifyContent: "space-between",
-            borderTop: "1px solid #e2e8f0",
+            borderTop: "1px solid #e5e5e5",
             paddingTop: "24px",
             fontSize: 22,
-            color: "#64748b",
+            color: "#737373",
           }}
         >
           <span>richmondsogo.vercel.app/writing</span>

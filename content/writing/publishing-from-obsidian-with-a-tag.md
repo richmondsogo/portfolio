@@ -2,7 +2,7 @@
 title: "Publishing from Obsidian by flipping one tag"
 slug: "publishing-from-obsidian-with-a-tag"
 date: "2026-12-26"
-summary: "How this site turns local Obsidian Markdown notes inside the repo vault into verified, statically compiled MDX pages, wikilinks, and RSS entries with zero CMS drag."
+summary: "How this site turns local Obsidian Markdown notes inside the repo vault into verified, statically compiled MDX pages and wikilinks with zero CMS drag."
 tags:
   - obsidian
   - tooling
@@ -32,7 +32,7 @@ tags:
 ---
 ```
 
-Flip `published` back to `draft` (or remove it), and the note disappears from production builds, `/sitemap.xml`, `/llms.txt`, and `/writing/rss.xml` on the next push. While running locally with `pnpm dev`, unpublished drafts still appear with a quiet `Draft` label so I can check typography and code blocks before shipping.
+Flip `published` back to `draft` (or remove it), and the note disappears from production builds, `/sitemap.xml`, and `/llms.txt` on the next push. While running locally with `pnpm dev`, unpublished drafts still appear with a quiet `Draft` label so I can check typography and code blocks before shipping.
 
 ## Keeping Obsidian syntax safe in production
 

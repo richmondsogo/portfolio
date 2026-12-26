@@ -2,28 +2,32 @@
 
 import Image from "next/image";
 import React, { useMemo, useState } from "react";
-import { READING_ITEMS, READING_TOPICS, type ReadingTopic } from "@/data/reading";
+import { READING_TOPICS, type ReadingItem, type ReadingTopic } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 type ViewMode = "list" | "grid";
 
-export function ReadingListView() {
+export function ReadingListView({ items }: { items: ReadingItem[] }) {
   const [topic, setTopic] = useState<"all" | ReadingTopic>("all");
   const [view, setView] = useState<ViewMode>("list");
 
   const filtered = useMemo(() => {
-    const base = view === "grid" ? READING_ITEMS.filter((i) => Boolean(i.cover)) : READING_ITEMS;
+    const base = view === "grid" ? items.filter((i) => Boolean(i.cover)) : items;
     if (topic === "all") return base;
     return base.filter((item) => item.topic === topic);
-  }, [topic, view]);
+  }, [items, topic, view]);
 
   return (
     <main className="w-full flex-1 pb-20">
       <h1 className="sr-only">Reading List</h1>
 
-      {/* Filter & View Bar (unified ReadingList.html + ReadingListGrid.html) */}
+      {/* Filter & View Bar */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border px-4 py-3">
-        <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Filter by topic">
+        <div
+          className="flex flex-wrap items-center gap-2"
+          role="tablist"
+          aria-label="Filter by topic"
+        >
           <button
             type="button"
             role="tab"
@@ -61,7 +65,7 @@ export function ReadingListView() {
         </div>
 
         <div className="flex items-center gap-3">
-          <span className="text-sm tabular-nums text-secondary">
+          <span className="text-sm tabular-nums text-tertiary">
             {filtered.length}{" "}
             {view === "grid"
               ? filtered.length === 1
@@ -109,7 +113,7 @@ export function ReadingListView() {
 
       {view === "list" ? (
         <div>
-          <div className="grid grid-cols-12 items-center border-b border-border bg-surface-dim px-4 py-2.5 text-xs font-medium text-secondary">
+          <div className="grid grid-cols-12 items-center border-b border-border bg-surface-dim px-4 py-2.5 text-xs font-medium text-tertiary">
             <div className="col-span-6 sm:col-span-5">Title</div>
             <div className="hidden sm:col-span-3 sm:block">Authors</div>
             <div className="col-span-4 sm:col-span-2">Topic</div>
@@ -140,7 +144,7 @@ export function ReadingListView() {
                     {item.topic}
                   </span>
                 </div>
-                <div className="col-span-2 text-right text-sm text-secondary">{item.status}</div>
+                <div className="col-span-2 text-right text-sm text-tertiary">{item.status}</div>
               </li>
             ))}
           </ul>
@@ -177,7 +181,7 @@ export function ReadingListView() {
                   </a>
                   <span className="text-sm text-secondary">{item.authors}</span>
                   {item.note && (
-                    <p className="pt-0.5 text-xs leading-relaxed text-muted">{item.note}</p>
+                    <p className="pt-0.5 text-xs leading-relaxed text-tertiary">{item.note}</p>
                   )}
                   <div className="pt-1">
                     <span className="inline-block rounded-md bg-surface-container px-2 py-0.5 text-xs font-medium text-secondary">

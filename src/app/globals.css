@@ -2,46 +2,50 @@
 
 :root {
   --surface: #ffffff;
-  --surface-dim: #f8fafc;
-  --surface-container: #f1f5f9;
-  --on-surface: #0f172a;
-  --secondary: #475569;
-  --muted: #64748b;
-  --primary: #0f172a;
-  --primary-hover: #1e293b;
+  --surface-dim: #fafafa;
+  --surface-container: #f5f5f5;
+  --on-surface: #171717;
+  --secondary: #525252;
+  --tertiary: #737373;
+  --quaternary: #a3a3a3;
+  --muted: #737373;
+  --primary: #171717;
+  --primary-hover: #262626;
   --on-primary: #ffffff;
-  --border: #e2e8f0;
-  --border-subtle: #f1f5f9;
-  --brand: #0f172a;
+  --border: rgba(0, 0, 0, 0.11);
+  --border-subtle: rgba(0, 0, 0, 0.06);
+  --brand: #171717;
   --accent-warm: #c2410c;
   --error: #dc2626;
   --success: #059669;
   --selection-bg: #5c6bff1c;
   --selection-fg: #4352eb;
-  --scrollbar-thumb: rgba(15, 23, 42, 0.18);
+  --scrollbar-thumb: #d4d4d4;
   --ease-out-expo: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     --surface: #0a0a0a;
-    --surface-dim: #121214;
-    --surface-container: #1b1b1f;
-    --on-surface: #f4f4f5;
-    --secondary: #a1a1aa;
-    --muted: #8a8a93;
-    --primary: #f4f4f5;
-    --primary-hover: #e4e4e7;
-    --on-primary: #09090b;
+    --surface-dim: #121212;
+    --surface-container: #1b1b1b;
+    --on-surface: rgba(255, 255, 255, 0.92);
+    --secondary: rgba(255, 255, 255, 0.68);
+    --tertiary: rgba(255, 255, 255, 0.5);
+    --quaternary: rgba(255, 255, 255, 0.34);
+    --muted: rgba(255, 255, 255, 0.5);
+    --primary: rgba(255, 255, 255, 0.92);
+    --primary-hover: #ffffff;
+    --on-primary: #0a0a0a;
     --border: rgba(255, 255, 255, 0.12);
     --border-subtle: rgba(255, 255, 255, 0.07);
-    --brand: #f4f4f5;
+    --brand: rgba(255, 255, 255, 0.92);
     --accent-warm: #fb923c;
     --error: #f87171;
     --success: #34d399;
     --selection-bg: #5c6bff26;
     --selection-fg: #8a96ff;
-    --scrollbar-thumb: rgba(255, 255, 255, 0.2);
+    --scrollbar-thumb: #525252;
   }
 }
 
@@ -51,6 +55,8 @@
   --color-surface-container: var(--surface-container);
   --color-on-surface: var(--on-surface);
   --color-secondary: var(--secondary);
+  --color-tertiary: var(--tertiary);
+  --color-quaternary: var(--quaternary);
   --color-muted: var(--muted);
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
@@ -133,6 +139,21 @@
   }
 }
 
+/* Editorial inline body link (matches briOS refinement) */
+.link-body {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--quaternary);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+  transition: color 150ms ease, text-decoration-color 150ms ease;
+}
+
+.link-body:hover {
+  color: var(--on-surface);
+  text-decoration-color: var(--on-surface);
+}
+
 /* Tactile press feedback */
 .pressable {
   transition: transform 140ms var(--ease-out-expo), background-color 150ms ease, color 150ms ease,
@@ -169,14 +190,14 @@
 
 .nav-overlay-enter {
   transform-origin: top center;
-  animation: overlay-enter 160ms var(--ease-out-expo) both;
+  animation: overlay-enter 150ms var(--ease-out-expo) both;
 }
 
 /* Animated top breadcrumb transitions */
 @keyframes breadcrumb-enter {
   from {
     opacity: 0;
-    transform: translateX(-6px);
+    transform: translateX(-5px);
   }
   to {
     opacity: 1;
@@ -185,7 +206,7 @@
 }
 
 .breadcrumb-enter {
-  animation: breadcrumb-enter 180ms var(--ease-out-expo) both;
+  animation: breadcrumb-enter 160ms var(--ease-out-expo) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -204,31 +225,31 @@
 
 /* Editorial Obsidian MDX prose styling */
 .mdx-prose {
-  font-size: 1rem;
-  line-height: 1.58;
+  font-size: 1.0625rem;
+  line-height: 1.6;
   color: var(--on-surface);
 }
 
 .mdx-prose > * + * {
-  margin-top: 1.25rem;
+  margin-top: 1.35rem;
 }
 
 .mdx-prose h2 {
-  margin-top: 2.5rem;
-  margin-bottom: 0.65rem;
-  font-size: 1.25rem;
+  margin-top: 2.75rem;
+  margin-bottom: 0.75rem;
+  font-size: 1.375rem;
   font-weight: 600;
-  letter-spacing: -0.022em;
+  letter-spacing: -0.024em;
   line-height: 1.3;
   color: var(--on-surface);
 }
 
 .mdx-prose h3 {
-  margin-top: 1.85rem;
-  margin-bottom: 0.45rem;
-  font-size: 1.0625rem;
+  margin-top: 2rem;
+  margin-bottom: 0.5rem;
+  font-size: 1.125rem;
   font-weight: 600;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.018em;
   line-height: 1.35;
   color: var(--on-surface);
 }
@@ -238,26 +259,27 @@
 }
 
 .mdx-prose a {
-  color: var(--on-surface);
+  color: inherit;
   text-decoration: underline;
-  text-decoration-color: var(--border);
-  text-decoration-thickness: 1.5px;
+  text-decoration-color: var(--quaternary);
+  text-decoration-thickness: 2px;
   text-underline-offset: 3px;
-  transition: text-decoration-color 150ms ease;
+  transition: color 150ms ease, text-decoration-color 150ms ease;
 }
 
 .mdx-prose a:hover {
+  color: var(--on-surface);
   text-decoration-color: var(--on-surface);
 }
 
 .mdx-prose ul {
   list-style: disc;
-  padding-left: 1.35rem;
+  padding-left: 1.5rem;
 }
 
 .mdx-prose ol {
   list-style: decimal;
-  padding-left: 1.35rem;
+  padding-left: 1.5rem;
 }
 
 .mdx-prose li {
@@ -266,12 +288,12 @@
 }
 
 .mdx-prose li::marker {
-  color: var(--secondary);
+  color: var(--quaternary);
 }
 
 .mdx-prose blockquote {
   border-left: 2px solid var(--border);
-  padding-left: 1rem;
+  padding-left: 1.125rem;
   color: var(--secondary);
 }
 
@@ -300,7 +322,7 @@
 
 .mdx-prose hr {
   border-color: var(--border);
-  margin: 2.25rem 0;
+  margin: 2.5rem 0;
 }
 
 .mdx-prose table {
@@ -319,7 +341,7 @@
 
 .mdx-prose th {
   font-weight: 500;
-  color: var(--secondary);
+  color: var(--tertiary);
   border-bottom-color: var(--border);
 }
 
@@ -329,8 +351,8 @@
   padding: 1rem 1.125rem;
   overflow-x: auto;
   font-family: var(--font-mono);
-  font-size: 0.84375rem;
-  line-height: 1.6;
+  font-size: 0.875rem;
+  line-height: 1.55;
   background-color: transparent !important;
 }
 

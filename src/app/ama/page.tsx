@@ -1,6 +1,6 @@
 import { AmaSplitView } from "@/components/AmaSplitView";
-import { SITE } from "@/config/site";
 import { createBreadcrumbJsonLd, createPageMetadata } from "@/lib/metadata";
+import { getAmaItems, getHomeContent } from "@/lib/vault";
 
 export const metadata = createPageMetadata({
   title: "AMA",
@@ -10,8 +10,10 @@ export const metadata = createPageMetadata({
 });
 
 export default function AmaPage() {
+  const home = getHomeContent();
+  const items = getAmaItems();
   const breadcrumbJsonLd = createBreadcrumbJsonLd([
-    { name: SITE.name, path: "/" },
+    { name: home.name, path: "/" },
     { name: "AMA", path: "/ama" },
   ]);
 
@@ -21,7 +23,7 @@ export default function AmaPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
-      <AmaSplitView />
+      <AmaSplitView items={items} email={home.email} />
     </>
   );
 }

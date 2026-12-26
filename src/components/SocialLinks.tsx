@@ -1,54 +1,54 @@
-import Link from "next/link";
-import { RssSimple } from "@phosphor-icons/react/dist/ssr";
-import { SITE } from "@/config/site";
+import type { SiteLinks } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { GitHubMark, LinkedInMark, MailMark, XMark } from "./Icons";
 
 export function SocialLinks({
+  links,
+  email,
   size = "md",
-  variant = "all",
   onNavigate,
   className,
 }: {
+  links: SiteLinks;
+  email: string;
   size?: "md" | "lg";
-  variant?: "primary" | "all";
   onNavigate?: () => void;
   className?: string;
 }) {
-  const iconClass = size === "lg" ? "h-[22px] w-[22px]" : "h-[19px] w-[19px]";
+  const iconClass = size === "lg" ? "h-[26px] w-[26px]" : "h-[24px] w-[24px]";
   const baseLink =
-    "pressable inline-flex items-center justify-center rounded-md p-1.5 text-muted transition-colors duration-150";
+    "pressable inline-flex items-center justify-center rounded-md p-2 text-quaternary transition-colors duration-150";
 
   return (
-    <div className={cn("flex items-center gap-2.5", className)}>
+    <div className={cn("flex items-center gap-2", className)}>
       <a
-        aria-label="X / Twitter (@richmondsogoo)"
-        title="X (@richmondsogoo)"
-        href={SITE.links.twitter}
+        aria-label={`X / Twitter (${links.twitterHandle})`}
+        title={`X (${links.twitterHandle})`}
+        href={links.twitter}
         target="_blank"
         rel="noopener noreferrer"
         onClick={onNavigate}
-        className={cn(baseLink, "-ml-1.5 hover:text-[#000000] dark:hover:text-white")}
+        className={cn(baseLink, "-ml-2 hover:text-on-surface")}
       >
         <XMark className={iconClass} />
       </a>
 
       <a
-        aria-label="GitHub (richmondsogo)"
+        aria-label="GitHub"
         title="GitHub"
-        href={SITE.links.github}
+        href={links.github}
         target="_blank"
         rel="noopener noreferrer"
         onClick={onNavigate}
-        className={cn(baseLink, "hover:text-[#181717] dark:hover:text-white")}
+        className={cn(baseLink, "hover:text-on-surface")}
       >
         <GitHubMark className={iconClass} />
       </a>
 
       <a
-        aria-label="LinkedIn (Richmond Olorunsogo)"
+        aria-label="LinkedIn"
         title="LinkedIn"
-        href={SITE.links.linkedin}
+        href={links.linkedin}
         target="_blank"
         rel="noopener noreferrer"
         onClick={onNavigate}
@@ -58,26 +58,14 @@ export function SocialLinks({
       </a>
 
       <a
-        aria-label="Email Richmond"
-        title={SITE.email}
-        href={SITE.links.email}
+        aria-label="Email"
+        title={email}
+        href={links.email}
         onClick={onNavigate}
         className={cn(baseLink, "hover:text-[#EA4335] dark:hover:text-[#F87171]")}
       >
         <MailMark className={iconClass} />
       </a>
-
-      {variant === "all" && (
-        <Link
-          aria-label="RSS Feed"
-          title="RSS Feed"
-          href={SITE.links.rss}
-          onClick={onNavigate}
-          className={cn(baseLink, "hover:text-[#EE802F] dark:hover:text-[#FB923C]")}
-        >
-          <RssSimple weight="bold" className={iconClass} aria-hidden="true" />
-        </Link>
-      )}
     </div>
   );
 }

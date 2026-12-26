@@ -1,0 +1,363 @@
+import fs from "node:fs";
+import path from "node:path";
+import matter from "gray-matter";
+import { isNotePublished, type RawFrontmatter } from "./obsidian";
+import {
+  READING_TOPICS,
+  STACK_PLATFORMS,
+  type AboutContent,
+  type AmaItem,
+  type ChangelogEntry,
+  type ExperienceItem,
+  type HomeContent,
+  type HomeSectionLink,
+  type Platform,
+  type PresentationItem,
+  type Project,
+  type ReadingItem,
+  type ReadingStatus,
+  type ReadingTopic,
+  type StackItem,
+} from "./types";
+import { formatShortDate, slugify } from "./utils";
+
+const PAGES_DIR = path.join(process.cwd(), "content", "pages");
+const PROJECTS_DIR = path.join(process.cwd(), "content", "projects");
+
+function readMarkdownFile(filePath: string): { data: Record<string, unknown>; content: string } {
+  const raw = fs.readFileSync(filePath, "utf8");
+  const parsed = matter(raw);
+  return {
+    data: (parsed.data || {}) as Record<string, unknown>,
+    content: parsed.content.trim(),
+  };
+}
+
+function parseHeadingSections(markdown: string): Array<{ heading: string; body: string }> {
+  const sections: Array<{ heading: string; body: string }> = [];
+  const lines = markdown.split(/\r?\n/);
+  let currentHeading: string | null = null;
+  let buffer: string[] = [];
+
+  for (const line of lines) {
+    const match = line.match(/^##\s+(.+?)\s*$/);
+    if (match) {
+      if (currentHeading !== null) {
+        sections.push({ heading: currentHeading, body: buffer.join("\n").trim() });
+      }
+      currentHeading = match[1].trim();
+      buffer = [];
+    } else if (currentHeading !== null) {
+      buffer.push(line);
+    }
+  }
+
+  if (currentHeading !== null) {
+    sections.push({ heading: currentHeading, body: buffer.join("\n").trim() });
+  }
+
+  return sections;
+}
+
+function parseBulletList(sectionBody: string): string[] {
+  return sectionBody
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => /^[-*]\s+/.test(line))
+    .map((line) => line.replace(/^[-*]\s+/, "").trim())
+    .filter(Boolean);
+}
+
+function parseMarkdownTable(markdown: string): Array<Record<string, string>> {
+  const lines = markdown
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l) => l.startsWith("|") && l.endsWith("|"));
+
+  if (lines.length < 3) return [];
+
+  const splitRow = (line: string): string[] =>
+    line
+      .slice(1, -1)
+      .split("|")
+      .map((cell) => cell.trim());
+
+  const headers = splitRow(lines[0]).map((h) => h.toLowerCase());
+  const rows: Array<Record<string, string>> = [];
+
+  for (let i = 2; i < lines.length; i += 1) {
+    const cells = splitRow(lines[i]);
+    if (cells.every((c) => !c)) continue;
+    const record: Record<string, string> = {};
+    headers.forEach((h, idx) => {
+      record[h] = cells[idx] ?? "";
+    });
+    rows.push(record);
+  }
+
+  return rows;
+}
+
+export function getHomeContent(): HomeContent {
+  const { data, content } = readMarkdownFile(path.join(PAGES_DIR, "Home.md"));
+  const linksRaw = (data.links || {}) as Record<string, unknown>;
+  const email = String(data.email || "richmondsogo@gmail.com").trim();
+  const sectionsRaw = Array.isArray(data.sections) ? data.sections : [];
+
+  const sections: HomeSectionLink[] = sectionsRaw
+    .map((item) => {
+      const obj = (item || {}) as Record<string, unknown>;
+      return {
+        href: String(obj.href || "").trim(),
+        name: String(obj.name || "").trim(),
+        description: String(obj.description || "").trim(),
+      };
+    })
+    .filter((s) => s.href && s.name);
+
+  return {
+    name: String(data.name || "Richmond Olorunsogo").trim(),
+    displayName: String(data.displayName || "Richmond Olorunsogo.").trim(),
+    handle: String(data.handle || "richmondsogo").trim(),
+    email,
+    location: String(data.location || "Lagos & Osogbo, Nigeria").trim(),
+    role: String(data.role || "Computer Science Undergraduate").trim(),
+    headline: String(data.headline || "").trim(),
+    bio: content.replace(/\r?\n+/g, " ").trim(),
+    seoDescription: String(data.seoDescription || "").trim(),
+    links: {
+      github: String(linksRaw.github || "https://github.com/richmondsogo").trim(),
+      twitter: String(linksRaw.twitter || "https://x.com/richmondsogoo").trim(),
+      twitterHandle: String(linksRaw.twitterHandle || "@richmondsogoo").trim(),
+      linkedin: String(linksRaw.linkedin || "https://www.linkedin.com/in/richmondsogo/").trim(),
+      email: `mailto:${email}`,
+    },
+    sections,
+  };
+}
+
+export function getAboutContent(): AboutContent {
+  const { data, content } = readMarkdownFile(path.join(PAGES_DIR, "About.md"));
+
+  const paragraphs = content
+    .split(/\r?\n\r?\n+/)
+    .map((p) => p.replace(/\r?\n/g, " ").trim())
+    .filter(Boolean);
+
+  const experience: ExperienceItem[] = (Array.isArray(data.experience) ? data.experience : [])
+    .map((item) => {
+      const obj = (item || {}) as Record<string, unknown>;
+      return {
+        org: String(obj.org || "").trim(),
+        role: String(obj.role || "").trim(),
+        period: String(obj.period || "").trim(),
+        location: String(obj.location || "").trim(),
+        summary: String(obj.summary || "").trim(),
+      };
+    })
+    .filter((e) => e.org && e.role);
+
+  const presentations: PresentationItem[] = (
+    Array.isArray(data.presentations) ? data.presentations : []
+  )
+    .map((item) => {
+      const obj = (item || {}) as Record<string, unknown>;
+      const href = typeof obj.href === "string" && obj.href.trim() ? obj.href.trim() : undefined;
+      return {
+        title: String(obj.title || "").trim(),
+        context: String(obj.context || "").trim(),
+        date: String(obj.date || "").trim(),
+        ...(href ? { href } : {}),
+      };
+    })
+    .filter((p) => p.title);
+
+  return { paragraphs, experience, presentations };
+}
+
+export function getAllProjects(options?: { includeDrafts?: boolean }): Project[] {
+  const includeDrafts = options?.includeDrafts ?? false;
+  if (!fs.existsSync(PROJECTS_DIR)) return [];
+
+  const entries = fs.readdirSync(PROJECTS_DIR, { withFileTypes: true });
+  const projects: Project[] = [];
+
+  for (const entry of entries) {
+    if (!entry.isFile() || !/\.(mdx?|MDX?)$/.test(entry.name) || entry.name.startsWith("_")) {
+      continue;
+    }
+
+    const { data, content } = readMarkdownFile(path.join(PROJECTS_DIR, entry.name));
+    const fm = data as RawFrontmatter;
+    const published = isNotePublished(fm, content);
+    if (!includeDrafts && !published) continue;
+
+    const baseName = entry.name.replace(/\.(mdx?|MDX?)$/, "");
+    const slug =
+      typeof fm.slug === "string" && fm.slug.trim() ? slugify(fm.slug) : slugify(baseName);
+    const sections = parseHeadingSections(content);
+
+    const findSection = (prefix: string) =>
+      sections.find((s) => s.heading.toLowerCase().startsWith(prefix))?.body || "";
+
+    const rawStatus = String(data.status || "Shipped").trim();
+    const status: Project["status"] =
+      rawStatus === "Active" || rawStatus === "Shipped" || rawStatus === "Maintenance"
+        ? rawStatus
+        : "Shipped";
+
+    const stack = Array.isArray(data.stack)
+      ? data.stack.map((s) => String(s).trim()).filter(Boolean)
+      : [];
+
+    const optionalStr = (v: unknown) =>
+      typeof v === "string" && v.trim() ? v.trim() : undefined;
+
+    projects.push({
+      slug,
+      name: String(data.name || baseName).trim(),
+      order: typeof data.order === "number" ? data.order : 99,
+      tagline: String(data.tagline || "").trim(),
+      status,
+      year: String(data.year || "2026").trim(),
+      category: String(data.category || "Software").trim(),
+      liveUrl: optionalStr(data.liveUrl),
+      repoUrl: optionalStr(data.repoUrl),
+      storeUrl: optionalStr(data.storeUrl),
+      storeLabel: optionalStr(data.storeLabel),
+      featured: Boolean(data.featured),
+      published,
+      summary: String(data.summary || "").trim(),
+      problem: findSection("the friction").replace(/\r?\n+/g, " ").trim(),
+      architecture: parseBulletList(findSection("how it works")),
+      tradeoffs: parseBulletList(findSection("tradeoffs")),
+      stack,
+      sourceFile: entry.name,
+    });
+  }
+
+  return projects.sort((a, b) => a.order - b.order || a.name.localeCompare(b.name));
+}
+
+export function getProjectBySlug(
+  slug: string,
+  options?: { includeDrafts?: boolean }
+): Project | undefined {
+  return getAllProjects(options).find((p) => p.slug === slug);
+}
+
+export function getChangelogEntries(): ChangelogEntry[] {
+  const { content } = readMarkdownFile(path.join(PAGES_DIR, "Changelog.md"));
+  const sections = parseHeadingSections(content);
+
+  return sections.map((sec, idx) => {
+    const lines = sec.body.split(/\r?\n/);
+    const metaLine = (lines[0] || "").trim();
+    const parts = metaLine.split("|").map((p) => p.trim());
+    const isoDate = parts[0] || "2026-12-01";
+    const project = parts[1] || "Update";
+    const repo = parts[2] || undefined;
+    const detail = lines
+      .slice(1)
+      .join("\n")
+      .trim()
+      .replace(/\r?\n+/g, " ");
+
+    return {
+      id: `${slugify(project)}-${isoDate}-${idx}`,
+      date: formatShortDate(isoDate),
+      isoDate,
+      project,
+      ...(repo ? { repo } : {}),
+      title: sec.heading,
+      detail,
+    };
+  });
+}
+
+export function getAmaItems(): AmaItem[] {
+  const { content } = readMarkdownFile(path.join(PAGES_DIR, "AMA.md"));
+  const sections = parseHeadingSections(content);
+
+  return sections.map((sec, idx) => {
+    const lines = sec.body.split(/\r?\n/);
+    const metaLine = (lines[0] || "").trim();
+    const parts = metaLine.split("|").map((p) => p.trim());
+    const isoDate = parts[0] || "2026-12-01";
+    const likesMatch = (parts[1] || "").match(/(\d+)/);
+    const initialLikes = likesMatch ? Number(likesMatch[1]) : 12;
+    const answer = lines
+      .slice(1)
+      .join("\n")
+      .trim()
+      .replace(/\r?\n+/g, " ");
+
+    return {
+      id: slugify(sec.heading).slice(0, 48) || `ama-${idx}`,
+      date: formatShortDate(isoDate),
+      isoDate,
+      question: sec.heading,
+      answer,
+      initialLikes,
+    };
+  });
+}
+
+export function getStackItems(): StackItem[] {
+  const { content } = readMarkdownFile(path.join(PAGES_DIR, "Stack.md"));
+  const rows = parseMarkdownTable(content);
+  const allowedPlatforms = new Set<string>(STACK_PLATFORMS);
+
+  return rows
+    .map((row) => {
+      const name = row.name || "";
+      const platforms = (row.platforms || "")
+        .split(",")
+        .map((p) => p.trim())
+        .filter((p): p is Platform => allowedPlatforms.has(p));
+
+      return {
+        id: slugify(name),
+        name,
+        monogram: row.monogram || name.slice(0, 2),
+        darkBadge: /^(yes|true|1)$/i.test(row.dark || ""),
+        description: row.description || "",
+        platforms,
+        url: row.url || "",
+        initialLikes: Number(row.likes || "12") || 12,
+      };
+    })
+    .filter((item) => item.name);
+}
+
+export function getReadingItems(): ReadingItem[] {
+  const { content } = readMarkdownFile(path.join(PAGES_DIR, "Reading List.md"));
+  const rows = parseMarkdownTable(content);
+  const allowedTopics = new Set<string>(READING_TOPICS);
+  const allowedStatuses = new Set<ReadingStatus>(["Read", "Reading", "Implemented", "Reference"]);
+
+  return rows
+    .map((row) => {
+      const title = row.title || "";
+      const topic: ReadingTopic = allowedTopics.has(row.topic || "")
+        ? (row.topic as ReadingTopic)
+        : "Systems & Databases";
+      const status: ReadingStatus = allowedStatuses.has((row.status || "") as ReadingStatus)
+        ? (row.status as ReadingStatus)
+        : "Read";
+      const kind: ReadingItem["kind"] = /^paper$/i.test(row.kind || "") ? "Paper" : "Book";
+
+      return {
+        id: slugify(title),
+        title,
+        authors: row.authors || "",
+        topic,
+        status,
+        url: row.url || "",
+        kind,
+        ...(row.cover ? { cover: row.cover } : {}),
+        ...(row.note ? { note: row.note } : {}),
+      };
+    })
+    .filter((item) => item.title);
+}

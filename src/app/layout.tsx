@@ -127,12 +127,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           {children}
         </SiteShell>
-        {process.env.VERCEL === "1" && (
-          <>
-            <Analytics />
-            <SpeedInsights />
-          </>
-        )}
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );

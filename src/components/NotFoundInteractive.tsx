@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useSyncExternalStore } from "react";
 import {
   List,
   ListItem,
@@ -11,6 +11,8 @@ import {
   Section,
   SectionHeading,
 } from "@/components/ListComponents";
+
+const emptySubscribe = () => () => {};
 
 const RECOVERY_ROUTES = [
   { href: "/", label: "Home", description: "Start from the top" },
@@ -23,6 +25,13 @@ export function NotFoundInteractive({ emailHref }: { emailHref: string }) {
   const pathname = usePathname();
   const [fixedIcon, setFixedIcon] = useState(false);
 
+  // Avoid hydration mismatch on statically prerendered /_not-found
+  const clientPath = useSyncExternalStore(
+    emptySubscribe,
+    () => (pathname && pathname !== "/_not-found" ? pathname : null),
+    () => null
+  );
+
   useEffect(() => {
     window.dispatchEvent(new CustomEvent("portfolio:not-found", { detail: !fixedIcon }));
     return () => {
@@ -30,10 +39,8 @@ export function NotFoundInteractive({ emailHref }: { emailHref: string }) {
     };
   }, [fixedIcon]);
 
-  const displayPath = pathname || "/";
-
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-16 px-6 py-16 leading-[1.6] sm:py-24">
+    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-14 px-6 py-16 leading-[1.6] sm:py-24">
       <Section className="gap-0">
         <button
           type="button"
@@ -65,7 +72,9 @@ export function NotFoundInteractive({ emailHref }: { emailHref: string }) {
                 className="transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none"
                 style={{
                   transformOrigin: "43px 43px",
-                  transform: fixedIcon ? "translate(0px, 0px) rotate(0deg)" : "translate(3px, 5px) rotate(24deg)",
+                  transform: fixedIcon
+                    ? "translate(0px, 0px) rotate(0deg)"
+                    : "translate(3px, 5px) rotate(24deg)",
                 }}
               />
               <line x1="32" y1="48.5" x2="32" y2="61" />
@@ -79,18 +88,24 @@ export function NotFoundInteractive({ emailHref }: { emailHref: string }) {
         <PageTitle className="tabular-nums">404</PageTitle>
 
         <p className="mt-4 text-[18.5px] leading-[1.6] text-secondary text-pretty">
-          <code className="rounded bg-surface-container px-1.5 py-0.5 font-mono text-[0.86em] text-on-surface [overflow-wrap:anywhere]">
-            {displayPath}
-          </code>{" "}
+          {clientPath ? (
+            <code className="rounded bg-surface-container px-1.5 py-0.5 font-mono text-[0.86em] text-on-surface [overflow-wrap:anywhere]">
+              {clientPath}
+            </code>
+          ) : (
+            "This address"
+          )}{" "}
           isn&apos;t a real page. If you followed a link here, that&apos;s on me; if you typed it
           yourself, bold guess.
         </p>
 
-        {fixedIcon && (
-          <p className="mt-3 text-[15px] text-tertiary">
-            You fixed the icon. The page is still gone.
-          </p>
-        )}
+        <p
+          aria-live="polite"
+          className="mt-3 min-h-[1.5em] text-[15px] text-tertiary transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none data-[visible=false]:pointer-events-none data-[visible=false]:translate-y-1 data-[visible=false]:opacity-0"
+          data-visible={fixedIcon}
+        >
+          {fixedIcon ? "You fixed the icon. The page is still gone." : ""}
+        </p>
       </Section>
 
       <Section aria-labelledby="not-found-routes">

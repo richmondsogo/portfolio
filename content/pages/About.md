@@ -28,7 +28,7 @@ presentations:
     date: "Jun '25"
 ---
 
-I build software to kill annoyances I keep hitting myself. Most things here started as a quick script on my laptop and turned into a real tool once the problem refused to go away.
+I build software to get rid of annoyances and problems I keep running into. Most things here started as a simple script on my laptop and turned into products as I kept iterating.
 
 [Bottom Pot](https://bottom-pot-puce.vercel.app) indexes open roles straight from company boards and tells you if your country qualifies before you apply. [Daybreak](https://daybreak-reader.vercel.app) pulls Medium digests out of Gmail into a quiet offline reader. [Canji](https://canji-nu.vercel.app) converts storefront prices right on the page across 170+ currencies without touching a server.
 

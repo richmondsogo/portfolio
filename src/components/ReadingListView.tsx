@@ -4,7 +4,7 @@ import Image from "next/image";
 import React, { useMemo, useState } from "react";
 import { InlineMarkdown } from "@/components/InlineMarkdown";
 import { READING_TOPICS, type ReadingItem, type ReadingTopic } from "@/lib/types";
-import { cn } from "@/lib/utils";
+import { cn, sanitizeHref } from "@/lib/utils";
 
 type ViewMode = "list" | "grid";
 
@@ -114,7 +114,7 @@ export function ReadingListView({ items }: { items: ReadingItem[] }) {
               >
                 <div className="col-span-6 pr-4 sm:col-span-5">
                   <a
-                    href={item.url}
+                    href={sanitizeHref(item.url, "#")}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-[15px] font-medium text-on-surface underline-offset-4 hover:underline"
@@ -140,7 +140,7 @@ export function ReadingListView({ items }: { items: ReadingItem[] }) {
               <article key={item.id} className="flex flex-col gap-3">
                 {item.cover && (
                   <a
-                    href={item.url}
+                    href={sanitizeHref(item.url, "#")}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="group block overflow-hidden rounded-lg border border-border-subtle bg-surface-dim"
@@ -156,7 +156,7 @@ export function ReadingListView({ items }: { items: ReadingItem[] }) {
                 )}
                 <div className="flex flex-col gap-1">
                   <a
-                    href={item.url}
+                    href={sanitizeHref(item.url, "#")}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-[15.5px] font-medium text-on-surface underline-offset-4 hover:underline"

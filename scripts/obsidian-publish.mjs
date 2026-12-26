@@ -216,11 +216,10 @@ const dryRun = args.includes("--dry-run");
 const watch = args.includes("--watch");
 const push = args.includes("--push");
 const vaultFlagIdx = args.indexOf("--vault");
-const defaultVault = "C:\\Users\\Richmond\\Desktop\\Lip Gloss";
 const vaultPath =
   (vaultFlagIdx !== -1 && args[vaultFlagIdx + 1]) ||
   process.env.OBSIDIAN_VAULT_PATH ||
-  (fs.existsSync(defaultVault) ? defaultVault : "");
+  "";
 const subfolder = process.env.OBSIDIAN_WRITING_SUBFOLDER || "";
 
 if (!vaultPath) {

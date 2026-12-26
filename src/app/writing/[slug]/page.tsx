@@ -9,6 +9,7 @@ import {
   createArticleJsonLd,
   createBreadcrumbJsonLd,
   createPageMetadata,
+  serializeJsonLd,
 } from "@/lib/metadata";
 import { formatShortDate } from "@/lib/utils";
 import { getHomeContent } from "@/lib/vault";
@@ -78,7 +79,7 @@ export default async function WritingPostPage({
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify([articleJsonLd, breadcrumbJsonLd]) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd([articleJsonLd, breadcrumbJsonLd]) }}
       />
       <ReadingRuler />
       <article className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-10 px-6 py-12 md:px-8 lg:py-16 xl:py-20">

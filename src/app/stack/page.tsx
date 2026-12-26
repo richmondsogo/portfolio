@@ -1,5 +1,5 @@
 import { StackTable } from "@/components/StackTable";
-import { createBreadcrumbJsonLd, createPageMetadata } from "@/lib/metadata";
+import { createBreadcrumbJsonLd, createPageMetadata, serializeJsonLd } from "@/lib/metadata";
 import { getHomeContent, getStackItems } from "@/lib/vault";
 
 export const metadata = createPageMetadata({
@@ -21,7 +21,7 @@ export default function StackPage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd) }}
       />
       <StackTable items={items} />
     </>

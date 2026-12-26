@@ -3,20 +3,22 @@ import Link from "next/link";
 import { compileMDX } from "next-mdx-remote/rsc";
 import remarkGfm from "remark-gfm";
 import { ColophonDivider } from "@/components/ColophonDivider";
+import { sanitizeHref } from "@/lib/utils";
 import { Callout } from "./Callout";
 import { CodeBlock } from "./CodeBlock";
 
 function MdxLink({ href, children, ...rest }: React.AnchorHTMLAttributes<HTMLAnchorElement>) {
-  if (!href) return <a {...rest}>{children}</a>;
-  if (href.startsWith("/") || href.startsWith("#")) {
+  const safeHref = sanitizeHref(href);
+  if (!safeHref) return <span>{children}</span>;
+  if (safeHref.startsWith("/") || safeHref.startsWith("#")) {
     return (
-      <Link href={href} {...rest}>
+      <Link href={safeHref} {...rest}>
         {children}
       </Link>
     );
   }
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer" {...rest}>
+    <a href={safeHref} target="_blank" rel="noopener noreferrer" {...rest}>
       {children}
     </a>
   );

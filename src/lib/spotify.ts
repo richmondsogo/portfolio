@@ -1,3 +1,5 @@
+import { sanitizeHttpsUrl } from "./utils";
+
 export interface SpotifyTrack {
   id: string;
   song: string;
@@ -108,10 +110,16 @@ async function getArchivedTracks(): Promise<SpotifyTrack[]> {
     if (!res.ok) return [];
     const data = (await res.json()) as unknown;
     if (!Array.isArray(data)) return [];
-    return data.filter(
-      (item): item is SpotifyTrack =>
-        Boolean(item && typeof item === "object" && "id" in item && "song" in item)
-    );
+    return data
+      .filter(
+        (item): item is SpotifyTrack =>
+          Boolean(item && typeof item === "object" && "id" in item && "song" in item)
+      )
+      .map((item) => ({
+        ...item,
+        url: sanitizeHttpsUrl(item.url, "https://open.spotify.com"),
+        image: sanitizeHttpsUrl(item.image) || undefined,
+      }));
   } catch {
     return [];
   }

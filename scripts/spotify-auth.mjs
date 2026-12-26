@@ -10,6 +10,15 @@ const REDIRECT_URI = process.env.SPOTIFY_REDIRECT_URI || "http://127.0.0.1:8888/
 const SCOPES = ["user-read-recently-played", "user-read-playback-state"];
 const NO_OPEN = process.argv.includes("--no-open");
 
+function escapeHtml(value) {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 function readEnvFile(filePath) {
   if (!fs.existsSync(filePath)) return {};
   const entries = {};
@@ -101,7 +110,7 @@ const server = http.createServer(async (req, res) => {
     if (error || !code || returnedState !== state) {
       res.writeHead(400, { "Content-Type": "text/html; charset=utf-8" });
       res.end(
-        `<!doctype html><meta charset='utf-8'><body style='font-family:system-ui;padding:48px;color:#171717;max-width:600px'><h2>Spotify authorization returned: ${error || "invalid_state"}</h2><p>${errorDesc || "Check your terminal for exact Spotify Developer Dashboard fixes."}</p></body>`
+        `<!doctype html><meta charset='utf-8'><body style='font-family:system-ui;padding:48px;color:#171717;max-width:600px'><h2>Spotify authorization returned: ${escapeHtml(error || "invalid_state")}</h2><p>${escapeHtml(errorDesc || "Check your terminal for exact Spotify Developer Dashboard fixes.")}</p></body>`
       );
       console.error(`Spotify auth error: ${error || "invalid state/code"}${errorDesc ? ` (${errorDesc})` : ""}`);
       if (error === "server_error") {

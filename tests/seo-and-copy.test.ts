@@ -5,7 +5,9 @@ import robots from "@/app/robots";
 import sitemap from "@/app/sitemap";
 import { GET as getLlmsTxt } from "@/app/llms.txt/route";
 import { SITE_URL } from "@/config/site";
+import { serializeJsonLd } from "@/lib/metadata";
 import { getAllTilEntries } from "@/lib/til";
+import { sanitizeHref, sanitizeHttpsUrl } from "@/lib/utils";
 import {
   getAboutContent,
   getAllProjects,
@@ -43,6 +45,24 @@ describe("SEO & Discovery routes", () => {
     expect(llmsText).toContain("https://www.linkedin.com/in/richmondsogo/");
     expect(llmsText).not.toContain("/writing/rss.xml");
     expect(llmsText).not.toContain("nabu-singleflight-draft");
+  });
+
+  it("escapes JSON-LD script breakouts and rejects unsafe URL schemes", () => {
+    const serialized = serializeJsonLd({ title: "</script><script>alert(1)</script>" });
+    expect(serialized).not.toContain("</script>");
+    expect(serialized).toContain("\\u003c/script>");
+
+    expect(sanitizeHref("https://richmondsogo.vercel.app")).toBe("https://richmondsogo.vercel.app");
+    expect(sanitizeHref("/projects/canji")).toBe("/projects/canji");
+    expect(sanitizeHref("mailto:richmondsogo@gmail.com")).toBe("mailto:richmondsogo@gmail.com");
+    expect(sanitizeHref("javascript:alert(1)")).toBe("");
+    expect(sanitizeHref("data:text/html,<script>alert(1)</script>")).toBe("");
+    expect(sanitizeHttpsUrl("http://insecure.example", "https://open.spotify.com")).toBe(
+      "https://open.spotify.com"
+    );
+    expect(sanitizeHttpsUrl("https://open.spotify.com/track/123")).toBe(
+      "https://open.spotify.com/track/123"
+    );
   });
 });
 

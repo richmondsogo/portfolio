@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { cn } from "@/lib/utils";
+import { cn, sanitizeHref } from "@/lib/utils";
 
 export function PageTitle({
   children,
@@ -71,22 +71,23 @@ export function ListItem({
   className?: string;
   href?: string;
 }) {
-  const isLink = Boolean(href);
+  const safeHref = sanitizeHref(href);
+  const isLink = Boolean(safeHref);
   const itemClass = cn(
     "inline-flex flex-1 items-center gap-2 text-[18px] leading-[1.55]",
     isLink && "group/list-item",
     className
   );
 
-  if (href) {
-    const isExternal = href.startsWith("http") || href.startsWith("mailto:");
+  if (safeHref) {
+    const isExternal = /^https?:/i.test(safeHref) || /^mailto:/i.test(safeHref);
     if (isExternal) {
       return (
         <li className="flex">
           <a
-            href={href}
-            target={href.startsWith("http") ? "_blank" : undefined}
-            rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
+            href={safeHref}
+            target={/^https?:/i.test(safeHref) ? "_blank" : undefined}
+            rel={/^https?:/i.test(safeHref) ? "noopener noreferrer" : undefined}
             className={itemClass}
           >
             {children}
@@ -96,7 +97,7 @@ export function ListItem({
     }
     return (
       <li className="flex">
-        <Link href={href} className={itemClass}>
+        <Link href={safeHref} className={itemClass}>
           {children}
         </Link>
       </li>

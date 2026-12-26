@@ -1,5 +1,5 @@
 import { ListeningHistory } from "@/components/ListeningHistory";
-import { createBreadcrumbJsonLd, createPageMetadata } from "@/lib/metadata";
+import { createBreadcrumbJsonLd, createPageMetadata, serializeJsonLd } from "@/lib/metadata";
 import { getListeningPage } from "@/lib/spotify";
 import { getHomeContent } from "@/lib/vault";
 
@@ -25,7 +25,7 @@ export default async function ListeningPage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd) }}
       />
       <ListeningHistory
         initialTracks={initialPage.tracks}

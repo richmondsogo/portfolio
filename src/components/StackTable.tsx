@@ -6,7 +6,7 @@ import { ArrowDown, ArrowUp, ArrowUpRight } from "@phosphor-icons/react";
 import { InlineMarkdown } from "@/components/InlineMarkdown";
 import { LikeButton } from "@/components/LikeButton";
 import { STACK_PLATFORMS, type Platform, type StackItem } from "@/lib/types";
-import { cn } from "@/lib/utils";
+import { cn, sanitizeHref } from "@/lib/utils";
 
 type SortColumn = "name" | "description" | "platforms" | "likes";
 type SortDirection = "none" | "asc" | "desc";
@@ -188,7 +188,8 @@ export function StackTable({ items }: { items: StackItem[] }) {
 
   function handleRowClick(item: StackItem, e: React.MouseEvent<HTMLLIElement>) {
     if ((e.target as HTMLElement).closest("a, button")) return;
-    if (item.url) window.open(item.url, "_blank", "noopener,noreferrer");
+    const safeUrl = sanitizeHref(item.url);
+    if (safeUrl) window.open(safeUrl, "_blank", "noopener,noreferrer");
   }
 
   return (
@@ -293,7 +294,7 @@ export function StackTable({ items }: { items: StackItem[] }) {
                 </div>
                 <div className="min-w-0 flex-1">
                   <a
-                    href={item.url}
+                    href={sanitizeHref(item.url, "#")}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex max-w-full items-center gap-1 text-[15px] font-medium text-on-surface"

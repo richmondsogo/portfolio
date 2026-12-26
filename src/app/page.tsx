@@ -16,6 +16,7 @@ import {
   createPageMetadata,
   createPersonJsonLd,
   createWebSiteJsonLd,
+  serializeJsonLd,
 } from "@/lib/metadata";
 import { getAllProjects, getHomeContent } from "@/lib/vault";
 import { getAllWritingPosts } from "@/lib/writing";
@@ -41,7 +42,7 @@ export default function HomePage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify([personJsonLd, webSiteJsonLd]) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd([personJsonLd, webSiteJsonLd]) }}
       />
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-16 px-6 py-16 leading-[1.6] sm:py-28">
         {/* Hero */}

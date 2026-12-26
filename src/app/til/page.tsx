@@ -1,6 +1,6 @@
 import { InlineMarkdown } from "@/components/InlineMarkdown";
 import { LikeButton } from "@/components/LikeButton";
-import { createBreadcrumbJsonLd, createPageMetadata } from "@/lib/metadata";
+import { createBreadcrumbJsonLd, createPageMetadata, serializeJsonLd } from "@/lib/metadata";
 import { getAllTilEntries } from "@/lib/til";
 import { getHomeContent } from "@/lib/vault";
 
@@ -35,7 +35,7 @@ export default function TilPage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd) }}
       />
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-6 py-12 sm:py-20">
         <h1 className="sr-only">Today I Learned</h1>

@@ -2,6 +2,14 @@ import type { Metadata } from "next";
 import { SITE_ASSETS, SITE_URL } from "@/config/site";
 import { getHomeContent } from "@/lib/vault";
 
+/**
+ * Safely serializes JSON-LD for inline `<script type="application/ld+json">` tags
+ * by escaping `<` so literal `</script>` inside content can never break out of the script element.
+ */
+export function serializeJsonLd(data: unknown): string {
+  return JSON.stringify(data).replace(/</g, "\\u003c");
+}
+
 export function createPageMetadata({
   title,
   description,

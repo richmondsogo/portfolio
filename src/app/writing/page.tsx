@@ -6,7 +6,7 @@ import {
   Section,
   SectionHeading,
 } from "@/components/ListComponents";
-import { createBreadcrumbJsonLd, createPageMetadata } from "@/lib/metadata";
+import { createBreadcrumbJsonLd, createPageMetadata, serializeJsonLd } from "@/lib/metadata";
 import { getHomeContent } from "@/lib/vault";
 import { getAllWritingPosts, groupPostsByYear } from "@/lib/writing";
 
@@ -31,7 +31,7 @@ export default function WritingPage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd) }}
       />
       <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-16 px-6 py-16 leading-[1.6] sm:py-24">
         <Section>

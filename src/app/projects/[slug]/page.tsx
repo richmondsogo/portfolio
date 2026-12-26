@@ -7,7 +7,7 @@ import { GitHubMark } from "@/components/Icons";
 import { InlineMarkdown } from "@/components/InlineMarkdown";
 import { PageTitle, Section, SectionHeading } from "@/components/ListComponents";
 import { SITE_URL } from "@/config/site";
-import { createBreadcrumbJsonLd, createPageMetadata } from "@/lib/metadata";
+import { createBreadcrumbJsonLd, createPageMetadata, serializeJsonLd } from "@/lib/metadata";
 import { getAllProjects, getHomeContent, getProjectBySlug } from "@/lib/vault";
 
 export function generateStaticParams() {
@@ -67,7 +67,7 @@ export default async function ProjectDetailPage({
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify([breadcrumbJsonLd, softwareJsonLd]) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd([breadcrumbJsonLd, softwareJsonLd]) }}
       />
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-12 px-6 py-16 sm:py-24">
         <header className="flex flex-col gap-4">

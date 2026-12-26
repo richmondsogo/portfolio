@@ -41,7 +41,7 @@ describe("SEO & Discovery routes", () => {
     const llmsText = await getLlmsTxt().text();
     expect(llmsText).toContain("# Richmond Olorunsogo");
     expect(llmsText).toContain("Bottom Pot");
-    expect(llmsText).toContain("https://x.com/richmondsogo");
+    expect(llmsText).toContain("https://x.com/richmondsogoo");
     expect(llmsText).toContain("https://www.linkedin.com/in/richmondsogo/");
     expect(llmsText).not.toContain("nabu-singleflight-draft");
   });

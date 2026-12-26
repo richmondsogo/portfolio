@@ -22,8 +22,8 @@ export function SocialLinks({
   return (
     <div className={cn("flex items-center gap-2.5", className)}>
       <a
-        aria-label="X / Twitter (@richmondsogo)"
-        title="X (@richmondsogo)"
+        aria-label="X / Twitter (@richmondsogoo)"
+        title="X (@richmondsogoo)"
         href={SITE.links.twitter}
         target="_blank"
         rel="noopener noreferrer"

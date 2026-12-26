@@ -14,8 +14,8 @@ export const SITE = {
   avatarFallback: "/images/avatar.png",
   links: {
     github: "https://github.com/richmondsogo",
-    twitter: "https://x.com/richmondsogo",
-    twitterHandle: "@richmondsogo",
+    twitter: "https://x.com/richmondsogoo",
+    twitterHandle: "@richmondsogoo",
     linkedin: "https://www.linkedin.com/in/richmondsogo/",
     email: "mailto:richmondsogo@gmail.com",
     rss: "/writing/rss.xml",

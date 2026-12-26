@@ -35,7 +35,10 @@ export default function ChangelogPage() {
             <li key={entry.id} className="flex flex-col gap-1.5">
               <div className="flex items-baseline justify-between gap-4 text-sm">
                 <span className="text-tertiary">{entry.project}</span>
-                <time dateTime={entry.isoDate} className="shrink-0 tabular-nums text-quaternary">
+                <time
+                  dateTime={entry.isoDate}
+                  className="shrink-0 font-mono text-[13px] tabular-nums text-quaternary"
+                >
                   {entry.date}
                 </time>
               </div>

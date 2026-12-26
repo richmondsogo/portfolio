@@ -70,17 +70,17 @@ export default async function ProjectDetailPage({
       />
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-12 px-6 py-16 sm:py-24">
         <header className="flex flex-col gap-5">
-          <div className="flex flex-wrap items-center gap-2 text-base text-tertiary">
+          <div className="flex flex-wrap items-center gap-2 text-sm text-tertiary">
             <span>{project.category}</span>
             <span aria-hidden="true">·</span>
-            <span className="tabular-nums">{project.year}</span>
+            <span className="font-mono text-[13px] tabular-nums">{project.year}</span>
             <span aria-hidden="true">·</span>
             <span>{project.status}</span>
           </div>
 
           <PageTitle>{project.name}</PageTitle>
 
-          <p className="text-xl font-medium leading-[1.55] text-secondary">{project.summary}</p>
+          <p className="text-[19px] font-normal leading-[1.58] text-secondary">{project.summary}</p>
 
           <div className="flex flex-wrap items-center gap-2.5 pt-2">
             {project.liveUrl && (

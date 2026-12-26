@@ -37,7 +37,10 @@ export default function TilPage() {
             >
               {/* Date + Like column */}
               <div className="flex flex-col sm:items-end">
-                <time dateTime={entry.isoDate} className="text-base tabular-nums text-tertiary">
+                <time
+                  dateTime={entry.isoDate}
+                  className="font-mono text-[13.5px] tabular-nums text-tertiary"
+                >
                   {entry.date}
                 </time>
                 {entry.project && <span className="text-sm text-quaternary">{entry.project}</span>}

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { SiteShell } from "@/components/SiteShell";
@@ -7,10 +7,18 @@ import { SITE_URL } from "@/config/site";
 import { getAllProjects, getHomeContent } from "@/lib/vault";
 import "./globals.css";
 
-const inter = Inter({
+const ibmPlexSans = IBM_Plex_Sans({
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
   display: "swap",
-  variable: "--font-inter",
+  variable: "--font-ibm-plex-sans",
+});
+
+const ibmPlexMono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  display: "swap",
+  variable: "--font-ibm-plex-mono",
 });
 
 export const viewport: Viewport = {
@@ -100,7 +108,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   const navProjects = getAllProjects({ includeDrafts }).map(({ slug, name }) => ({ slug, name }));
 
   return (
-    <html lang="en" className={inter.variable}>
+    <html lang="en" className={`${ibmPlexSans.variable} ${ibmPlexMono.variable}`}>
       <head>
         <script
           type="speculationrules"

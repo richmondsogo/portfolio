@@ -320,6 +320,7 @@ export function getStackItems(): StackItem[] {
         id: slugify(name),
         name,
         monogram: row.monogram || name.slice(0, 2),
+        ...(row.icon ? { icon: row.icon } : {}),
         darkBadge: /^(yes|true|1)$/i.test(row.dark || ""),
         description: row.description || "",
         platforms,

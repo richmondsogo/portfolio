@@ -12,7 +12,7 @@ export function PageTitle({
   return (
     <h1
       className={cn(
-        "text-3xl leading-[1.2] font-bold -tracking-[0.025em] text-on-surface md:text-4xl lg:text-[2.5rem]",
+        "text-[28px] leading-[1.18] font-semibold tracking-[-0.026em] text-on-surface md:text-[34px] lg:text-[38px]",
         className
       )}
     >
@@ -73,7 +73,7 @@ export function ListItem({
 }) {
   const isLink = Boolean(href);
   const itemClass = cn(
-    "inline-flex flex-1 items-center gap-2 text-xl leading-[1.6]",
+    "inline-flex flex-1 items-center gap-2 text-[18px] leading-[1.55]",
     isLink && "group/list-item",
     className
   );
@@ -120,7 +120,7 @@ export function ListItemLabel({
   return (
     <span
       className={cn(
-        "leading-[1.6] font-medium text-on-surface underline-offset-2 group-hover/list-item:underline",
+        "leading-[1.55] font-medium text-on-surface underline-offset-3 group-hover/list-item:underline",
         className
       )}
     >
@@ -136,5 +136,5 @@ export function ListItemSubLabel({
   children: ReactNode;
   className?: string;
 }) {
-  return <span className={cn("leading-[1.6] text-quaternary", className)}>{children}</span>;
+  return <span className={cn("leading-[1.55] text-quaternary", className)}>{children}</span>;
 }

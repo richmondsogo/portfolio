@@ -107,7 +107,7 @@ export default function AboutPage() {
           {about.paragraphs.map((paragraph, i) => (
             <p
               key={i}
-              className="text-2xl font-medium leading-[1.5] tracking-[-0.02em] text-secondary text-pretty"
+              className="text-[19px] font-normal leading-[1.6] tracking-[-0.01em] text-secondary text-pretty sm:text-[20px]"
             >
               {renderParagraphWithLinks(paragraph)}
             </p>
@@ -125,9 +125,9 @@ export default function AboutPage() {
             {about.experience.map((item) => (
               <li key={item.org} className="flex flex-col gap-1.5">
                 <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-2.5">
-                  <span className="text-xl font-medium text-on-surface">{item.org}</span>
-                  <span className="text-lg text-quaternary">{item.role}</span>
-                  <span className="text-base tabular-nums text-quaternary sm:ml-auto">
+                  <span className="text-[18.5px] font-medium text-on-surface">{item.org}</span>
+                  <span className="text-[16.5px] text-quaternary">{item.role}</span>
+                  <span className="font-mono text-[13.5px] tabular-nums text-quaternary sm:ml-auto">
                     {item.period}
                   </span>
                 </div>
@@ -148,7 +148,7 @@ export default function AboutPage() {
                 className="flex-col items-start gap-0 sm:flex-row sm:items-baseline sm:gap-2.5"
               >
                 <ListItemLabel className="shrink-0">{project.name}</ListItemLabel>
-                <ListItemSubLabel className="flex-1 text-[18px] sm:truncate">
+                <ListItemSubLabel className="flex-1 text-[16.5px] sm:truncate">
                   {project.tagline}
                 </ListItemSubLabel>
               </ListItem>
@@ -169,16 +169,18 @@ export default function AboutPage() {
                   {item.href ? (
                     <Link
                       href={item.href}
-                      className="text-xl font-medium text-on-surface underline-offset-2 hover:underline"
+                      className="text-[18.5px] font-medium text-on-surface underline-offset-3 hover:underline"
                     >
                       {item.title}
                     </Link>
                   ) : (
-                    <span className="text-xl font-medium text-on-surface">{item.title}</span>
+                    <span className="text-[18.5px] font-medium text-on-surface">{item.title}</span>
                   )}
-                  <p className="text-base text-quaternary">{item.context}</p>
+                  <p className="text-[15.5px] text-quaternary">{item.context}</p>
                 </div>
-                <span className="shrink-0 text-base tabular-nums text-quaternary">{item.date}</span>
+                <span className="shrink-0 font-mono text-[13.5px] tabular-nums text-quaternary">
+                  {item.date}
+                </span>
               </li>
             ))}
           </ul>

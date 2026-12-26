@@ -40,7 +40,7 @@ export default function WritingPage() {
 
         {grouped.map(({ year, posts: yearPosts }) => (
           <Section key={year} aria-labelledby={`year-${year}`}>
-            <SectionHeading id={`year-${year}`} className="tabular-nums">
+            <SectionHeading id={`year-${year}`} className="font-mono text-[13.5px] tabular-nums">
               {year}
             </SectionHeading>
             <List>

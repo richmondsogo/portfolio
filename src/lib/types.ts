@@ -6,6 +6,7 @@ export interface StackItem {
   id: string;
   name: string;
   monogram: string;
+  icon?: string;
   darkBadge?: boolean;
   description: string;
   platforms: Platform[];

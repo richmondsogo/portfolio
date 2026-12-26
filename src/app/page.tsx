@@ -62,11 +62,11 @@ export default function HomePage() {
             />
           </Link>
 
-          <h1 className="text-2xl font-semibold leading-[1.4] tracking-[-0.022em] text-on-surface">
+          <h1 className="text-[24px] font-semibold leading-[1.3] tracking-[-0.024em] text-on-surface">
             {home.displayName}
           </h1>
 
-          <p className="mt-1 text-2xl font-semibold leading-[1.45] tracking-[-0.02em] text-secondary text-pretty">
+          <p className="mt-3 text-[19px] font-normal leading-[1.58] tracking-[-0.01em] text-secondary text-pretty sm:text-[20px]">
             {home.bio}
           </p>
 
@@ -117,7 +117,7 @@ export default function HomePage() {
                 className="flex-col items-start gap-0 sm:flex-row sm:items-baseline sm:gap-2.5"
               >
                 <ListItemLabel className="shrink-0">{project.name}</ListItemLabel>
-                <ListItemSubLabel className="flex-1 text-[18px] sm:truncate">
+                <ListItemSubLabel className="flex-1 text-[16.5px] sm:truncate">
                   {project.tagline}
                 </ListItemSubLabel>
               </ListItem>
@@ -137,7 +137,7 @@ export default function HomePage() {
                 className="flex-col items-start gap-0 sm:flex-row sm:items-baseline sm:gap-2.5"
               >
                 <ListItemLabel className="shrink-0">{item.name}</ListItemLabel>
-                <ListItemSubLabel className="flex-1 text-[18px] sm:truncate">
+                <ListItemSubLabel className="flex-1 text-[16.5px] sm:truncate">
                   {item.description}
                 </ListItemSubLabel>
               </ListItem>

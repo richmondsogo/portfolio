@@ -8,7 +8,7 @@ Live at [richmondsogo.vercel.app](https://richmondsogo.vercel.app).
 
 ## Why it is built this way
 
-Every route stays static at the edge (with 5-minute ISR on `/listening` for live Spotify Listening) so pages load immediately without waiting on a CMS or runtime database. Theme follows native OS light and dark preferences via CSS media queries, UI typography stays strictly in `Inter` (reserving monospace for code blocks), and select structural seams use Daybreak's `┼──` colophon divider and purple highlight tint.
+Every route stays static at the edge (with 2-minute ISR on `/listening` for live Spotify Listening) so pages load immediately without waiting on a CMS or runtime database. Theme follows native OS light and dark preferences via CSS media queries, UI and prose use `IBM Plex Sans` paired with restrained `IBM Plex Mono` for code and tabular dates, and select structural seams use Daybreak's `┼──` colophon divider and purple highlight tint.
 
 | Dark mode | Full-screen navigation |
 | --- | --- |

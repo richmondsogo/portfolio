@@ -67,8 +67,9 @@
   --color-accent-warm: var(--accent-warm);
   --color-error: var(--error);
   --color-success: var(--success);
-  --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-sans: var(--font-ibm-plex-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: var(--font-ibm-plex-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    monospace;
 }
 
 @view-transition {
@@ -89,8 +90,7 @@
     background-color: var(--surface);
     color: var(--on-surface);
     font-family: var(--font-sans);
-    letter-spacing: -0.011em;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    letter-spacing: -0.008em;
     font-synthesis-weight: none;
     -webkit-tap-highlight-color: transparent;
     overflow-x: clip;
@@ -226,7 +226,7 @@
 /* Editorial Obsidian MDX prose styling */
 .mdx-prose {
   font-size: 1.0625rem;
-  line-height: 1.6;
+  line-height: 1.62;
   color: var(--on-surface);
 }
 

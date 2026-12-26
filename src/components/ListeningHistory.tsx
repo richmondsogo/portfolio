@@ -105,7 +105,7 @@ export function ListeningHistory({ tracks }: { tracks: SpotifyTrack[] }) {
               <div className="hidden min-w-[150px] flex-1 truncate text-[15px] text-tertiary md:block">
                 {track.album}
               </div>
-              <div className="hidden min-w-[124px] whitespace-nowrap text-sm tabular-nums text-tertiary md:flex md:items-center md:gap-2">
+              <div className="hidden min-w-[132px] whitespace-nowrap font-mono text-[13px] tabular-nums text-tertiary md:flex md:items-center md:gap-2">
                 {track.isPlaying ? (
                   <>
                     <span

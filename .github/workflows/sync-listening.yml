@@ -48,12 +48,24 @@ jobs:
           LISTENING_HISTORY_PATH: /tmp/archive/history.json
         run: node scripts/sync-listening.mjs
 
+      - name: Ensure Vercel skips deploying the archive branch
+        run: |
+          cat > /tmp/archive/vercel.json <<'EOF'
+          {
+            "git": {
+              "deploymentEnabled": {
+                "listening-data": false
+              }
+            }
+          }
+          EOF
+
       - name: Commit and push archive if updated
         run: |
           cd /tmp/archive
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add history.json
+          git add history.json vercel.json
           if ! git diff --cached --quiet; then
             git commit -m "chore(listening): sync spotify history"
             git push origin listening-data

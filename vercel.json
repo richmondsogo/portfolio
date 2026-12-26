@@ -1,5 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
-  "buildCommand": "pnpm check && pnpm build"
+  "buildCommand": "pnpm check && pnpm build",
+  "git": {
+    "deploymentEnabled": {
+      "listening-data": false
+    }
+  }
 }

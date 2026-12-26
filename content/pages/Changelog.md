@@ -1,17 +1,10 @@
 ---
 title: "Personal Changelog"
-intro:
-  - "I'm a computer science student who likes building things, pulling apart interesting problems, and seeing where software actually helps. My attention crosses software engineering, product thinking, machine learning, reading, and visual culture."
-  - "This is a record of that movement. Not a résumé, not a stream of every task. Just the occasional meaningful shift."
-closing:
-  - title: "Ongoing interests"
-    paragraphs:
-      - "Not everything needs to turn into a project. I read fiction, especially classic and demanding novels; I'm into fragrances, chess, running, volleyball, and amateur photography. I also keep coming back to the quiet details of digital products: type, spacing, color, and the gap between something that works and something that feels considered."
-  - title: "Keeping this changelog"
-    paragraphs:
-      - "I add an entry when something genuinely moves: a product shifts direction, an idea gets sharper, I learn something worth keeping, or my curiosity pulls somewhere new. Small tasks stay in a tracker."
-      - "Dates are only as exact as what I can stand behind. Ideas stay labeled as ideas, and experiments aren't dressed up as finished work."
 ---
+
+I'm a computer science student who likes building things, pulling apart interesting problems, and seeing where software actually helps. My attention crosses software engineering, product thinking, machine learning, reading, and visual culture.
+
+This is a record of that movement. Not a résumé, not a stream of every task. Just the occasional meaningful shift.
 
 ## Wiring this site directly to my Obsidian vault
 2026-12-26 | Building · Portfolio | 2026 | richmondsogo/portfolio
@@ -132,3 +125,15 @@ Shipped [Downtown](https://downtown-web-five.vercel.app) with Django REST, Postg
 Aug – Oct | Work | 2025
 
 Worked on live backend operations and kept ICT certification exam infrastructure stable during live sittings in Lagos.
+
+---
+
+## Ongoing interests
+
+Not everything needs to turn into a project. I read fiction, especially classic and demanding novels; I'm into fragrances, chess, running, volleyball, and amateur photography. I also keep coming back to the quiet details of digital products: type, spacing, color, and the gap between something that works and something that feels considered.
+
+## Keeping this changelog
+
+I add an entry when something genuinely moves: a product shifts direction, an idea gets sharper, I learn something worth keeping, or my curiosity pulls somewhere new. Small tasks stay in a tracker.
+
+Dates are only as exact as what I can stand behind. Ideas stay labeled as ideas, and experiments aren't dressed up as finished work.

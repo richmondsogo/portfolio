@@ -252,11 +252,24 @@ export function getChangelogContent(): ChangelogContent {
   const { data, content } = readMarkdownFile(path.join(PAGES_DIR, "Changelog.md"));
   const sections = parseHeadingSections(content);
 
-  const intro: string[] = Array.isArray(data.intro)
+  // Prose before the first `## ` heading becomes the intro paragraphs (editable right in Markdown)
+  const firstHeadingMatch = content.match(/^##\s+/m);
+  const preamble = firstHeadingMatch
+    ? content.slice(0, firstHeadingMatch.index).trim()
+    : content.trim();
+
+  const bodyIntro = preamble
+    .split(/\r?\n\r?\n+/)
+    .map((p) => p.replace(/\r?\n/g, " ").trim())
+    .filter((p) => p && !/^---+$/.test(p));
+
+  const frontmatterIntro: string[] = Array.isArray(data.intro)
     ? data.intro.map((p) => String(p).trim()).filter(Boolean)
     : [];
 
-  const closing: ChangelogNoteSection[] = Array.isArray(data.closing)
+  const intro = bodyIntro.length > 0 ? bodyIntro : frontmatterIntro;
+
+  const frontmatterClosing: ChangelogNoteSection[] = Array.isArray(data.closing)
     ? data.closing
         .map((item) => {
           const obj = (item || {}) as Record<string, unknown>;
@@ -273,9 +286,26 @@ export function getChangelogContent(): ChangelogContent {
         .filter((s) => s.title && s.paragraphs.length > 0)
     : [];
 
-  const entries: ChangelogEntry[] = sections.map((sec, idx) => {
-    const lines = sec.body.split(/\r?\n/);
+  const entries: ChangelogEntry[] = [];
+  const bodyClosing: ChangelogNoteSection[] = [];
+
+  for (const [idx, sec] of sections.entries()) {
+    const cleanedBody = sec.body.replace(/(?:^|\r?\n)---+(?=\r?\n|$)/g, "").trim();
+    const lines = cleanedBody.split(/\r?\n/);
     const metaLine = (lines[0] || "").trim();
+
+    // Any `## ` section without a `Date | Category` metadata line is a plain closing prose section
+    if (!metaLine.includes("|")) {
+      const paragraphs = cleanedBody
+        .split(/\r?\n\r?\n+/)
+        .map((p) => p.replace(/\r?\n/g, " ").trim())
+        .filter(Boolean);
+      if (paragraphs.length > 0) {
+        bodyClosing.push({ title: sec.heading, paragraphs });
+      }
+      continue;
+    }
+
     const parts = metaLine.split("|").map((p) => p.trim());
     const rawDate = parts[0] || "2026";
     const category = parts[1] || "Update";
@@ -301,7 +331,7 @@ export function getChangelogContent(): ChangelogContent {
       .trim()
       .replace(/\r?\n+/g, " ");
 
-    return {
+    entries.push({
       id: `${slugify(sec.heading).slice(0, 40)}-${idx}`,
       year: inferredYear,
       date: dateLabel,
@@ -310,9 +340,10 @@ export function getChangelogContent(): ChangelogContent {
       ...(repo ? { repo } : {}),
       title: sec.heading,
       detail,
-    };
-  });
+    });
+  }
 
+  const closing = bodyClosing.length > 0 ? bodyClosing : frontmatterClosing;
   return { intro, entries, closing };
 }
 

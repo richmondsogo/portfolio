@@ -18,7 +18,7 @@ import {
   getAboutContent,
   getAllProjects,
   getAmaItems,
-  getChangelogEntries,
+  getChangelogContent,
   getHomeContent,
   getReadingItems,
   getStackItems,
@@ -198,7 +198,10 @@ describe("Obsidian vault integrity (pages, projects, writing, TIL)", () => {
       expect(p.architecture.length, `Missing How it works list in ${p.sourceFile}`).toBeGreaterThan(0);
     }
 
-    expect(getChangelogEntries().length).toBeGreaterThanOrEqual(5);
+    const changelog = getChangelogContent();
+    expect(changelog.intro.length).toBeGreaterThanOrEqual(2);
+    expect(changelog.entries.length).toBeGreaterThanOrEqual(10);
+    expect(changelog.closing.length).toBeGreaterThanOrEqual(2);
     expect(getAmaItems().length).toBeGreaterThanOrEqual(4);
     expect(getStackItems().length).toBeGreaterThanOrEqual(8);
     expect(getReadingItems().length).toBeGreaterThanOrEqual(6);

@@ -10,7 +10,7 @@ import {
   getAboutContent,
   getAllProjects,
   getAmaItems,
-  getChangelogEntries,
+  getChangelogContent,
   getHomeContent,
   getReadingItems,
   getStackItems,
@@ -70,9 +70,17 @@ describe("Copy hygiene (zero AI slop, zero prose em dashes)", () => {
         text: `${t.title} ${t.body}`,
       })),
       ...getAmaItems().map((a) => ({ source: `ama:${a.id}`, text: `${a.question} ${a.answer}` })),
-      ...getChangelogEntries().map((c) => ({
+      {
+        source: "changelog:intro",
+        text: getChangelogContent().intro.join(" "),
+      },
+      ...getChangelogContent().entries.map((c) => ({
         source: `changelog:${c.id}`,
         text: `${c.title} ${c.detail}`,
+      })),
+      ...getChangelogContent().closing.map((s) => ({
+        source: `changelog:${s.title}`,
+        text: `${s.title} ${s.paragraphs.join(" ")}`,
       })),
     ];
 

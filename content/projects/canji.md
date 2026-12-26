@@ -25,7 +25,7 @@ tags:
 
 ## The friction
 
-Shopping on international sites from Nigeria turns every product grid into mental math or constant tab switching, and most existing converter extensions inject sloppy markup or phone home.
+Shopping on international sites from Nigeria turns every price you encounter and want to convert into a trip to the calculator or having to open another tab, and most existing converter extensions inject sloppy markup. If you decide to change the site to **Nigeria**, you usually lose access to the products that brought you there in the first place. 
 
 ## How it works
 

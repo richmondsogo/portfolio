@@ -177,23 +177,6 @@
   }
 }
 
-/* Full-screen nav overlay entrance */
-@keyframes overlay-enter {
-  from {
-    opacity: 0;
-    transform: scale(0.985);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-.nav-overlay-enter {
-  transform-origin: top center;
-  animation: overlay-enter 150ms var(--ease-out-expo) both;
-}
-
 /* Animated top breadcrumb transitions */
 @keyframes breadcrumb-enter {
   from {
@@ -226,13 +209,94 @@
   animation: breadcrumb-slash-settle 240ms var(--ease-out-expo) both;
 }
 
+/* Immersive LikeButton digit roll, particle burst, and max-like shake */
+@keyframes like-digit-up {
+  from {
+    opacity: 0;
+    transform: translateY(85%);
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0%);
+    filter: blur(0);
+  }
+}
+
+@keyframes like-digit-down {
+  from {
+    opacity: 0;
+    transform: translateY(-85%);
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0%);
+    filter: blur(0);
+  }
+}
+
+.like-digit-up {
+  animation: like-digit-up 200ms var(--ease-out-expo) both;
+}
+
+.like-digit-down {
+  animation: like-digit-down 200ms var(--ease-out-expo) both;
+}
+
+@keyframes like-particle-burst {
+  0% {
+    opacity: 0.95;
+    transform: translate(-50%, -50%) scale(1);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.15);
+    filter: blur(var(--blur));
+  }
+}
+
+.like-particle {
+  animation-name: like-particle-burst;
+  animation-timing-function: var(--ease-out-expo);
+  animation-fill-mode: forwards;
+}
+
+@keyframes like-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  15%,
+  45% {
+    transform: translateX(-4px);
+  }
+  30%,
+  60% {
+    transform: translateX(4px);
+  }
+  75% {
+    transform: translateX(-2px);
+  }
+  90% {
+    transform: translateX(2px);
+  }
+}
+
+.like-shake {
+  animation: like-shake 400ms ease-in-out both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .nav-overlay-enter,
   .breadcrumb-enter,
-  .breadcrumb-slash {
+  .breadcrumb-slash,
+  .like-digit-up,
+  .like-digit-down,
+  .like-shake {
     animation: none;
   }
   .pressable,

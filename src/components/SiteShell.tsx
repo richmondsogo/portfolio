@@ -12,9 +12,10 @@ import { SocialLinks } from "./SocialLinks";
 const PRIMARY_NAV = [
   { href: "/", label: "Home" },
   { href: "/about", label: "About" },
+  { href: "/projects", label: "Projects" },
+  { href: "/writing", label: "Writing" },
   { href: "/changelog", label: "Changelog" },
   { href: "/listening", label: "Listening" },
-  { href: "/writing", label: "Writing" },
 ] as const;
 
 const SECTION_NAV = [
@@ -26,6 +27,7 @@ const SECTION_NAV = [
 
 const ROUTE_LABELS: Record<string, { label: string; href: string }> = {
   "/about": { label: "About", href: "/about" },
+  "/projects": { label: "Projects", href: "/projects" },
   "/changelog": { label: "Changelog", href: "/changelog" },
   "/listening": { label: "Listening", href: "/listening" },
   "/writing": { label: "Writing", href: "/writing" },
@@ -33,20 +35,12 @@ const ROUTE_LABELS: Record<string, { label: string; href: string }> = {
   "/ama": { label: "AMA", href: "/ama" },
   "/til": { label: "TIL", href: "/til" },
   "/reading": { label: "Reading List", href: "/reading" },
-  "/projects": { label: "Projects", href: "/about#projects" },
 };
 
-function resolveBreadcrumb(
-  pathname: string,
-  projects: NavProject[]
-): { label: string; href: string } | null {
+function resolveBreadcrumb(pathname: string): { label: string; href: string } | null {
   if (pathname === "/") return null;
   if (pathname.startsWith("/writing/")) return { label: "Writing", href: "/writing" };
-  if (pathname.startsWith("/projects/")) {
-    const slug = pathname.replace("/projects/", "").split("/")[0];
-    const match = projects.find((p) => p.slug === slug);
-    return match ? { label: match.name, href: pathname } : { label: "Projects", href: "/about" };
-  }
+  if (pathname.startsWith("/projects/")) return { label: "Projects", href: "/projects" };
   return ROUTE_LABELS[pathname] ?? null;
 }
 
@@ -66,7 +60,7 @@ export function SiteShell({
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const breadcrumb = useMemo(() => resolveBreadcrumb(pathname, projects), [pathname, projects]);
+  const breadcrumb = useMemo(() => resolveBreadcrumb(pathname), [pathname]);
   const isHome = pathname === "/";
 
   useEffect(() => {
@@ -162,18 +156,46 @@ export function SiteShell({
         )}
       </header>
 
-      {/* Full-Screen Navigation Menu Overlay */}
-      {menuOpen && (
-        <div
-          id="site-nav-overlay"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Site navigation"
-          className="nav-overlay-enter fixed inset-0 top-14 z-20 flex flex-col bg-surface"
-        >
-          <nav className="flex-1 overflow-y-auto p-6">
-            <div className="flex flex-col gap-1">
-              {PRIMARY_NAV.map((item) => {
+      {/* Full-Screen Navigation Menu Overlay (smooth interruptible fade + scale in & out like briOS) */}
+      <div
+        id="site-nav-overlay"
+        role="dialog"
+        aria-modal={menuOpen || undefined}
+        aria-hidden={!menuOpen}
+        aria-label="Site navigation"
+        inert={!menuOpen}
+        className={cn(
+          "fixed inset-0 top-14 z-20 flex origin-top flex-col bg-surface transition-[opacity,transform] motion-reduce:transition-opacity",
+          menuOpen
+            ? "pointer-events-auto scale-100 opacity-100 duration-[180ms] ease-[cubic-bezier(0.23,1,0.32,1)]"
+            : "pointer-events-none scale-[0.985] opacity-0 duration-[135ms] ease-out"
+        )}
+      >
+        <nav className="flex-1 overflow-y-auto p-6">
+          <div className="flex flex-col gap-1">
+            {PRIMARY_NAV.map((item) => {
+              const active = isNavActive(item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  onClick={() => setMenuOpen(false)}
+                  className={cn(
+                    "w-fit py-2 text-xl font-semibold tracking-[-0.02em] transition-colors",
+                    active ? "text-on-surface" : "text-tertiary hover:text-on-surface"
+                  )}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </div>
+
+          <div className="mt-8">
+            <span className="text-sm font-medium text-quaternary">Explore</span>
+            <div className="mt-3 flex flex-col gap-1">
+              {SECTION_NAV.map((item) => {
                 const active = isNavActive(item.href);
                 return (
                   <Link
@@ -182,7 +204,7 @@ export function SiteShell({
                     aria-current={active ? "page" : undefined}
                     onClick={() => setMenuOpen(false)}
                     className={cn(
-                      "w-fit py-2 text-xl font-semibold tracking-[-0.02em] transition-colors",
+                      "w-fit py-1.5 text-xl font-semibold tracking-[-0.02em] transition-colors",
                       active ? "text-on-surface" : "text-tertiary hover:text-on-surface"
                     )}
                   >
@@ -190,81 +212,58 @@ export function SiteShell({
                   </Link>
                 );
               })}
-            </div>
-
-            <div className="mt-8">
-              <span className="text-sm font-medium text-quaternary">Projects</span>
-              <div className="mt-3 flex flex-col gap-1">
-                {SECTION_NAV.map((item) => {
-                  const active = isNavActive(item.href);
+              {projects.map((project) => {
+                if (project.liveUrl) {
                   return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      aria-current={active ? "page" : undefined}
-                      onClick={() => setMenuOpen(false)}
-                      className={cn(
-                        "w-fit py-1.5 text-xl font-semibold tracking-[-0.02em] transition-colors",
-                        active ? "text-on-surface" : "text-tertiary hover:text-on-surface"
-                      )}
-                    >
-                      {item.label}
-                    </Link>
-                  );
-                })}
-                {projects.map((project) => {
-                  if (project.liveUrl) {
-                    return (
-                      <a
-                        key={project.slug}
-                        href={project.liveUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={() => setMenuOpen(false)}
-                        className="group inline-flex w-fit items-center gap-1.5 py-1.5 text-xl font-semibold tracking-[-0.02em] text-tertiary transition-colors hover:text-on-surface"
-                      >
-                        <span>{project.name}</span>
-                        <ArrowUpRight
-                          weight="bold"
-                          className="external-arrow h-4 w-4 text-quaternary group-hover:text-on-surface"
-                          aria-hidden="true"
-                        />
-                      </a>
-                    );
-                  }
-                  const href = `/projects/${project.slug}`;
-                  const active = isNavActive(href);
-                  return (
-                    <Link
+                    <a
                       key={project.slug}
-                      href={href}
-                      aria-current={active ? "page" : undefined}
+                      href={project.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
                       onClick={() => setMenuOpen(false)}
-                      className={cn(
-                        "w-fit py-1.5 text-xl font-semibold tracking-[-0.02em] transition-colors",
-                        active ? "text-on-surface" : "text-tertiary hover:text-on-surface"
-                      )}
+                      className="group inline-flex w-fit items-center gap-1.5 py-1.5 text-xl font-semibold tracking-[-0.02em] text-tertiary transition-colors hover:text-on-surface"
                     >
-                      {project.name}
-                    </Link>
+                      <span>{project.name}</span>
+                      <ArrowUpRight
+                        weight="bold"
+                        className="external-arrow h-4 w-4 text-quaternary group-hover:text-on-surface"
+                        aria-hidden="true"
+                      />
+                    </a>
                   );
-                })}
-              </div>
+                }
+                const href = `/projects/${project.slug}`;
+                const active = isNavActive(href);
+                return (
+                  <Link
+                    key={project.slug}
+                    href={href}
+                    aria-current={active ? "page" : undefined}
+                    onClick={() => setMenuOpen(false)}
+                    className={cn(
+                      "w-fit py-1.5 text-xl font-semibold tracking-[-0.02em] transition-colors",
+                      active ? "text-on-surface" : "text-tertiary hover:text-on-surface"
+                    )}
+                  >
+                    {project.name}
+                  </Link>
+                );
+              })}
             </div>
+          </div>
 
-            <SocialLinks
-              links={links}
-              email={email}
-              size="md"
-              onNavigate={() => setMenuOpen(false)}
-              className="mt-8 pb-8"
-            />
-          </nav>
-        </div>
-      )}
+          <SocialLinks
+            links={links}
+            email={email}
+            size="md"
+            onNavigate={() => setMenuOpen(false)}
+            className="mt-8 pb-8"
+          />
+        </nav>
+      </div>
 
       {/* Main Route Surface */}
-      <div className={cn("flex flex-1 flex-col", menuOpen && "invisible")} aria-hidden={menuOpen}>
+      <div className="flex flex-1 flex-col" aria-hidden={menuOpen || undefined}>
         {children}
       </div>
     </div>

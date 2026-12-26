@@ -1,36 +1,19 @@
 # Portfolio Vault
 
-Open this `content/` folder in Obsidian (**Open folder as vault → `portfolio/content`**). Almost every piece of copy on the website lives here as plain Markdown — no `node_modules` or app code clutter.
+Open `content/` in Obsidian (**Open folder as vault → `portfolio/content`**). Almost every piece of copy on the site lives here as plain Markdown.
 
 ## Folders
 
-- **`pages/`** — Edit all static site text directly:
-  - `Home.md` — Bio paragraph, display name, SEO description, social links, and Home section descriptions.
-  - `About.md` — Full About page prose (with standard Markdown links) plus Work & Presentations in Properties.
-  - `Changelog.md` — Shipping updates on `/changelog` (`## Title`, then `YYYY-MM-DD | Project | repo`, then description).
-  - `AMA.md` — Q&As on `/ama` (`## Question?`, then `YYYY-MM-DD | 18 likes`, then answer).
-  - `Stack.md` — Daily tools and hardware in a visual Obsidian Markdown table.
-  - `Reading List.md` — Books and papers in a visual Obsidian Markdown table.
-- **`projects/`** — One `.md` note per project. Flip `tags` between `draft` and `published` to show or hide a project.
-- **`writing/`** — Long-form essays rendered at `/writing/[slug]`. Flip `published` tag to go live.
-- **`til/`** — Short engineering notes rendered at `/til`. Flip `published` tag to go live.
-- **`assets/`** — Screenshots pasted into Obsidian (`![[diagram.png]]` auto-syncs into `public/images/writing/` at build time).
-- **`templates/`** — Starter templates (`New Article`, `New Project`, `New TIL`).
+- **`pages/`** — `Home.md`, `About.md`, `Changelog.md`, `AMA.md`, `Stack.md`, `Reading List.md`
+- **`projects/`** — One `.md` note per project (flip `published` tag to show/hide; projects with `liveUrl` open live from Home/About/nav and still get a case study at `/projects/[slug]`)
+- **`writing/`** — Essays at `/writing/[slug]` (flip `published` tag to go live)
+- **`til/`** — Short notes at `/til` (flip `published` tag to go live)
+- **`assets/`** — Pasted screenshots (`![[image.png]]` auto-syncs into `public/images/writing/` at build time)
+- **`templates/`** — Starters for new articles, projects, and TILs
 
-## Publishing with Obsidian Git (or CLI)
+## Publishing
 
-### Option 1: Directly inside Obsidian (Obsidian Git plugin)
-1. In Obsidian: **Settings → Community Plugins → Browse → install & enable `Git`** (`obsidian-git`).
-2. In **Settings → Git → Advanced**:
-   - Leave **Repository folder within the vault** empty (`No folder selected`) and **Custom Git directory path** at `.git` (Git automatically finds the parent `portfolio/.git` repo).
-   - Toggle **ON**: **Limit file operations to the vault** (scopes staging/commits strictly to `content/`).
-3. Press `Ctrl+P` → **Git: Commit-and-sync** whenever you finish editing or flip a `published` tag.
+- **Obsidian Git:** Press `Ctrl+P` → **Git: Commit-and-sync** (with **Limit file operations to the vault** enabled in Git plugin settings).
+- **Terminal:** Run `pnpm publish:vault`.
 
-### Option 2: From your terminal
-Run `pnpm publish:vault` inside `C:\Users\Richmond\Desktop\Codebase\portfolio` — it runs all checks locally first, then commits and pushes `content/`.
-
-## Why edits cannot break production
-
-Every push to `main` (whether from Obsidian Git or CLI) passes two strict gates:
-1. **GitHub Actions CI** validates all YAML frontmatter, Markdown tables, project fields, dates, slugs, full `compileMDX` compilation, SEO routes, and `next build`.
-2. **Vercel** runs `pnpm check && pnpm build` before promoting to `richmondsogo.vercel.app`. If any file has malformed syntax, the deploy aborts safely and the previous live site stays online untouched.
+Every push to `main` runs `pnpm check && pnpm build` in GitHub Actions and Vercel before going live. Broken YAML or MDX fails safely without taking the live site down.

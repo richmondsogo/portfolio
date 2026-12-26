@@ -105,7 +105,19 @@ export default function HomePage() {
 
         {/* Shipped Projects */}
         <Section aria-labelledby="home-projects">
-          <SectionHeading id="home-projects">Projects</SectionHeading>
+          <Link href="/projects" className="group flex w-fit items-center gap-1">
+            <SectionHeading
+              id="home-projects"
+              className="transition-colors group-hover:text-on-surface"
+            >
+              Projects
+            </SectionHeading>
+            <CaretRight
+              weight="bold"
+              className="h-4 w-4 shrink-0 text-quaternary transition-all duration-150 group-hover:translate-x-0.5 group-hover:text-on-surface"
+              aria-hidden="true"
+            />
+          </Link>
 
           <List>
             {projects.map((project) => (

@@ -1,18 +1,18 @@
 ---
 experience:
   - org: "Krones LCS Center West Africa"
-    role: "IT & Supply Chain Intern (SIWES)"
-    period: "Sep - Nov '26"
+    role: "IT & Supply Chain Intern"
+    period: "2026"
     location: "Lagos"
     summary: "Built Camera Monitor for facility CCTV fleets, imaged ThinkPads with OSDCloud, and reconciled SAP sales orders against POs."
   - org: "Dalinksride Communications"
     role: "Backend Intern"
-    period: "Aug - Oct '25"
+    period: "2025"
     location: "Lagos"
     summary: "Kept live exam infrastructure running and debugged backend issues during ICT certification sittings."
   - org: "Osun State University"
-    role: "B.Sc. Computer Science (Third Year, First Class)"
-    period: "2024 - 2028"
+    role: "B.Sc. Computer Science"
+    period: "2024–28"
     location: "Osogbo"
     summary: "Studying algorithms, operating systems, databases, networks, and applied machine learning."
 presentations:

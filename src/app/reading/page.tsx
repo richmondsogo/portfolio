@@ -4,8 +4,7 @@ import { getHomeContent, getReadingItems } from "@/lib/vault";
 
 export const metadata = createPageMetadata({
   title: "Reading List",
-  description:
-    "Books and papers in distributed systems, databases, operating systems, machine learning, and classics curated by Richmond Olorunsogo.",
+  description: "Books, courses, and essays Richmond Olorunsogo is reading or comes back to.",
   path: "/reading",
 });
 

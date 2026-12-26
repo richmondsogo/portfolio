@@ -76,7 +76,7 @@ export default async function ProjectDetailPage({
           <div className="flex flex-wrap items-center gap-2 text-sm text-quaternary">
             <span>{project.category}</span>
             <span aria-hidden="true">·</span>
-            <span className="font-mono text-[13px] tabular-nums">{project.year}</span>
+            <span className="tabular-nums">{project.year}</span>
           </div>
 
           <p className="pt-1 text-[19px] font-normal leading-[1.58] text-secondary">
@@ -169,11 +169,11 @@ export default async function ProjectDetailPage({
 
         <div>
           <Link
-            href="/"
+            href="/projects"
             className="inline-flex items-center gap-1.5 text-base font-medium text-tertiary transition-colors hover:text-on-surface"
           >
             <ArrowLeft weight="bold" className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>Back to all projects</span>
+            <span>All projects</span>
           </Link>
         </div>
       </main>

@@ -194,14 +194,14 @@ export function ListeningHistory({
               <div className="hidden min-w-[150px] flex-1 truncate text-[15px] text-tertiary md:block">
                 {track.album}
               </div>
-              <div className="hidden min-w-[132px] whitespace-nowrap font-mono text-[13px] tabular-nums text-tertiary md:flex md:items-center md:gap-2">
+              <div className="hidden min-w-[132px] whitespace-nowrap text-sm tabular-nums text-tertiary md:flex md:items-center md:gap-2">
                 {track.isPlaying ? (
                   <>
                     <span
                       className="inline-block h-2 w-2 rounded-full bg-emerald-500"
                       aria-hidden="true"
                     />
-                    <span className="font-sans text-on-surface">Now playing</span>
+                    <span className="text-on-surface">Now playing</span>
                   </>
                 ) : (
                   <time dateTime={track.playedAtIso}>{track.playedAt}</time>

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
+import { ArrowUpRight, CaretRight } from "@phosphor-icons/react/dist/ssr";
 import { InlineMarkdown } from "@/components/InlineMarkdown";
 import {
   List,
@@ -73,30 +73,42 @@ export default function AboutPage() {
           <SocialLinks links={home.links} email={home.email} size="lg" className="pt-2" />
         </Section>
 
-        {/* Work & Education */}
+        {/* Work & Education (clean briOS-style scannable rows) */}
         <Section aria-labelledby="about-experience">
           <SectionHeading id="about-experience">Work &amp; Education</SectionHeading>
-          <ul className="flex flex-col gap-7">
+          <List className="gap-5 sm:gap-2.5">
             {about.experience.map((item) => (
-              <li key={item.org} className="flex flex-col gap-1.5">
-                <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-2.5">
-                  <span className="text-[18.5px] font-medium text-on-surface">{item.org}</span>
-                  <span className="text-[16.5px] text-quaternary">{item.role}</span>
-                  <span className="font-mono text-[13.5px] tabular-nums text-quaternary sm:ml-auto">
-                    {item.period}
-                  </span>
+              <ListItem
+                key={item.org}
+                className="flex-col items-start gap-0.5 sm:flex-row sm:items-baseline sm:gap-2.5"
+              >
+                <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 sm:contents">
+                  <ListItemLabel className="shrink-0">{item.org}</ListItemLabel>
+                  <ListItemSubLabel className="text-[16.5px]">{item.role}</ListItemSubLabel>
                 </div>
-                <p className="text-base leading-[1.6] text-secondary">
-                  <InlineMarkdown text={item.summary} />
-                </p>
-              </li>
+                <ListItemSubLabel className="text-[15.5px] tabular-nums sm:ml-auto sm:shrink-0">
+                  {item.period}
+                </ListItemSubLabel>
+              </ListItem>
             ))}
-          </ul>
+          </List>
         </Section>
 
         {/* Projects */}
         <Section id="projects" aria-labelledby="about-projects">
-          <SectionHeading id="about-projects">Projects</SectionHeading>
+          <Link href="/projects" className="group flex w-fit items-center gap-1">
+            <SectionHeading
+              id="about-projects"
+              className="transition-colors group-hover:text-on-surface"
+            >
+              Projects
+            </SectionHeading>
+            <CaretRight
+              weight="bold"
+              className="h-4 w-4 shrink-0 text-quaternary transition-all duration-150 group-hover:translate-x-0.5 group-hover:text-on-surface"
+              aria-hidden="true"
+            />
+          </Link>
           <List>
             {projects.map((project) => (
               <ListItem
@@ -135,16 +147,16 @@ export default function AboutPage() {
                   {item.href ? (
                     <Link
                       href={item.href}
-                      className="text-[18.5px] font-medium text-on-surface underline-offset-3 hover:underline"
+                      className="text-[18px] font-medium text-on-surface underline-offset-3 hover:underline"
                     >
                       {item.title}
                     </Link>
                   ) : (
-                    <span className="text-[18.5px] font-medium text-on-surface">{item.title}</span>
+                    <span className="text-[18px] font-medium text-on-surface">{item.title}</span>
                   )}
                   <p className="text-[15.5px] text-quaternary">{item.context}</p>
                 </div>
-                <span className="shrink-0 font-mono text-[13.5px] tabular-nums text-quaternary">
+                <span className="shrink-0 text-[15px] tabular-nums text-quaternary">
                   {item.date}
                 </span>
               </li>
@@ -152,26 +164,30 @@ export default function AboutPage() {
           </ul>
         </Section>
 
-        {/* Books & Papers */}
+        {/* Reading */}
         <Section aria-labelledby="about-reading">
-          <div className="flex items-baseline justify-between">
-            <SectionHeading id="about-reading">Books &amp; Papers</SectionHeading>
-            <Link
-              href="/reading"
-              className="text-sm text-tertiary underline-offset-2 transition-colors hover:text-on-surface hover:underline"
+          <Link href="/reading" className="group flex w-fit items-center gap-1">
+            <SectionHeading
+              id="about-reading"
+              className="transition-colors group-hover:text-on-surface"
             >
-              Full list
-            </Link>
-          </div>
+              Reading
+            </SectionHeading>
+            <CaretRight
+              weight="bold"
+              className="h-4 w-4 shrink-0 text-quaternary transition-all duration-150 group-hover:translate-x-0.5 group-hover:text-on-surface"
+              aria-hidden="true"
+            />
+          </Link>
           <List>
-            {reading.slice(0, 8).map((item) => (
+            {reading.slice(0, 6).map((item) => (
               <ListItem
                 key={item.id}
                 href={item.url}
                 className="flex-col items-start gap-0 sm:flex-row sm:items-baseline sm:gap-2.5"
               >
                 <ListItemLabel>{item.title}</ListItemLabel>
-                <ListItemSubLabel className="shrink-0 text-base">{item.status}</ListItemSubLabel>
+                <ListItemSubLabel className="shrink-0 text-base">{item.authors}</ListItemSubLabel>
               </ListItem>
             ))}
           </List>

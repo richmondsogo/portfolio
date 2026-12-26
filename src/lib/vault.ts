@@ -342,7 +342,7 @@ export function getReadingItems(): ReadingItem[] {
       const title = row.title || "";
       const topic: ReadingTopic = allowedTopics.has(row.topic || "")
         ? (row.topic as ReadingTopic)
-        : "Systems & Databases";
+        : "Literature";
       const status: ReadingStatus = allowedStatuses.has((row.status || "") as ReadingStatus)
         ? (row.status as ReadingStatus)
         : "Read";

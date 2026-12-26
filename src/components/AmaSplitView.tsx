@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { ArrowLeft } from "@phosphor-icons/react";
 import { InlineMarkdown } from "@/components/InlineMarkdown";
 import { LikeButton } from "@/components/LikeButton";
 import type { AmaItem } from "@/lib/types";
@@ -8,17 +9,37 @@ import { cn } from "@/lib/utils";
 
 export function AmaSplitView({ items, email }: { items: AmaItem[]; email: string }) {
   const [activeIdx, setActiveIdx] = useState(0);
+  const [mobileShowDetail, setMobileShowDetail] = useState(false);
   const [composerOpen, setComposerOpen] = useState(false);
   const [questionDraft, setQuestionDraft] = useState("");
+  const [detailsDraft, setDetailsDraft] = useState("");
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
   const current = items[activeIdx] ?? items[0];
+
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) return;
+      if (items.length === 0) return;
+
+      if (e.key === "ArrowDown" || e.key === "j") {
+        e.preventDefault();
+        setActiveIdx((i) => Math.min(items.length - 1, i + 1));
+      } else if (e.key === "ArrowUp" || e.key === "k") {
+        e.preventDefault();
+        setActiveIdx((i) => Math.max(0, i - 1));
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [items.length]);
 
   if (!current) {
     return (
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-4 px-6 py-16">
         <h1 className="text-2xl font-semibold text-on-surface">AMA</h1>
-        <p className="text-secondary">No questions published yet.</p>
+        <p className="text-secondary">No questions yet.</p>
       </main>
     );
   }
@@ -27,126 +48,157 @@ export function AmaSplitView({ items, email }: { items: AmaItem[]; email: string
     e.preventDefault();
     const cleaned = questionDraft.trim();
     if (!cleaned) return;
-    const mailto = `mailto:${email}?subject=${encodeURIComponent("AMA question")}&body=${encodeURIComponent(cleaned)}`;
+    const body = detailsDraft.trim() ? `${cleaned}\n\n${detailsDraft.trim()}` : cleaned;
+    const mailto = `mailto:${email}?subject=${encodeURIComponent("AMA question")}&body=${encodeURIComponent(body)}`;
     window.location.href = mailto;
-    setStatusMessage("Opened your email client with the question prefilled.");
+    setStatusMessage("Opened your email client.");
     setQuestionDraft("");
+    setDetailsDraft("");
     setComposerOpen(false);
   }
 
   return (
-    <main className="grid w-full flex-1 grid-cols-1 lg:grid-cols-12">
-      {/* Left Sidebar: Ask button + Question List */}
-      <aside className="flex flex-col border-b border-border bg-surface lg:col-span-4 lg:border-b-0 lg:border-r">
-        <div className="border-b border-border-subtle p-4">
+    <main className="flex w-full flex-1 flex-col md:h-[calc(100dvh-3.5rem)] md:flex-row md:overflow-hidden">
+      {/* Left Rail: Ask button + smooth inline form + Question list */}
+      <aside
+        className={cn(
+          "flex w-full shrink-0 flex-col bg-surface md:w-[340px] md:border-r md:border-border-subtle md:overflow-y-auto lg:w-[380px]",
+          mobileShowDetail && "hidden md:flex"
+        )}
+      >
+        <div className="p-3 pb-2">
           <button
             type="button"
             onClick={() => {
               setComposerOpen((prev) => !prev);
               setStatusMessage(null);
             }}
-            className="pressable w-full rounded-full border border-border bg-surface-container px-4 py-2 text-sm font-medium text-on-surface hover:bg-surface-dim"
+            aria-expanded={composerOpen}
+            className="pressable w-full rounded-lg bg-surface-container px-3.5 py-2 text-sm font-medium text-on-surface transition-colors hover:bg-surface-dim ring-[0.5px] ring-black/8 dark:ring-white/10"
           >
-            {composerOpen ? "Close composer" : "Ask a question"}
+            {composerOpen ? "Close" : "Ask a question"}
           </button>
+
+          {/* Smooth collapsible Ask form right inside the left rail (matches briOS) */}
+          <div
+            className={cn(
+              "grid transition-[grid-template-rows,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]",
+              composerOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+            )}
+          >
+            <div className="overflow-hidden">
+              <form onSubmit={handleSubmit} className="flex flex-col gap-2.5 pt-3">
+                <input
+                  type="text"
+                  required
+                  value={questionDraft}
+                  onChange={(e) => setQuestionDraft(e.target.value)}
+                  placeholder="Ask me anything..."
+                  className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-on-surface placeholder:text-quaternary focus:border-primary focus:outline-none"
+                />
+                <textarea
+                  rows={2}
+                  value={detailsDraft}
+                  onChange={(e) => setDetailsDraft(e.target.value)}
+                  placeholder="Context (optional)..."
+                  className="w-full resize-none rounded-lg border border-border bg-surface px-3 py-2 text-sm text-on-surface placeholder:text-quaternary focus:border-primary focus:outline-none"
+                />
+                <div className="flex justify-end">
+                  <button
+                    type="submit"
+                    disabled={!questionDraft.trim()}
+                    className="pressable rounded-lg bg-primary px-3.5 py-1.5 text-sm font-medium text-on-primary hover:bg-primary-hover disabled:opacity-40"
+                  >
+                    Ask
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          {statusMessage && (
+            <p role="status" className="px-1 pt-2 text-xs text-tertiary">
+              {statusMessage}
+            </p>
+          )}
         </div>
 
-        <div
-          className="flex flex-col divide-y divide-border-subtle"
+        <ul
+          className="flex flex-1 flex-col gap-0.5 px-3 pb-6 pt-1"
           role="listbox"
           aria-label="Questions"
         >
           {items.map((item, idx) => {
             const active = idx === activeIdx;
             return (
-              <button
-                key={item.id}
-                type="button"
-                role="option"
-                aria-selected={active}
-                onClick={() => {
-                  setActiveIdx(idx);
-                  setStatusMessage(null);
-                }}
-                className={cn(
-                  "flex flex-col gap-1.5 p-4 text-left transition-colors hover:bg-surface-dim",
-                  active && "bg-surface-dim"
-                )}
-              >
-                <span className="text-sm font-medium leading-snug text-on-surface">
-                  {item.question}
-                </span>
-                <span className="text-xs tabular-nums text-tertiary">{item.date}</span>
-              </button>
+              <li key={item.id}>
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected={active}
+                  onClick={() => {
+                    setActiveIdx(idx);
+                    setMobileShowDetail(true);
+                    setStatusMessage(null);
+                  }}
+                  className={cn(
+                    "flex w-full flex-col gap-1 border-b border-border-subtle px-3.5 py-3 text-left transition-colors md:rounded-lg md:border-b-0",
+                    active
+                      ? "bg-surface-container text-on-surface"
+                      : "hover:bg-surface-dim"
+                  )}
+                >
+                  <span className="line-clamp-3 text-[15px] font-medium leading-snug text-on-surface">
+                    {item.question}
+                  </span>
+                  <span className="text-sm tabular-nums text-quaternary">{item.date}</span>
+                </button>
+              </li>
             );
           })}
-        </div>
+        </ul>
       </aside>
 
-      {/* Right Detail Pane */}
-      <section className="flex max-w-3xl flex-col gap-6 p-6 sm:p-8 lg:col-span-8 lg:p-12">
-        <div className="flex flex-col gap-2.5">
-          <time dateTime={current.isoDate} className="text-sm tabular-nums text-tertiary">
-            {current.date}
-          </time>
-          <h1 className="text-2xl font-semibold leading-[1.3] tracking-[-0.02em] text-on-surface sm:text-[28px]">
-            {current.question}
-          </h1>
-        </div>
-
-        <p className="max-w-[62ch] text-[17px] leading-[1.65] text-secondary">
-          <InlineMarkdown text={current.answer} />
-        </p>
-
-        <div className="pt-1">
-          <LikeButton
-            key={current.id}
-            storageKey={`ama:${current.id}`}
-            initialCount={current.initialLikes}
-            maxClicks={16}
-          />
-        </div>
-
-        {statusMessage && (
-          <p role="status" className="text-sm text-secondary">
-            {statusMessage}
-          </p>
+      {/* Right Reading Pane */}
+      <section
+        className={cn(
+          "flex-1 overflow-y-auto",
+          !mobileShowDetail && "hidden md:block"
         )}
-
-        {composerOpen && (
-          <form
-            onSubmit={handleSubmit}
-            className="mt-2 flex flex-col gap-3 rounded-lg border border-border bg-surface-dim p-5"
+      >
+        <div className="mx-auto flex w-full max-w-2xl flex-col gap-8 px-6 py-8 md:px-12 md:py-16">
+          <button
+            type="button"
+            onClick={() => setMobileShowDetail(false)}
+            className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-tertiary transition-colors hover:text-on-surface md:hidden"
           >
-            <label htmlFor="ama-question-input" className="text-sm font-medium text-on-surface">
-              Send a question
-            </label>
-            <textarea
-              id="ama-question-input"
-              rows={3}
-              required
-              value={questionDraft}
-              onChange={(e) => setQuestionDraft(e.target.value)}
-              placeholder="Ask about systems, Bottom Pot, SIWES, ML, or fragrances..."
-              className="w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-on-surface placeholder:text-quaternary focus:border-primary focus:outline-none"
-            />
-            <div className="flex items-center justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setComposerOpen(false)}
-                className="pressable rounded-md border border-border bg-surface px-3 py-1.5 text-sm text-secondary hover:text-on-surface"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                className="pressable rounded-md bg-primary px-3.5 py-1.5 text-sm font-medium text-on-primary hover:bg-primary-hover"
-              >
-                Send
-              </button>
+            <ArrowLeft weight="bold" className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>All questions</span>
+          </button>
+
+          <header className="flex flex-col gap-5">
+            <time dateTime={current.isoDate} className="text-base tabular-nums text-tertiary">
+              Asked {current.date}
+            </time>
+            <h1 className="text-[26px] font-semibold leading-[1.2] tracking-[-0.024em] text-on-surface sm:text-[32px]">
+              {current.question}
+            </h1>
+            <div className="w-fit pt-1">
+              <LikeButton
+                key={current.id}
+                storageKey={`ama:${current.id}`}
+                initialCount={current.initialLikes}
+                maxClicks={16}
+              />
             </div>
-          </form>
-        )}
+          </header>
+
+          <hr className="border-border-subtle" />
+
+          <p className="text-[17.5px] leading-[1.68] text-secondary">
+            <InlineMarkdown text={current.answer} />
+          </p>
+        </div>
       </section>
     </main>
   );

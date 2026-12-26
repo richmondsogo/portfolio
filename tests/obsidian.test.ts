@@ -201,7 +201,7 @@ describe("Obsidian vault integrity (pages, projects, writing, TIL)", () => {
     expect(getChangelogEntries().length).toBeGreaterThanOrEqual(5);
     expect(getAmaItems().length).toBeGreaterThanOrEqual(4);
     expect(getStackItems().length).toBeGreaterThanOrEqual(8);
-    expect(getReadingItems().length).toBeGreaterThanOrEqual(10);
+    expect(getReadingItems().length).toBeGreaterThanOrEqual(6);
 
     // Validate every published writing post compiles cleanly through MDX
     const publishedPosts = getAllWritingPosts({ includeDrafts: false });

@@ -10,13 +10,16 @@ type ViewMode = "list" | "grid";
 
 export function ReadingListView({ items }: { items: ReadingItem[] }) {
   const [topic, setTopic] = useState<"all" | ReadingTopic>("all");
+  const hasCovers = useMemo(() => items.some((i) => Boolean(i.cover)), [items]);
   const [view, setView] = useState<ViewMode>("list");
 
+  const activeView = hasCovers ? view : "list";
+
   const filtered = useMemo(() => {
-    const base = view === "grid" ? items.filter((i) => Boolean(i.cover)) : items;
+    const base = activeView === "grid" ? items.filter((i) => Boolean(i.cover)) : items;
     if (topic === "all") return base;
     return base.filter((item) => item.topic === topic);
-  }, [items, topic, view]);
+  }, [items, topic, activeView]);
 
   return (
     <main className="w-full flex-1 pb-20">
@@ -65,41 +68,43 @@ export function ReadingListView({ items }: { items: ReadingItem[] }) {
           })}
         </div>
 
-        <div
-          className="inline-flex items-center rounded-lg border border-border bg-surface p-0.5"
-          role="group"
-          aria-label="Layout view"
-        >
-          <button
-            type="button"
-            onClick={() => setView("list")}
-            aria-pressed={view === "list"}
-            className={cn(
-              "rounded-md px-2.5 py-1 text-xs font-medium transition-colors",
-              view === "list"
-                ? "bg-surface-container text-on-surface"
-                : "text-secondary hover:text-on-surface"
-            )}
+        {hasCovers && (
+          <div
+            className="inline-flex items-center rounded-lg border border-border bg-surface p-0.5"
+            role="group"
+            aria-label="Layout view"
           >
-            List
-          </button>
-          <button
-            type="button"
-            onClick={() => setView("grid")}
-            aria-pressed={view === "grid"}
-            className={cn(
-              "rounded-md px-2.5 py-1 text-xs font-medium transition-colors",
-              view === "grid"
-                ? "bg-surface-container text-on-surface"
-                : "text-secondary hover:text-on-surface"
-            )}
-          >
-            Grid
-          </button>
-        </div>
+            <button
+              type="button"
+              onClick={() => setView("list")}
+              aria-pressed={activeView === "list"}
+              className={cn(
+                "rounded-md px-2.5 py-1 text-xs font-medium transition-colors",
+                activeView === "list"
+                  ? "bg-surface-container text-on-surface"
+                  : "text-secondary hover:text-on-surface"
+              )}
+            >
+              List
+            </button>
+            <button
+              type="button"
+              onClick={() => setView("grid")}
+              aria-pressed={activeView === "grid"}
+              className={cn(
+                "rounded-md px-2.5 py-1 text-xs font-medium transition-colors",
+                activeView === "grid"
+                  ? "bg-surface-container text-on-surface"
+                  : "text-secondary hover:text-on-surface"
+              )}
+            >
+              Grid
+            </button>
+          </div>
+        )}
       </div>
 
-      {view === "list" ? (
+      {activeView === "list" ? (
         <div>
           <div className="grid grid-cols-12 items-center border-b border-border bg-surface-dim px-4 py-2.5 text-xs font-medium text-tertiary">
             <div className="col-span-6 sm:col-span-5">Title</div>

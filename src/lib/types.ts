@@ -14,17 +14,13 @@ export interface StackItem {
   initialLikes: number;
 }
 
-export type ReadingTopic =
-  | "Systems & Databases"
-  | "Machine Learning"
-  | "Compilers & OS"
-  | "Classics & Craft";
+export type ReadingTopic = "Literature" | "Philosophy" | "Engineering" | "Design";
 
 export const READING_TOPICS: ReadingTopic[] = [
-  "Systems & Databases",
-  "Machine Learning",
-  "Compilers & OS",
-  "Classics & Craft",
+  "Literature",
+  "Philosophy",
+  "Engineering",
+  "Design",
 ];
 
 export type ReadingStatus = "Read" | "Reading" | "Implemented" | "Reference";

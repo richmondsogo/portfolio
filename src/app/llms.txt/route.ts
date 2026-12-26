@@ -41,6 +41,7 @@ export function GET() {
     "",
     "## Sections",
     `- [About](${SITE_URL}/about)`,
+    `- [Projects](${SITE_URL}/projects)`,
     `- [Writing](${SITE_URL}/writing)`,
     `- [Reading List](${SITE_URL}/reading)`,
     `- [Stack](${SITE_URL}/stack)`,

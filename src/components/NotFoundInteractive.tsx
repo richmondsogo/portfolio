@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { PageTitle } from "@/components/ListComponents";
 
 const TAUNTS = [
@@ -20,6 +20,13 @@ export function NotFoundInteractive() {
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [caught, setCaught] = useState(false);
   const lastMoveRef = useRef(0);
+
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent("portfolio:not-found", { detail: true }));
+    return () => {
+      window.dispatchEvent(new CustomEvent("portfolio:not-found", { detail: false }));
+    };
+  }, []);
 
   const surrendered = dodges >= TAUNTS.length - 1;
   const subtitle = caught

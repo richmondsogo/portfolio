@@ -6,6 +6,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowUpRight } from "@phosphor-icons/react";
 import type { NavProject, SiteLinks } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { FaviconManager } from "./FaviconManager";
 import { MenuMorphIcon } from "./Icons";
 import { SocialLinks } from "./SocialLinks";
 
@@ -101,6 +102,7 @@ export function SiteShell({
 
   return (
     <div className="min-h-dvh flex flex-col bg-surface text-on-surface">
+      <FaviconManager />
       {/* Seamless Sticky Top Bar */}
       <header
         onClick={handleHeaderClick}

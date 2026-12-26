@@ -163,6 +163,7 @@ export function LikeButton({
     setDirection("up");
     writeClicks(next);
     triggerHeartPop(1.22 + intensity * 0.16);
+    window.dispatchEvent(new CustomEvent("portfolio:like"));
 
     burstSeq.current += 1;
     setParticles(createBurstParticles(intensity, burstSeq.current));

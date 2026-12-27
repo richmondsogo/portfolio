@@ -266,6 +266,21 @@ export function getAllProjects(options?: { includeDrafts?: boolean }): Project[]
   return projects.sort((a, b) => a.order - b.order || a.name.localeCompare(b.name));
 }
 
+export function groupProjectsByYear(
+  projects: Project[]
+): Array<{ year: string; projects: Project[] }> {
+  const byYear = new Map<string, Project[]>();
+  for (const project of projects) {
+    const year = project.year || "Archive";
+    const list = byYear.get(year) ?? [];
+    list.push(project);
+    byYear.set(year, list);
+  }
+  return Array.from(byYear.entries())
+    .sort(([a], [b]) => b.localeCompare(a))
+    .map(([year, yearProjects]) => ({ year, projects: yearProjects }));
+}
+
 export function getProjectBySlug(
   slug: string,
   options?: { includeDrafts?: boolean }

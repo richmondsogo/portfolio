@@ -61,6 +61,7 @@ export function AmaSplitView({ items, email }: { items: AmaItem[]; email: string
     <main className="flex w-full flex-1 flex-col md:h-[calc(100dvh-3.5rem)] md:flex-row md:overflow-hidden">
       {/* Left Rail: Ask button + smooth inline form + Question list */}
       <aside
+        aria-label="Questions list"
         className={cn(
           "flex w-full shrink-0 flex-col bg-surface md:w-[340px] md:border-r md:border-border-subtle md:overflow-y-auto lg:w-[380px]",
           mobileShowDetail && "hidden md:flex"
@@ -74,6 +75,7 @@ export function AmaSplitView({ items, email }: { items: AmaItem[]; email: string
               setStatusMessage(null);
             }}
             aria-expanded={composerOpen}
+            aria-controls="ama-composer"
             className="pressable w-full rounded-lg bg-surface-container px-3.5 py-2 text-sm font-medium text-on-surface transition-colors hover:bg-surface-dim ring-[0.5px] ring-black/8 dark:ring-white/10"
           >
             {composerOpen ? "Close" : "Ask a question"}
@@ -81,6 +83,9 @@ export function AmaSplitView({ items, email }: { items: AmaItem[]; email: string
 
           {/* Smooth collapsible Ask form right inside the left rail (matches briOS) */}
           <div
+            id="ama-composer"
+            aria-hidden={!composerOpen}
+            inert={!composerOpen}
             className={cn(
               "grid transition-[grid-template-rows,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]",
               composerOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
@@ -88,7 +93,12 @@ export function AmaSplitView({ items, email }: { items: AmaItem[]; email: string
           >
             <div className="overflow-hidden">
               <form onSubmit={handleSubmit} className="flex flex-col gap-2.5 pt-3">
+                <label htmlFor="ama-question" className="sr-only">
+                  Your question
+                </label>
                 <input
+                  id="ama-question"
+                  name="question"
                   type="text"
                   required
                   value={questionDraft}
@@ -96,7 +106,12 @@ export function AmaSplitView({ items, email }: { items: AmaItem[]; email: string
                   placeholder="Ask me anything..."
                   className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-on-surface placeholder:text-quaternary focus:border-primary focus:outline-none"
                 />
+                <label htmlFor="ama-details" className="sr-only">
+                  Context (optional)
+                </label>
                 <textarea
+                  id="ama-details"
+                  name="details"
                   rows={2}
                   value={detailsDraft}
                   onChange={(e) => setDetailsDraft(e.target.value)}
@@ -123,19 +138,14 @@ export function AmaSplitView({ items, email }: { items: AmaItem[]; email: string
           )}
         </div>
 
-        <ul
-          className="flex flex-1 flex-col gap-0.5 px-3 pb-6 pt-1"
-          role="listbox"
-          aria-label="Questions"
-        >
+        <ul className="flex flex-1 flex-col gap-0.5 px-3 pb-6 pt-1" aria-label="Questions">
           {items.map((item, idx) => {
             const active = idx === activeIdx;
             return (
               <li key={item.id}>
                 <button
                   type="button"
-                  role="option"
-                  aria-selected={active}
+                  aria-current={active ? "true" : undefined}
                   onClick={() => {
                     setActiveIdx(idx);
                     setMobileShowDetail(true);
@@ -161,6 +171,7 @@ export function AmaSplitView({ items, email }: { items: AmaItem[]; email: string
 
       {/* Right Reading Pane */}
       <section
+        aria-label="Selected answer"
         className={cn(
           "flex-1 overflow-y-auto",
           !mobileShowDetail && "hidden md:block"

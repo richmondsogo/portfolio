@@ -87,10 +87,12 @@ function SortHeaderButton({
   direction: SortDirection;
   onClick: () => void;
 }) {
+  const sortState = active && direction !== "none" ? (direction === "asc" ? "ascending" : "descending") : "none";
   return (
     <button
       type="button"
       onClick={onClick}
+      aria-label={sortState === "none" ? `Sort by ${label}` : `Sort by ${label}, currently ${sortState}`}
       className={cn(
         "inline-flex items-center gap-1 text-sm font-medium transition-colors hover:text-on-surface",
         active && direction !== "none" ? "text-on-surface" : "text-tertiary"
@@ -196,11 +198,11 @@ export function StackTable({ items }: { items: StackItem[] }) {
     <main className="w-full flex-1 pb-20">
       <h1 className="sr-only">Stack</h1>
 
-      {/* Quiet Underline Filter Tabs (zero clumsy pills on mobile) */}
+      {/* Quiet Underline Filter Controls (zero clumsy pills on mobile) */}
       <div className="border-b border-border-subtle px-4">
         <div
           className="flex items-center gap-5 overflow-x-auto"
-          role="tablist"
+          role="group"
           aria-label="Filter stack by platform"
         >
           {(["all", ...STACK_PLATFORMS] as const).map((entry) => {
@@ -210,8 +212,7 @@ export function StackTable({ items }: { items: StackItem[] }) {
               <button
                 key={entry}
                 type="button"
-                role="tab"
-                aria-selected={active}
+                aria-pressed={active}
                 onClick={() => setPlatform(entry)}
                 className={cn(
                   "relative shrink-0 py-3 text-sm transition-colors",

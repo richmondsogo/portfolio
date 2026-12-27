@@ -91,7 +91,7 @@ function RollingDigit({ digit, direction }: { digit: string; direction: "up" | "
 function RollingNumber({ value, direction }: { value: number; direction: "up" | "down" }) {
   const digits = String(value).split("");
   return (
-    <span className="inline-flex items-center leading-none tabular-nums">
+    <span aria-hidden="true" className="inline-flex items-center leading-none tabular-nums">
       {digits.map((digit, idx) => (
         <RollingDigit
           key={`${digits.length - 1 - idx}`}

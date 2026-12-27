@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpRight } from "@phosphor-icons/react";
 import type { NavProject, SiteLinks } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -60,6 +60,8 @@ export function SiteShell({
 }) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+  const toggleButtonRef = useRef<HTMLButtonElement>(null);
+  const navOverlayRef = useRef<HTMLDivElement>(null);
 
   const breadcrumb = useMemo(() => resolveBreadcrumb(pathname), [pathname]);
   const isHome = pathname === "/";
@@ -68,6 +70,8 @@ export function SiteShell({
     if (!menuOpen) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    const firstLink = navOverlayRef.current?.querySelector<HTMLElement>("a, button");
+    firstLink?.focus({ preventScroll: true });
     return () => {
       document.body.style.overflow = prev;
     };
@@ -77,6 +81,7 @@ export function SiteShell({
     function onKeyDown(e: KeyboardEvent) {
       if (e.key === "Escape" && menuOpen) {
         setMenuOpen(false);
+        toggleButtonRef.current?.focus();
       }
     }
     window.addEventListener("keydown", onKeyDown);
@@ -102,6 +107,12 @@ export function SiteShell({
 
   return (
     <div className="min-h-dvh flex flex-col bg-surface text-on-surface">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:rounded-md focus:bg-primary focus:px-3 focus:py-1.5 focus:text-sm focus:font-medium focus:text-on-primary"
+      >
+        Skip to content
+      </a>
       <FaviconManager />
       {/* Seamless Sticky Top Bar */}
       <header
@@ -109,6 +120,7 @@ export function SiteShell({
         className="sticky top-0 z-30 flex h-14 w-full items-center gap-1 bg-surface px-3"
       >
         <button
+          ref={toggleButtonRef}
           type="button"
           id="menu-toggle"
           aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
@@ -160,6 +172,7 @@ export function SiteShell({
 
       {/* Full-Screen Navigation Menu Overlay (smooth interruptible fade + scale in & out like briOS) */}
       <div
+        ref={navOverlayRef}
         id="site-nav-overlay"
         role="dialog"
         aria-modal={menuOpen || undefined}
@@ -265,7 +278,13 @@ export function SiteShell({
       </div>
 
       {/* Main Route Surface */}
-      <div className="flex flex-1 flex-col" aria-hidden={menuOpen || undefined}>
+      <div
+        id="main-content"
+        tabIndex={-1}
+        className="flex flex-1 flex-col outline-none"
+        aria-hidden={menuOpen || undefined}
+        inert={menuOpen}
+      >
         {children}
       </div>
     </div>

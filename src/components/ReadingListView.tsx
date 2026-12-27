@@ -25,11 +25,11 @@ export function ReadingListView({ items }: { items: ReadingItem[] }) {
     <main className="w-full flex-1 pb-20">
       <h1 className="sr-only">Reading List</h1>
 
-      {/* Quiet Underline Filter Tabs (zero clumsy pills on mobile) */}
+      {/* Quiet Underline Filter Controls (zero clumsy pills on mobile) */}
       <div className="flex items-center justify-between gap-4 border-b border-border-subtle px-4">
         <div
           className="flex items-center gap-5 overflow-x-auto"
-          role="tablist"
+          role="group"
           aria-label="Filter by topic"
         >
           {(["all", ...READING_TOPICS] as const).map((entry) => {
@@ -39,8 +39,7 @@ export function ReadingListView({ items }: { items: ReadingItem[] }) {
               <button
                 key={entry}
                 type="button"
-                role="tab"
-                aria-selected={active}
+                aria-pressed={active}
                 onClick={() => setTopic(entry)}
                 className={cn(
                   "relative shrink-0 py-3 text-sm transition-colors",

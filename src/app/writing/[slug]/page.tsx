@@ -82,7 +82,8 @@ export default async function WritingPostPage({
         dangerouslySetInnerHTML={{ __html: serializeJsonLd([articleJsonLd, breadcrumbJsonLd]) }}
       />
       <ReadingRuler />
-      <article className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-10 px-6 py-12 md:px-8 lg:py-16 xl:py-20">
+      <main className="flex flex-1 flex-col">
+        <article className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-10 px-6 py-12 md:px-8 lg:py-16 xl:py-20">
         <header className="flex flex-col gap-5">
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-tertiary">
             <time dateTime={post.date} className="tabular-nums">
@@ -121,7 +122,8 @@ export default async function WritingPostPage({
             </List>
           </footer>
         )}
-      </article>
+        </article>
+      </main>
     </>
   );
 }

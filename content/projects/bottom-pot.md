@@ -10,6 +10,10 @@ liveUrl: "https://bottom-pot-puce.vercel.app"
 repoUrl: "https://github.com/richmondsogo/bottom-pot"
 featured: true
 summary: "Indexes open roles straight from 12 hiring platforms and tells you if your country qualifies before you burn twenty minutes on a form."
+media:
+  video: "/media/projects/bottom-pot.webm"
+  poster: "/media/projects/bottom-pot-poster.webp"
+  caption: "Searching live roles filtered by country eligibility."
 stack:
   - Python
   - FastAPI

@@ -72,7 +72,10 @@ describe("Copy hygiene (zero AI slop, zero prose em dashes)", () => {
     const about = getAboutContent();
 
     const corpus: Array<{ source: string; text: string }> = [
-      { source: "Home.md", text: [home.headline, home.bio, home.seoDescription].join(" ") },
+      {
+        source: "Home.md",
+        text: [home.headline, home.bio, home.seoDescription, ...home.currently].join(" "),
+      },
       { source: "About.md", text: about.paragraphs.join(" ") },
       ...about.experience.map((e) => ({ source: `exp:${e.org}`, text: `${e.role} ${e.summary}` })),
       ...about.presentations.map((p) => ({
@@ -81,7 +84,14 @@ describe("Copy hygiene (zero AI slop, zero prose em dashes)", () => {
       })),
       ...getAllProjects({ includeDrafts: false }).map((p) => ({
         source: `project:${p.slug}`,
-        text: [p.tagline, p.summary, p.problem, ...p.architecture, ...p.tradeoffs].join(" "),
+        text: [
+          p.tagline,
+          p.summary,
+          p.media?.caption || "",
+          p.problem,
+          ...p.architecture,
+          ...p.tradeoffs,
+        ].join(" "),
       })),
       ...getStackItems().map((s) => ({ source: `stack:${s.id}`, text: s.description })),
       ...getReadingItems().map((r) => ({ source: `reading:${r.id}`, text: r.note || "" })),

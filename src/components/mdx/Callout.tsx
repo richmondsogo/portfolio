@@ -26,7 +26,7 @@ export function Callout({
   return (
     <aside
       role="note"
-      className="my-6 rounded-lg border border-border bg-surface-dim px-4 py-3.5 text-[15px] leading-relaxed"
+      className="my-6 rounded-[10px] border border-border bg-surface-dim px-4 py-3.5 text-[15px] leading-relaxed"
     >
       <div className="mb-1.5 flex items-center gap-2 text-sm font-medium text-on-surface">
         {key === "warning" || key === "caution" ? (

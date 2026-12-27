@@ -21,7 +21,7 @@ export function CopyCodeButton({ code }: { code: string }) {
       type="button"
       onClick={handleCopy}
       aria-label={copied ? "Copied code" : "Copy code"}
-      className="pressable inline-flex items-center gap-1 rounded px-2 py-1 text-xs font-medium text-secondary hover:bg-surface-container hover:text-on-surface"
+      className="pressable inline-flex items-center gap-1 rounded-[4px] px-2 py-1 text-xs font-medium text-secondary hover:bg-surface-container hover:text-on-surface"
     >
       {copied ? (
         <>

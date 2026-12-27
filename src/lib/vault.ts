@@ -16,6 +16,7 @@ import {
   type Platform,
   type PresentationItem,
   type Project,
+  type ProjectMediaItem,
   type ReadingItem,
   type ReadingStatus,
   type ReadingTopic,
@@ -117,6 +118,14 @@ export function getHomeContent(): HomeContent {
     })
     .filter((s) => s.href && s.name);
 
+  const currently = Array.isArray(data.currently)
+    ? data.currently.map((entry) => String(entry || "").trim()).filter(Boolean)
+    : [];
+  const currentlyUpdated =
+    typeof data.currentlyUpdated === "string" && data.currentlyUpdated.trim()
+      ? data.currentlyUpdated.trim()
+      : undefined;
+
   return {
     name: String(data.name || "Richmond Olorunsogo").trim(),
     displayName: String(data.displayName || "Richmond Olorunsogo.").trim(),
@@ -127,6 +136,8 @@ export function getHomeContent(): HomeContent {
     headline: String(data.headline || "").trim(),
     bio: content.replace(/\r?\n+/g, " ").trim(),
     seoDescription: String(data.seoDescription || "").trim(),
+    ...(currentlyUpdated ? { currentlyUpdated } : {}),
+    currently,
     links: {
       github: String(linksRaw.github || "https://github.com/richmondsogo").trim(),
       twitter: String(linksRaw.twitter || "https://x.com/richmondsogoo").trim(),
@@ -215,6 +226,19 @@ export function getAllProjects(options?: { includeDrafts?: boolean }): Project[]
     const optionalStr = (v: unknown) =>
       typeof v === "string" && v.trim() ? v.trim() : undefined;
 
+    const rawMedia =
+      data.media && typeof data.media === "object" && !Array.isArray(data.media)
+        ? (data.media as Record<string, unknown>)
+        : undefined;
+    const media: ProjectMediaItem | undefined = rawMedia
+      ? {
+          video: optionalStr(rawMedia.video),
+          poster: optionalStr(rawMedia.poster),
+          caption: optionalStr(rawMedia.caption),
+        }
+      : undefined;
+    const hasMedia = Boolean(media && (media.video || media.poster));
+
     projects.push({
       slug,
       name: String(data.name || baseName).trim(),
@@ -230,6 +254,7 @@ export function getAllProjects(options?: { includeDrafts?: boolean }): Project[]
       featured: Boolean(data.featured),
       published,
       summary: String(data.summary || "").trim(),
+      ...(hasMedia ? { media } : {}),
       problem: findSection("the friction").replace(/\r?\n+/g, " ").trim(),
       architecture: parseBulletList(findSection("how it works")),
       tradeoffs: parseBulletList(findSection("tradeoffs")),

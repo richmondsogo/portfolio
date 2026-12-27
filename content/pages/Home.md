@@ -7,6 +7,9 @@ location: "Lagos & Osogbo, Nigeria"
 role: "Computer Science Undergraduate"
 headline: "Computer Science Undergraduate building backend systems, data pipelines, and applied ML tools."
 seoDescription: "Richmond Olorunsogo is a Computer Science undergraduate at Osun State University building backend systems, search pipelines, browser extensions, and applied ML software. Creator of Bottom Pot, Daybreak, Canji, and Pseudo-Scribe."
+currentlyUpdated: "Dec 2026"
+currently:
+  - "Open to backend systems or applied ML internships when the right team comes along. See [project notes](/projects) or [say hello](/contact)."
 links:
   github: "https://github.com/richmondsogo"
   twitter: "https://x.com/richmondsogoo"
@@ -34,6 +37,9 @@ sections:
   - href: "/about"
     name: "About"
     description: "Background, Krones SIWES, and education"
+  - href: "/contact"
+    name: "Contact"
+    description: "Email and a place to leave a signed note"
 ---
 
 I'm a third-year computer science undergraduate at Osun State University building backend systems and applied machine learning tools. Outside coursework and code, I read quite a bit and have a thing for fragrances.

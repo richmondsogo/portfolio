@@ -12,6 +12,10 @@ storeUrl: "https://addons.mozilla.org/en-US/firefox/addon/canji/"
 storeLabel: "Firefox Add-ons"
 featured: true
 summary: "Named after the Hausa word for change. Detects prices on any storefront and converts them in place without breaking layouts or sending page data to a server."
+media:
+  video: "/media/projects/canji.webm"
+  poster: "/media/projects/canji-poster.webp"
+  caption: "Toggling between original, in-place, and side-by-side currency modes."
 stack:
   - JavaScript
   - React

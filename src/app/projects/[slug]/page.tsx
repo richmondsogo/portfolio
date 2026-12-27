@@ -6,6 +6,14 @@ import { ColophonDivider } from "@/components/ColophonDivider";
 import { GitHubMark } from "@/components/Icons";
 import { InlineMarkdown } from "@/components/InlineMarkdown";
 import { PageTitle, Section, SectionHeading } from "@/components/ListComponents";
+import {
+  BottomPotEligibilityDemo,
+  DaybreakReaderDemo,
+  NabuSingleflightDemo,
+  PseudoScribeCompileDemo,
+} from "@/components/projects/CaseStudyDemos";
+import { CameraMonitorDemo, CanjiInlineDemo } from "@/components/projects/ProjectDemos";
+import { ProjectMedia } from "@/components/projects/ProjectMedia";
 import { SITE_URL } from "@/config/site";
 import { createBreadcrumbJsonLd, createPageMetadata, serializeJsonLd } from "@/lib/metadata";
 import { getAllProjects, getHomeContent, getProjectBySlug } from "@/lib/vault";
@@ -128,6 +136,26 @@ export default async function ProjectDetailPage({
           </div>
         </header>
 
+        {project.media && <ProjectMedia media={project.media} projectName={project.name} />}
+
+        {project.slug === "camera-ping" && (
+          <Section aria-label="Interactive ICMP probe demo">
+            <CameraMonitorDemo />
+          </Section>
+        )}
+
+        {project.slug === "nabu" && (
+          <Section aria-label="Interactive singleflight mirror demo">
+            <NabuSingleflightDemo />
+          </Section>
+        )}
+
+        {project.slug === "pseudo-scribe" && (
+          <Section aria-label="Interactive locked-notation demo">
+            <PseudoScribeCompileDemo />
+          </Section>
+        )}
+
         <Section>
           <SectionHeading>The friction</SectionHeading>
           <p className="text-[17px] leading-[1.6] text-on-surface">
@@ -147,6 +175,21 @@ export default async function ProjectDetailPage({
               </li>
             ))}
           </ul>
+          {project.slug === "bottom-pot" && (
+            <div className="pt-2">
+              <BottomPotEligibilityDemo />
+            </div>
+          )}
+          {project.slug === "daybreak" && (
+            <div className="pt-2">
+              <DaybreakReaderDemo />
+            </div>
+          )}
+          {project.slug === "canji" && (
+            <div className="pt-2">
+              <CanjiInlineDemo />
+            </div>
+          )}
         </Section>
 
         <Section>

@@ -288,6 +288,63 @@
   animation: like-shake 400ms ease-in-out both;
 }
 
+@keyframes letter-sent-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.letter-sent-enter {
+  animation: letter-sent-enter 240ms var(--ease-out-expo) both;
+}
+
+@keyframes modal-backdrop-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modal-panel-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.modal-backdrop-enter {
+  animation: modal-backdrop-enter 160ms ease-out both;
+}
+
+.modal-panel-enter {
+  animation: modal-panel-enter 180ms var(--ease-out-expo) both;
+}
+
+/* Subtle ruled stationery lines aligned to exact 36px text baseline */
+.letter-ruled-paper {
+  line-height: 36px;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 35px,
+    var(--border-subtle) 35px,
+    var(--border-subtle) 36px
+  );
+  background-attachment: local;
+  background-position: 0 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -296,7 +353,10 @@
   .breadcrumb-slash,
   .like-digit-up,
   .like-digit-down,
-  .like-shake {
+  .like-shake,
+  .letter-sent-enter,
+  .modal-backdrop-enter,
+  .modal-panel-enter {
     animation: none;
   }
   .pressable,
@@ -319,6 +379,7 @@
 .mdx-prose h2 {
   margin-top: 2.75rem;
   margin-bottom: 0.75rem;
+  scroll-margin-top: 5rem;
   font-size: 1.375rem;
   font-weight: 600;
   letter-spacing: -0.024em;
@@ -329,6 +390,7 @@
 .mdx-prose h3 {
   margin-top: 2rem;
   margin-bottom: 0.5rem;
+  scroll-margin-top: 5rem;
   font-size: 1.125rem;
   font-weight: 600;
   letter-spacing: -0.018em;

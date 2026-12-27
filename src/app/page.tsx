@@ -49,6 +49,7 @@ export default function HomePage() {
         <Section aria-label="Profile" className="gap-0">
           <Link
             href="/about"
+            aria-label={`About ${home.name}`}
             className="mb-8 inline-block w-fit rounded-full outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <Image
@@ -73,6 +74,28 @@ export default function HomePage() {
 
           <SocialLinks links={home.links} email={home.email} size="lg" className="mt-8" />
         </Section>
+
+        {/* Currently */}
+        {home.currently.length > 0 && (
+          <Section aria-labelledby="home-currently">
+            <div className="flex items-baseline justify-between gap-4">
+              <SectionHeading id="home-currently">Currently</SectionHeading>
+              {home.currentlyUpdated && (
+                <span className="text-sm tabular-nums text-quaternary">
+                  {home.currentlyUpdated}
+                </span>
+              )}
+            </div>
+
+            <ul className="flex flex-col gap-2.5 text-[17px] leading-[1.6] text-secondary">
+              {home.currently.map((line) => (
+                <li key={line} className="text-pretty">
+                  <InlineMarkdown text={line} />
+                </li>
+              ))}
+            </ul>
+          </Section>
+        )}
 
         {/* Writing */}
         <Section aria-labelledby="home-writing">

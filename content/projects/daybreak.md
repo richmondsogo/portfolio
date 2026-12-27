@@ -10,6 +10,10 @@ liveUrl: "https://daybreak-reader.vercel.app"
 repoUrl: "https://github.com/richmondsogo/Daybreak"
 featured: true
 summary: "Pulls Medium digests straight out of Gmail over IMAP, strips the banners and clap noise, and caches clean Markdown offline."
+media:
+  video: "/media/projects/daybreak.webm"
+  poster: "/media/projects/daybreak-poster.webp"
+  caption: "Opening a synced digest story in the quiet offline reader."
 stack:
   - TypeScript
   - Next.js

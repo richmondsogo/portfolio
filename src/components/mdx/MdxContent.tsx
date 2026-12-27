@@ -3,6 +3,13 @@ import Link from "next/link";
 import { compileMDX } from "next-mdx-remote/rsc";
 import remarkGfm from "remark-gfm";
 import { ColophonDivider } from "@/components/ColophonDivider";
+import {
+  BottomPotEligibilityDemo,
+  DaybreakReaderDemo,
+  NabuSingleflightDemo,
+  PseudoScribeCompileDemo,
+} from "@/components/projects/CaseStudyDemos";
+import { CameraMonitorDemo, CanjiInlineDemo } from "@/components/projects/ProjectDemos";
 import { sanitizeHref } from "@/lib/utils";
 import { Callout } from "./Callout";
 import { CodeBlock } from "./CodeBlock";
@@ -54,6 +61,12 @@ export async function MdxContent({ source }: { source: string }) {
       pre: MdxPre,
       hr: () => <ColophonDivider className="my-10" />,
       Callout,
+      CanjiDemo: CanjiInlineDemo,
+      CameraMonitorDemo,
+      BottomPotDemo: BottomPotEligibilityDemo,
+      DaybreakDemo: DaybreakReaderDemo,
+      NabuDemo: NabuSingleflightDemo,
+      PseudoScribeDemo: PseudoScribeCompileDemo,
     },
   });
 

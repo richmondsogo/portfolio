@@ -34,9 +34,11 @@ function formatDomain(url: string): string {
 function ProductIcon({
   item,
   sizeClass,
+  radiusClass = "rounded-[8px]",
 }: {
   item: StackItem;
   sizeClass: string;
+  radiusClass?: string;
 }) {
   const [failed, setFailed] = useState(false);
   const isSvg = Boolean(item.icon?.endsWith(".svg"));
@@ -45,7 +47,8 @@ function ProductIcon({
     return (
       <div
         className={cn(
-          "relative flex shrink-0 items-center justify-center overflow-hidden rounded-lg bg-surface shadow-[0_1px_2px_rgba(0,0,0,0.06)] ring-[0.5px] ring-black/10 dark:bg-surface-container dark:shadow-[inset_0_0.5px_0_rgba(255,255,255,0.06),0_1px_3px_rgba(0,0,0,0.4)] dark:ring-white/10",
+          "relative flex shrink-0 items-center justify-center overflow-hidden bg-surface shadow-[0_1px_2px_rgba(0,0,0,0.06)] ring-[0.5px] ring-black/10 dark:bg-surface-container dark:shadow-[inset_0_0.5px_0_rgba(255,255,255,0.06),0_1px_3px_rgba(0,0,0,0.4)] dark:ring-white/10",
+          radiusClass,
           isSvg && "p-1.5",
           sizeClass
         )}
@@ -66,7 +69,8 @@ function ProductIcon({
   return (
     <div
       className={cn(
-        "flex shrink-0 items-center justify-center rounded-lg border border-border text-xs font-semibold",
+        "flex shrink-0 items-center justify-center border border-border text-xs font-semibold",
+        radiusClass,
         item.darkBadge ? "bg-primary text-on-primary" : "bg-surface-container text-on-surface",
         sizeClass
       )}
@@ -196,7 +200,15 @@ export function StackTable({ items }: { items: StackItem[] }) {
 
   return (
     <main className="w-full flex-1 pb-20">
-      <h1 className="sr-only">Stack</h1>
+      <div className="border-b border-border-subtle px-4 pb-4 pt-6 sm:pt-8">
+        <h1 className="text-[22px] font-semibold tracking-[-0.022em] text-on-surface">
+          Stack
+        </h1>
+        <p className="mt-1 max-w-2xl text-[15.5px] leading-[1.55] text-tertiary">
+          The real languages, CLI tools, dependencies, and everyday hardware I actually use.
+          No studio desk fantasy, just what survived daily builds.
+        </p>
+      </div>
 
       {/* Quiet Underline Filter Controls (zero clumsy pills on mobile) */}
       <div className="border-b border-border-subtle px-4">
@@ -291,7 +303,7 @@ export function StackTable({ items }: { items: StackItem[] }) {
               {/* Name column (+ desktop Product Icon + mobile description) */}
               <div className="min-w-0 flex-1 md:col-span-3 md:flex md:items-center md:gap-3">
                 <div className="hidden md:block">
-                  <ProductIcon item={item} sizeClass="h-8 w-8" />
+                  <ProductIcon item={item} sizeClass="h-8 w-8" radiusClass="rounded-[6px]" />
                 </div>
                 <div className="min-w-0 flex-1">
                   <a
@@ -331,7 +343,7 @@ export function StackTable({ items }: { items: StackItem[] }) {
                       setPlatform(platform === p ? "all" : p);
                     }}
                     className={cn(
-                      "rounded-md px-2 py-0.5 text-xs font-medium transition-colors",
+                      "rounded-[4px] px-2 py-0.5 text-xs font-medium transition-colors",
                       PLATFORM_BADGE_COLORS[p]
                     )}
                   >
@@ -385,7 +397,7 @@ export function StackTable({ items }: { items: StackItem[] }) {
                 <span
                   key={p}
                   className={cn(
-                    "rounded-md px-1.5 py-0.5 text-[11px] font-medium",
+                    "rounded-[4px] px-1.5 py-0.5 text-[11px] font-medium",
                     PLATFORM_BADGE_COLORS[p]
                   )}
                 >

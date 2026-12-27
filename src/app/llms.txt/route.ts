@@ -49,6 +49,7 @@ export function GET() {
     `- [TIL](${SITE_URL}/til)`,
     `- [Changelog](${SITE_URL}/changelog)`,
     `- [Listening](${SITE_URL}/listening)`,
+    `- [Contact](${SITE_URL}/contact)`,
   ];
 
   return new Response(lines.join("\n") + "\n", {

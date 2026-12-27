@@ -36,8 +36,8 @@ export async function CodeBlock({
   }
 
   return (
-    <div className="my-7 overflow-hidden rounded-lg border border-border-subtle bg-surface-dim">
-      <div className="flex items-center justify-between border-b border-border-subtle px-4 py-1.5">
+    <div className="my-7 overflow-hidden rounded-[10px] border border-border-subtle bg-surface-dim">
+      <div className="flex items-center justify-between border-b border-border-subtle px-3.5 py-1.5">
         <span className="text-xs font-medium text-quaternary">
           {language}
         </span>

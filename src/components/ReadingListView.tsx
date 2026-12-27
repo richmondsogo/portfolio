@@ -142,7 +142,7 @@ export function ReadingListView({ items }: { items: ReadingItem[] }) {
                     href={sanitizeHref(item.url, "#")}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group block overflow-hidden rounded-lg border border-border-subtle bg-surface-dim"
+                    className="group block overflow-hidden rounded-[10px] border border-border-subtle bg-surface-dim"
                   >
                     <Image
                       src={item.cover}

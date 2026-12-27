@@ -101,14 +101,18 @@ const SPECULATION_RULES = JSON.stringify({
   ],
 });
 
+const MENU_PROJECT_SLUGS = new Set(["bottom-pot", "daybreak", "canji"]);
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const includeDrafts = process.env.NODE_ENV === "development";
   const home = getHomeContent();
-  const navProjects = getAllProjects({ includeDrafts }).map(({ slug, name, liveUrl }) => ({
-    slug,
-    name,
-    liveUrl,
-  }));
+  const navProjects = getAllProjects({ includeDrafts })
+    .filter((project) => MENU_PROJECT_SLUGS.has(project.slug))
+    .map(({ slug, name, liveUrl }) => ({
+      slug,
+      name,
+      liveUrl,
+    }));
 
   return (
     <html lang="en" className={`${inter.variable} ${ibmPlexMono.variable} subpixel-antialiased`}>

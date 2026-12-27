@@ -107,6 +107,8 @@ export interface HomeContent {
   headline: string;
   bio: string;
   seoDescription: string;
+  currentlyUpdated?: string;
+  currently: string[];
   links: SiteLinks;
   sections: HomeSectionLink[];
 }
@@ -115,6 +117,12 @@ export interface AboutContent {
   paragraphs: string[];
   experience: ExperienceItem[];
   presentations: PresentationItem[];
+}
+
+export interface ProjectMediaItem {
+  video?: string;
+  poster?: string;
+  caption?: string;
 }
 
 export interface Project {
@@ -132,6 +140,7 @@ export interface Project {
   featured: boolean;
   published: boolean;
   summary: string;
+  media?: ProjectMediaItem;
   problem: string;
   architecture: string[];
   tradeoffs: string[];

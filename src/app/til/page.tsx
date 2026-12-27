@@ -78,7 +78,7 @@ export default function TilPage() {
                 </p>
 
                 {entry.code && (
-                  <pre className="overflow-x-auto rounded-lg border border-border-subtle bg-surface-dim px-4 py-3 font-mono text-[13.5px] leading-[1.55] text-on-surface">
+                  <pre className="overflow-x-auto rounded-[10px] border border-border-subtle bg-surface-dim px-4 py-3 font-mono text-[13.5px] leading-[1.55] text-on-surface">
                     <code>{entry.code}</code>
                   </pre>
                 )}

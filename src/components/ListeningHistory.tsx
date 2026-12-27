@@ -191,7 +191,7 @@ export function ListeningHistory({
                   src={track.image}
                   alt=""
                   size={32}
-                  className="hidden h-8 w-8 rounded-md ring-[0.5px] ring-black/5 md:block dark:ring-white/5"
+                  className="hidden h-8 w-8 rounded-[5px] ring-[0.5px] ring-black/5 md:block dark:ring-white/5"
                 />
                 <div className="min-w-0 flex-1">
                   <span className="block truncate text-[15px] font-medium text-on-surface">

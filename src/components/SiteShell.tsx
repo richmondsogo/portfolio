@@ -8,6 +8,7 @@ import type { NavProject, SiteLinks } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { FaviconManager } from "./FaviconManager";
 import { MenuMorphIcon } from "./Icons";
+import { SiteFooter } from "./SiteFooter";
 import { SocialLinks } from "./SocialLinks";
 
 const PRIMARY_NAV = [
@@ -15,11 +16,12 @@ const PRIMARY_NAV = [
   { href: "/about", label: "About" },
   { href: "/projects", label: "Projects" },
   { href: "/writing", label: "Writing" },
-  { href: "/changelog", label: "Changelog" },
-  { href: "/listening", label: "Listening" },
+  { href: "/contact", label: "Contact" },
 ] as const;
 
 const SECTION_NAV = [
+  { href: "/changelog", label: "Changelog" },
+  { href: "/listening", label: "Listening" },
   { href: "/stack", label: "Stack" },
   { href: "/ama", label: "AMA" },
   { href: "/til", label: "TIL" },
@@ -31,6 +33,7 @@ const ROUTE_LABELS: Record<string, { label: string; href: string }> = {
   "/projects": { label: "Projects", href: "/projects" },
   "/changelog": { label: "Changelog", href: "/changelog" },
   "/listening": { label: "Listening", href: "/listening" },
+  "/contact": { label: "Contact", href: "/contact" },
   "/writing": { label: "Writing", href: "/writing" },
   "/stack": { label: "Stack", href: "/stack" },
   "/ama": { label: "AMA", href: "/ama" },
@@ -286,6 +289,7 @@ export function SiteShell({
         inert={menuOpen}
       >
         {children}
+        <SiteFooter />
       </div>
     </div>
   );

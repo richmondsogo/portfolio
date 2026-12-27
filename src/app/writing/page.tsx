@@ -48,7 +48,7 @@ export default function WritingPage() {
                 <ListItem key={post.slug} href={`/writing/${post.slug}`}>
                   <ListItemLabel>{post.title}</ListItemLabel>
                   {!post.published && (
-                    <span className="shrink-0 rounded bg-surface-container px-2 py-0.5 text-xs font-normal text-tertiary">
+                    <span className="shrink-0 rounded-[4px] bg-surface-container px-2 py-0.5 text-xs font-normal text-tertiary">
                       Draft
                     </span>
                   )}

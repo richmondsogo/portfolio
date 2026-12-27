@@ -7,13 +7,16 @@ import { LikeButton } from "@/components/LikeButton";
 import type { AmaItem } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-export function AmaSplitView({ items, email }: { items: AmaItem[]; email: string }) {
+export function AmaSplitView({ items }: { items: AmaItem[]; email?: string }) {
   const [activeIdx, setActiveIdx] = useState(0);
   const [mobileShowDetail, setMobileShowDetail] = useState(false);
   const [composerOpen, setComposerOpen] = useState(false);
   const [questionDraft, setQuestionDraft] = useState("");
   const [detailsDraft, setDetailsDraft] = useState("");
+  const [honeypot, setHoneypot] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [isError, setIsError] = useState(false);
 
   const current = items[activeIdx] ?? items[0];
 
@@ -44,17 +47,47 @@ export function AmaSplitView({ items, email }: { items: AmaItem[]; email: string
     );
   }
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const cleaned = questionDraft.trim();
-    if (!cleaned) return;
-    const body = detailsDraft.trim() ? `${cleaned}\n\n${detailsDraft.trim()}` : cleaned;
-    const mailto = `mailto:${email}?subject=${encodeURIComponent("AMA question")}&body=${encodeURIComponent(body)}`;
-    window.location.href = mailto;
-    setStatusMessage("Opened your email client.");
-    setQuestionDraft("");
-    setDetailsDraft("");
-    setComposerOpen(false);
+    if (!cleaned || submitting) return;
+
+    setSubmitting(true);
+    setStatusMessage(null);
+    setIsError(false);
+
+    try {
+      const res = await fetch("/api/ama", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          question: cleaned,
+          details: detailsDraft.trim(),
+          website: honeypot,
+        }),
+      });
+
+      const data = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        error?: string;
+      };
+
+      if (!res.ok || !data.ok) {
+        setIsError(true);
+        setStatusMessage(data.error || "Could not send right now. Please try again.");
+        return;
+      }
+
+      setStatusMessage("I have received your question.");
+      setQuestionDraft("");
+      setDetailsDraft("");
+      setComposerOpen(false);
+    } catch {
+      setIsError(true);
+      setStatusMessage("Network error while sending. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -93,6 +126,16 @@ export function AmaSplitView({ items, email }: { items: AmaItem[]; email: string
           >
             <div className="overflow-hidden">
               <form onSubmit={handleSubmit} className="flex flex-col gap-2.5 pt-3">
+                <input
+                  type="text"
+                  name="website"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={honeypot}
+                  onChange={(e) => setHoneypot(e.target.value)}
+                  className="sr-only"
+                  aria-hidden="true"
+                />
                 <label htmlFor="ama-question" className="sr-only">
                   Your question
                 </label>
@@ -121,10 +164,10 @@ export function AmaSplitView({ items, email }: { items: AmaItem[]; email: string
                 <div className="flex justify-end">
                   <button
                     type="submit"
-                    disabled={!questionDraft.trim()}
-                    className="pressable rounded-lg bg-primary px-3.5 py-1.5 text-sm font-medium text-on-primary hover:bg-primary-hover disabled:opacity-40"
+                    disabled={!questionDraft.trim() || submitting}
+                    className="pressable rounded-[6px] bg-primary px-3.5 py-1.5 text-sm font-medium text-on-primary hover:bg-primary-hover disabled:opacity-40"
                   >
-                    Ask
+                    {submitting ? "Sending..." : "Ask"}
                   </button>
                 </div>
               </form>
@@ -132,7 +175,10 @@ export function AmaSplitView({ items, email }: { items: AmaItem[]; email: string
           </div>
 
           {statusMessage && (
-            <p role="status" className="px-1 pt-2 text-xs text-tertiary">
+            <p
+              role={isError ? "alert" : "status"}
+              className={cn("px-1 pt-2 text-xs", isError ? "text-error" : "text-tertiary")}
+            >
               {statusMessage}
             </p>
           )}

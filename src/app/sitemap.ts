@@ -15,6 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/til",
     "/changelog",
     "/listening",
+    "/contact",
   ].map((route) => ({
     url: `${SITE_URL}${route}`,
     lastModified: new Date("2026-12-26"),

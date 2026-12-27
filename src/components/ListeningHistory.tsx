@@ -61,27 +61,42 @@ export function ListeningHistory({
   const sentinelRef = useRef<HTMLDivElement>(null);
   const loadingRef = useRef(false);
 
-  // Silently refresh page 1 on mount to pick up "Now playing" and fresh tracks
+  // Refresh page 1 on mount, when returning to the tab, and every 30s while visible
   useEffect(() => {
     let active = true;
-    fetch(`/api/listening?offset=0&limit=${PAGE_SIZE}`)
-      .then((res) => (res.ok ? (res.json() as Promise<ListeningPageResult>) : null))
-      .then((data) => {
-        if (!active || !data || !Array.isArray(data.tracks) || data.tracks.length === 0) return;
-        setTracks((prev) => {
-          // If the user has already scrolled past page 1, prepend fresh page 1 cleanly
-          if (prev.length > PAGE_SIZE) {
-            return mergeUniqueTracks(data.tracks, prev);
-          }
-          return data.tracks;
+
+    const refreshLatest = () => {
+      if (document.hidden) return;
+      fetch(`/api/listening?offset=0&limit=${PAGE_SIZE}`, { cache: "no-store" })
+        .then((res) => (res.ok ? (res.json() as Promise<ListeningPageResult>) : null))
+        .then((data) => {
+          if (!active || !data || !Array.isArray(data.tracks) || data.tracks.length === 0) return;
+          setTracks((prev) => {
+            // If the user has scrolled past page 1, keep archived pages below fresh page 1
+            if (prev.length > PAGE_SIZE) {
+              const withoutOldNow = prev.filter((t) => !t.isPlaying);
+              return mergeUniqueTracks(data.tracks, withoutOldNow);
+            }
+            return data.tracks;
+          });
+          setNextOffset((prev) => (prev === null || prev <= PAGE_SIZE ? data.nextOffset : prev));
+        })
+        .catch(() => {
+          // Keep current tracks on transient network failure
         });
-        setNextOffset((prev) => (prev === null || prev <= PAGE_SIZE ? data.nextOffset : prev));
-      })
-      .catch(() => {
-        // Keep static build-time tracks on network failure
-      });
+    };
+
+    refreshLatest();
+    const intervalId = window.setInterval(refreshLatest, 30_000);
+    const onVisibility = () => {
+      if (!document.hidden) refreshLatest();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
     return () => {
       active = false;
+      window.clearInterval(intervalId);
+      document.removeEventListener("visibilitychange", onVisibility);
     };
   }, []);
 
@@ -91,7 +106,9 @@ export function ListeningHistory({
     setLoadingMore(true);
 
     try {
-      const res = await fetch(`/api/listening?offset=${nextOffset}&limit=${PAGE_SIZE}`);
+      const res = await fetch(`/api/listening?offset=${nextOffset}&limit=${PAGE_SIZE}`, {
+        cache: "no-store",
+      });
       if (!res.ok) return;
       const data = (await res.json()) as ListeningPageResult;
       if (Array.isArray(data.tracks) && data.tracks.length > 0) {
@@ -158,7 +175,6 @@ export function ListeningHistory({
               href={track.url}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={`${track.song} by ${track.artist}`}
               className="flex items-center gap-3 px-4 py-3 md:h-14 md:gap-4 md:py-1"
             >
               {/* Mobile artwork (48x48) */}
@@ -217,6 +233,7 @@ export function ListeningHistory({
         <div ref={sentinelRef} className="flex h-16 items-center justify-center">
           {loadingMore && (
             <span
+              role="status"
               className="h-4 w-4 animate-spin rounded-full border-[1.5px] border-quaternary border-t-on-surface"
               aria-label="Loading more tracks"
             />

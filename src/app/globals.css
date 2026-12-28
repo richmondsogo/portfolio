@@ -93,7 +93,8 @@
     background-color: var(--surface);
     color: var(--on-surface);
     font-family: var(--font-sans);
-    letter-spacing: -0.011em;
+    font-optical-sizing: auto;
+    letter-spacing: normal;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     font-synthesis-weight: none;
     -webkit-tap-highlight-color: transparent;
@@ -141,6 +142,64 @@
   p {
     text-wrap: pretty;
   }
+}
+
+/* Disciplined responsive type scale calibrated directly against clean editorial rhythm (mobile -> tablet -> PC) */
+@utility type-display {
+  font-size: clamp(1.875rem, 1.55rem + 1.3vw, 2.5rem);
+  line-height: 1.2;
+  letter-spacing: -0.016em;
+  font-weight: 700;
+}
+
+@utility type-title {
+  font-size: clamp(1.5rem, 1.38rem + 0.5vw, 1.75rem);
+  line-height: 1.25;
+  letter-spacing: -0.016em;
+  font-weight: 600;
+}
+
+@utility type-lead {
+  font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  line-height: 1.62;
+  letter-spacing: normal;
+}
+
+@utility type-heading {
+  font-size: clamp(1.125rem, 1.06rem + 0.25vw, 1.25rem);
+  line-height: 1.4;
+  letter-spacing: normal;
+  font-weight: 500;
+}
+
+@utility type-body {
+  font-size: 1rem;
+  line-height: 1.62;
+  letter-spacing: normal;
+}
+
+@utility type-ui {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  letter-spacing: normal;
+}
+
+@utility type-meta {
+  font-size: 0.875rem;
+  line-height: 1.45;
+  letter-spacing: normal;
+}
+
+@utility type-caption {
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  letter-spacing: normal;
+}
+
+@utility type-micro {
+  font-size: 0.75rem;
+  line-height: 1.35;
+  letter-spacing: normal;
 }
 
 /* Editorial inline body link (matches briOS refinement) */
@@ -371,7 +430,8 @@
 /* Editorial Obsidian MDX prose styling */
 .mdx-prose {
   font-size: 1.0625rem;
-  line-height: 1.62;
+  line-height: 1.68;
+  letter-spacing: normal;
   color: var(--on-surface);
 }
 
@@ -383,9 +443,9 @@
   margin-top: 2.75rem;
   margin-bottom: 0.75rem;
   scroll-margin-top: 5rem;
-  font-size: 1.375rem;
+  font-size: clamp(1.25rem, 1.18rem + 0.35vw, 1.5rem);
   font-weight: 600;
-  letter-spacing: -0.024em;
+  letter-spacing: -0.014em;
   line-height: 1.3;
   color: var(--on-surface);
 }
@@ -394,10 +454,10 @@
   margin-top: 2rem;
   margin-bottom: 0.5rem;
   scroll-margin-top: 5rem;
-  font-size: 1.125rem;
+  font-size: 1.1875rem;
   font-weight: 600;
-  letter-spacing: -0.018em;
-  line-height: 1.35;
+  letter-spacing: normal;
+  line-height: 1.38;
   color: var(--on-surface);
 }
 

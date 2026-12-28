@@ -38,12 +38,12 @@ export function SiteFooter() {
         <SignatureMark />
 
         <div className="flex flex-col items-end gap-1 pb-0.5 text-right">
-          <span className="text-[13.5px] tabular-nums text-quaternary">
+          <span className="type-caption tabular-nums text-quaternary">
             {lagosTime ? `Lagos, ${lagosTime}` : "Lagos"}
           </span>
           <Link
             href="/contact"
-            className="text-[14.5px] font-medium text-secondary underline-offset-3 transition-colors hover:text-on-surface hover:underline"
+            className="type-meta font-medium text-secondary underline-offset-3 transition-colors hover:text-on-surface hover:underline"
           >
             Contact
           </Link>

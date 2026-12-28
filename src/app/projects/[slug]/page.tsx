@@ -105,7 +105,7 @@ export default async function ProjectDetailPage({
             <span className="tabular-nums">{project.year}</span>
           </div>
 
-          <p className="pt-1 text-[19px] font-normal leading-[1.58] text-secondary">
+          <p className="type-lead pt-1 text-secondary">
             <InlineMarkdown text={project.summary} />
           </p>
 
@@ -176,7 +176,7 @@ export default async function ProjectDetailPage({
 
         <Section>
           <SectionHeading>The friction</SectionHeading>
-          <p className="text-[17px] leading-[1.6] text-on-surface">
+          <p className="type-body text-on-surface">
             <InlineMarkdown text={project.problem} />
           </p>
         </Section>
@@ -187,7 +187,7 @@ export default async function ProjectDetailPage({
             {project.architecture.map((point) => (
               <li
                 key={point}
-                className="border-l-2 border-border pl-4 text-[16.5px] leading-[1.6] text-on-surface"
+                className="type-body border-l-2 border-border pl-4 text-on-surface"
               >
                 <InlineMarkdown text={point} />
               </li>
@@ -212,7 +212,7 @@ export default async function ProjectDetailPage({
 
         <Section>
           <SectionHeading>Tradeoffs</SectionHeading>
-          <ul className="flex flex-col gap-3 text-[16.5px] leading-[1.6] text-secondary">
+          <ul className="type-body flex flex-col gap-3 text-secondary">
             {project.tradeoffs.map((item) => (
               <li key={item}>
                 <InlineMarkdown text={item} />
@@ -223,15 +223,15 @@ export default async function ProjectDetailPage({
 
         <Section>
           <SectionHeading>Stack</SectionHeading>
-          <p className="text-[16px] leading-[1.6] text-secondary">{project.stack.join(", ")}</p>
+          <p className="type-body text-secondary">{project.stack.join(", ")}</p>
         </Section>
 
-        <ColophonDivider />
+        <ColophonDivider fullBleed className="mt-12 mb-4" />
 
-        <div>
+        <div className="pb-8">
           <Link
             href="/projects"
-            className="inline-flex items-center gap-1.5 text-base font-medium text-tertiary transition-colors hover:text-on-surface"
+            className="type-body inline-flex items-center gap-1.5 font-medium text-tertiary transition-colors hover:text-on-surface"
           >
             <ArrowLeft weight="bold" className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>All projects</span>

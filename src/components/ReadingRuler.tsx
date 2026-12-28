@@ -236,12 +236,11 @@ export function ReadingRuler() {
                 transform: `translateX(${labelOffset}px)`,
               }}
               className={cn(
-                "max-w-[180px] truncate text-right text-[12.5px] leading-none transition-[opacity,transform,color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
+                "type-micro max-w-[180px] truncate text-right leading-none transition-[opacity,transform,color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
                 expanded ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0",
                 isActive || hoveredIdx === idx
                   ? "font-medium text-on-surface"
-                  : "font-normal text-tertiary",
-                item.level === 3 && "text-[11.5px]"
+                  : "font-normal text-tertiary"
               )}
             >
               {item.text}

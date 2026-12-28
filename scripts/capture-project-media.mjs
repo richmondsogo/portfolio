@@ -328,18 +328,19 @@ async function main() {
 
       const context = await browser.newContext({
         viewport: { width: 1280, height: 800 },
-        deviceScaleFactor: 2,
+        deviceScaleFactor: 1,
         recordVideo: {
           dir: slugDir,
-          size: { width: 1600, height: 1000 },
+          size: { width: 1280, height: 800 },
         },
       });
       await context.addInitScript(CURSOR_INIT_SCRIPT);
 
       const page = await context.newPage();
       const startTs = Date.now();
-      await page.goto(scenario.url, { waitUntil: "networkidle", timeout: 30000 }).catch(() => {});
-      await page.waitForTimeout(450);
+      await page.goto(scenario.url, { waitUntil: "domcontentloaded", timeout: 25000 }).catch(() => {});
+      await page.waitForLoadState("networkidle", { timeout: 6000 }).catch(() => {});
+      await page.waitForTimeout(550);
       const loadedOffsetSec = Math.max(0.2, (Date.now() - startTs) / 1000);
 
       // Capture crisp 2x poster right after load
@@ -354,7 +355,7 @@ async function main() {
       const rawVideoPath = await videoHandle.path();
 
       const outPoster = path.join(OUT_DIR, `${scenario.slug}-poster.webp`);
-      await sharp(posterPng).resize(1600, 1000).webp({ quality: 90 }).toFile(outPoster);
+      await sharp(posterPng).resize(1280, 800).webp({ quality: 92 }).toFile(outPoster);
 
       const outVideo = path.join(OUT_DIR, `${scenario.slug}.webm`);
       if (ffmpegExe) {
@@ -367,11 +368,11 @@ async function main() {
             "-i",
             rawVideoPath,
             "-vf",
-            "scale=1600:1000:flags=lanczos",
+            "scale=1280:800:flags=lanczos",
             "-c:v",
             "libvpx-vp9",
             "-crf",
-            "20",
+            "18",
             "-b:v",
             "0",
             "-deadline",

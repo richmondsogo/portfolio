@@ -193,7 +193,7 @@ export function CanjiInlineDemo() {
             return (
               <li key={entry.id} className="flex items-center justify-between gap-3 px-3.5 py-3">
                 <div className="min-w-0">
-                  <span className="block truncate text-[14.5px] font-medium text-on-surface">
+                  <span className="type-meta block truncate font-medium text-on-surface">
                     {entry.item}
                   </span>
                   <span className="text-xs text-quaternary">{entry.store}</span>
@@ -204,7 +204,7 @@ export function CanjiInlineDemo() {
                   onClick={() => toggleOne(entry.id)}
                   title={isConverted ? "Click to restore original price" : `Click to convert to ${target}`}
                   className={cn(
-                    "pressable shrink-0 rounded-[5px] px-2.5 py-1 text-[14px] font-medium tabular-nums transition-colors",
+                    "type-meta pressable shrink-0 rounded-[5px] px-2.5 py-1 font-medium tabular-nums transition-colors",
                     isConverted
                       ? "bg-[var(--selection-bg)] text-[var(--selection-fg)]"
                       : "text-on-surface hover:bg-surface-container"
@@ -224,7 +224,7 @@ export function CanjiInlineDemo() {
         </ul>
       </div>
 
-      <p className="text-[13px] tabular-nums leading-snug text-tertiary">
+      <p className="type-caption tabular-nums text-tertiary">
         {convertedIds.size === 0
           ? "Original text nodes restored byte-for-byte from local memory."
           : `${convertedIds.size} of ${CANJI_ITEMS.length} prices converted locally in the DOM with zero page reloads or server calls.`}

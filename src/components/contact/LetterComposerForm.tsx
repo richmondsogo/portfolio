@@ -24,7 +24,7 @@ export function SentConfirmation({
     <div role="status" className="letter-sent-enter flex flex-col gap-6 py-4">
       <div className="flex items-center gap-2.5">
         <Check weight="bold" className="h-4 w-4 shrink-0 text-success" aria-hidden="true" />
-        <p className="text-[17px] font-medium tracking-[-0.012em] text-on-surface">
+        <p className="type-heading text-on-surface">
           I have received your message.
         </p>
       </div>
@@ -36,7 +36,7 @@ export function SentConfirmation({
             onClick={() => onSaveCopy(sentPayload)}
             disabled={saveState === "saving"}
             className={cn(
-              "pressable inline-flex h-8 items-center gap-1.5 text-[13.5px] font-medium transition-colors disabled:opacity-35",
+              "type-caption pressable inline-flex h-8 items-center gap-1.5 font-medium transition-colors disabled:opacity-35",
               saveState === "saved" ? "text-success" : "text-tertiary hover:text-on-surface"
             )}
           >
@@ -67,7 +67,7 @@ export function SentConfirmation({
         <button
           type="button"
           onClick={onWriteAnother}
-          className="pressable inline-flex h-8 items-center text-[13.5px] font-medium text-tertiary transition-colors hover:text-on-surface"
+          className="type-caption pressable inline-flex h-8 items-center font-medium text-tertiary transition-colors hover:text-on-surface"
         >
           Write another
         </button>
@@ -149,7 +149,7 @@ export function LetterComposerForm({
 
       {/* Ruled From & Subject lines */}
       <div className="flex flex-col">
-        <div className="group flex h-9 items-center gap-4 border-b border-border-subtle text-[14px]">
+        <div className="type-meta group flex h-9 items-center gap-4 border-b border-border-subtle">
           <label
             htmlFor="letter-reply"
             className="w-16 shrink-0 text-quaternary transition-colors group-focus-within:text-secondary"
@@ -163,11 +163,11 @@ export function LetterComposerForm({
             value={replyTo}
             onChange={(e) => onReplyToChange(e.target.value)}
             placeholder="you@domain.com"
-            className="min-w-0 flex-1 border-0 bg-transparent text-[15.5px] text-on-surface placeholder:text-quaternary/55 focus:outline-none"
+            className="type-ui min-w-0 flex-1 border-0 bg-transparent text-on-surface placeholder:text-quaternary/55 focus:outline-none"
           />
         </div>
 
-        <div className="group flex h-9 items-center gap-4 border-b border-border-subtle text-[14px]">
+        <div className="type-meta group flex h-9 items-center gap-4 border-b border-border-subtle">
           <label
             htmlFor="letter-subject"
             className="w-16 shrink-0 text-quaternary transition-colors group-focus-within:text-secondary"
@@ -180,7 +180,7 @@ export function LetterComposerForm({
             value={subject}
             onChange={(e) => onSubjectChange(e.target.value)}
             placeholder="A question, opportunity, or just hello"
-            className="min-w-0 flex-1 border-0 bg-transparent text-[15.5px] text-on-surface placeholder:text-quaternary/55 focus:outline-none"
+            className="type-ui min-w-0 flex-1 border-0 bg-transparent text-on-surface placeholder:text-quaternary/55 focus:outline-none"
           />
         </div>
       </div>
@@ -198,7 +198,7 @@ export function LetterComposerForm({
           value={note}
           onChange={(e) => onNoteChange(e.target.value)}
           placeholder="Write your note..."
-          className="letter-ruled-paper block min-h-[180px] w-full resize-none border-0 bg-transparent text-[16.5px] text-on-surface placeholder:text-quaternary/50 focus:outline-none"
+          className="letter-ruled-paper block min-h-[180px] w-full resize-none border-0 bg-transparent text-base text-on-surface placeholder:text-quaternary/50 focus:outline-none"
         />
       </div>
 
@@ -214,7 +214,7 @@ export function LetterComposerForm({
           value={salutation}
           onChange={(e) => onSalutationChange(e.target.value)}
           placeholder="Best,"
-          className="w-full max-w-[260px] border-0 bg-transparent text-[16px] text-secondary placeholder:text-quaternary/55 focus:text-on-surface focus:outline-none"
+          className="type-body w-full max-w-[260px] border-0 bg-transparent text-secondary placeholder:text-quaternary/55 focus:text-on-surface focus:outline-none"
         />
 
         <div id="signature-pad" className="relative mt-1.5">
@@ -243,7 +243,7 @@ export function LetterComposerForm({
                 {previewPaths}
               </svg>
             ) : (
-              <span className="inline-flex items-center gap-1.5 text-[14px] text-quaternary/60 transition-colors group-hover:text-secondary">
+              <span className="type-meta inline-flex items-center gap-1.5 text-quaternary/60 transition-colors group-hover:text-secondary">
                 <PencilSimpleLine className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Sign here (optional)</span>
               </span>
@@ -280,7 +280,7 @@ export function LetterComposerForm({
             value={signerName}
             onChange={(e) => onSignerNameChange(e.target.value)}
             placeholder="Your name"
-            className="w-full max-w-[280px] border-0 bg-transparent text-[15.5px] text-on-surface placeholder:text-quaternary/55 focus:outline-none"
+            className="type-ui w-full max-w-[280px] border-0 bg-transparent text-on-surface placeholder:text-quaternary/55 focus:outline-none"
           />
         </div>
       </div>
@@ -292,7 +292,7 @@ export function LetterComposerForm({
           onClick={onSaveCopy}
           disabled={!hasContent || saveState === "saving"}
           className={cn(
-            "pressable inline-flex h-8 items-center gap-1.5 text-[13.5px] font-medium transition-colors disabled:opacity-35",
+            "type-caption pressable inline-flex h-8 items-center gap-1.5 font-medium transition-colors disabled:opacity-35",
             saveState === "saved" ? "text-success" : "text-tertiary hover:text-on-surface"
           )}
         >

@@ -65,11 +65,11 @@ export default function HomePage() {
             />
           </Link>
 
-          <h1 className="text-[24px] font-semibold leading-[1.3] tracking-[-0.024em] text-on-surface">
+          <h1 className="type-title text-on-surface">
             {home.displayName}
           </h1>
 
-          <p className="mt-3 text-[19px] font-normal leading-[1.58] tracking-[-0.01em] text-secondary text-pretty sm:text-[20px]">
+          <p className="type-lead mt-3 text-secondary text-pretty">
             <InlineMarkdown text={home.bio} />
           </p>
 
@@ -79,16 +79,9 @@ export default function HomePage() {
         {/* Currently */}
         {home.currently.length > 0 && (
           <Section aria-labelledby="home-currently">
-            <div className="flex items-baseline justify-between gap-4">
-              <SectionHeading id="home-currently">Currently</SectionHeading>
-              {home.currentlyUpdated && (
-                <span className="text-sm tabular-nums text-quaternary">
-                  {home.currentlyUpdated}
-                </span>
-              )}
-            </div>
+            <SectionHeading id="home-currently">Currently</SectionHeading>
 
-            <ul className="flex flex-col gap-2.5 text-[17px] leading-[1.6] text-secondary">
+            <ul className="type-body flex flex-col gap-2.5 text-secondary">
               {home.currently.map((line) => (
                 <li key={line} className="text-pretty">
                   <InlineMarkdown text={line} />
@@ -161,7 +154,7 @@ export default function HomePage() {
                     />
                   )}
                 </ListItemLabel>
-                <ListItemSubLabel className="flex-1 text-[16.5px] sm:truncate">
+                <ListItemSubLabel className="flex-1 sm:truncate">
                   <InlineMarkdown text={project.tagline} allowLinks={false} />
                 </ListItemSubLabel>
               </ListItem>
@@ -181,7 +174,7 @@ export default function HomePage() {
                 className="flex-col items-start gap-0 sm:flex-row sm:items-baseline sm:gap-2.5"
               >
                 <ListItemLabel className="shrink-0">{item.name}</ListItemLabel>
-                <ListItemSubLabel className="flex-1 text-[16.5px] sm:truncate">
+                <ListItemSubLabel className="flex-1 sm:truncate">
                   {item.description}
                 </ListItemSubLabel>
               </ListItem>

@@ -173,7 +173,7 @@ export function SiteShell({
             <Link
               href="/"
               onClick={() => setMenuOpen(false)}
-              className="truncate p-2 text-[15px] font-medium text-on-surface transition-opacity hover:opacity-75"
+              className="type-ui truncate p-2 font-medium text-on-surface transition-opacity hover:opacity-75"
             >
               {siteName}
             </Link>
@@ -193,7 +193,7 @@ export function SiteShell({
                   href={breadcrumb.href}
                   aria-current="page"
                   onClick={() => setMenuOpen(false)}
-                  className="truncate p-2 text-[15px] font-medium text-on-surface transition-opacity hover:opacity-75"
+                  className="type-ui truncate p-2 font-medium text-on-surface transition-opacity hover:opacity-75"
                 >
                   {breadcrumb.label}
                 </Link>

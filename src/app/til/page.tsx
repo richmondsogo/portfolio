@@ -39,24 +39,23 @@ export default function TilPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd) }}
       />
-      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-14 px-6 py-14 sm:py-24">
-        <header className="flex max-w-2xl flex-col gap-3">
-          <PageTitle>Today I Learned</PageTitle>
-          <p className="text-[17.5px] leading-[1.6] text-secondary">
-            Small engineering notes and quirks I ran into along the way.
-          </p>
-        </header>
+      <main className="mx-auto flex w-full max-w-[736px] flex-1 flex-col gap-12 px-6 py-14 sm:py-24">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-[180px_1fr] sm:gap-6">
+          <div className="sm:col-start-2">
+            <PageTitle>TIL</PageTitle>
+          </div>
+        </div>
 
-        <div className="flex flex-col gap-14">
+        <div className="flex flex-col gap-16">
           {entries.map((entry) => (
             <article
               key={entry.id}
               id={entry.id}
-              className="scroll-mt-20 grid grid-cols-1 gap-2 sm:grid-cols-[160px_1fr] sm:items-baseline sm:gap-8 md:grid-cols-[190px_1fr]"
+              className="scroll-mt-20 grid grid-cols-1 gap-2 sm:grid-cols-[180px_1fr] sm:items-baseline sm:gap-6"
             >
-              {/* Date + Like column (matches briOS TilFeed) */}
+              {/* Date + Like column aligned cleanly to the entry title */}
               <div className="flex flex-col sm:items-end">
-                <time dateTime={entry.isoDate} className="text-[15px] text-tertiary">
+                <time dateTime={entry.isoDate} className="type-ui text-tertiary">
                   {formatFullDate(entry.isoDate)}
                 </time>
                 <div className="mt-3 hidden sm:block">
@@ -69,9 +68,9 @@ export default function TilPage() {
               </div>
 
               {/* Content column */}
-              <div className="flex min-w-0 flex-col gap-3">
+              <div className="flex min-w-0 flex-col gap-2.5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="text-xl font-medium leading-[1.4] tracking-[-0.014em] text-on-surface">
+                  <h2 className="type-heading text-on-surface">
                     {entry.title}
                   </h2>
                   {!entry.published && (
@@ -81,12 +80,12 @@ export default function TilPage() {
                   )}
                 </div>
 
-                <p className="text-[16.5px] leading-[1.65] text-secondary">
+                <p className="type-body text-on-surface">
                   <InlineMarkdown text={entry.body} />
                 </p>
 
                 {entry.code && (
-                  <CodeBlock code={entry.code} lang={entry.codeLang} className="my-1" />
+                  <CodeBlock code={entry.code} lang={entry.codeLang} className="my-2" />
                 )}
 
                 <div className="mt-1 w-fit sm:hidden">

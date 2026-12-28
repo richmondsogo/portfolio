@@ -303,7 +303,7 @@ export function CommandPalette({
             placeholder="Jump to a page, project, or post..."
             autoComplete="off"
             spellCheck={false}
-            className="w-full border-0 bg-transparent text-[15.5px] text-on-surface placeholder:text-quaternary focus:outline-none"
+            className="type-ui w-full border-0 bg-transparent text-on-surface placeholder:text-quaternary focus:outline-none"
           />
         </div>
 
@@ -325,7 +325,7 @@ export function CommandPalette({
                     onMouseEnter={() => setActiveIndex(idx)}
                     onClick={() => void runEntry(entry)}
                     className={cn(
-                      "flex w-full items-center justify-between gap-3 rounded-[8px] px-3 py-2 text-left text-[14.5px] transition-colors",
+                      "type-meta flex w-full items-center justify-between gap-3 rounded-[8px] px-3 py-2 text-left transition-colors",
                       active
                         ? "bg-surface-container text-on-surface"
                         : "text-secondary hover:bg-surface-dim"

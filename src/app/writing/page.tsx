@@ -33,13 +33,11 @@ export default function WritingPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd) }}
       />
-      <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-16 px-6 py-16 leading-[1.6] sm:py-24">
-        <Section>
-          <PageTitle>Writing</PageTitle>
-        </Section>
+      <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-12 px-6 py-16 sm:py-24">
+        <PageTitle>Writing</PageTitle>
 
         {grouped.map(({ year, posts: yearPosts }) => (
-          <Section key={year} aria-labelledby={`year-${year}`}>
+          <Section key={year} aria-labelledby={`year-${year}`} className="gap-4">
             <SectionHeading id={`year-${year}`} className="tabular-nums">
               {year}
             </SectionHeading>
@@ -58,7 +56,7 @@ export default function WritingPage() {
           </Section>
         ))}
 
-        <p className="pt-2 text-[15px] text-tertiary">
+        <p className="type-ui pt-4 text-tertiary">
           Follow along via{" "}
           <a href="/rss.xml" className="link-body text-secondary">
             RSS

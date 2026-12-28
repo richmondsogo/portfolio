@@ -205,20 +205,20 @@ export function ListeningHistory({
                   className="hidden h-8 w-8 rounded-[5px] ring-[0.5px] ring-black/5 md:block dark:ring-white/5"
                 />
                 <div className="min-w-0 flex-1">
-                  <span className="block truncate text-[15px] font-medium text-on-surface">
+                  <span className="type-ui block truncate font-medium text-on-surface">
                     {track.song}
                   </span>
-                  <span className="block truncate text-sm text-tertiary md:hidden">
+                  <span className="type-meta block truncate text-tertiary md:hidden">
                     {track.artist}
                   </span>
                 </div>
               </div>
 
               {/* Desktop columns: Artist, Album, Played */}
-              <div className="hidden min-w-[150px] flex-1 truncate text-[15px] text-tertiary md:block">
+              <div className="type-ui hidden min-w-[150px] flex-1 truncate text-tertiary md:block">
                 {track.artist}
               </div>
-              <div className="hidden min-w-[150px] flex-1 truncate text-[15px] text-tertiary md:block">
+              <div className="type-ui hidden min-w-[150px] flex-1 truncate text-tertiary md:block">
                 {track.album}
               </div>
               <div className="hidden min-w-[132px] whitespace-nowrap text-sm tabular-nums text-tertiary md:flex md:items-center md:gap-2">

@@ -64,7 +64,7 @@ export default function AboutPage() {
           {about.paragraphs.map((paragraph, i) => (
             <p
               key={i}
-              className="text-[19px] font-normal leading-[1.6] tracking-[-0.01em] text-secondary text-pretty sm:text-[20px]"
+              className="type-lead text-secondary text-pretty"
             >
               <InlineMarkdown text={paragraph} />
             </p>
@@ -84,9 +84,9 @@ export default function AboutPage() {
               >
                 <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 sm:contents">
                   <ListItemLabel className="shrink-0">{item.org}</ListItemLabel>
-                  <ListItemSubLabel className="text-[16.5px]">{item.role}</ListItemSubLabel>
+                  <ListItemSubLabel>{item.role}</ListItemSubLabel>
                 </div>
-                <ListItemSubLabel className="text-[15.5px] tabular-nums sm:ml-auto sm:shrink-0">
+                <ListItemSubLabel className="type-ui tabular-nums sm:ml-auto sm:shrink-0">
                   {item.period}
                 </ListItemSubLabel>
               </ListItem>
@@ -126,7 +126,7 @@ export default function AboutPage() {
                     />
                   )}
                 </ListItemLabel>
-                <ListItemSubLabel className="flex-1 text-[16.5px] sm:truncate">
+                <ListItemSubLabel className="flex-1 sm:truncate">
                   <InlineMarkdown text={project.tagline} allowLinks={false} />
                 </ListItemSubLabel>
               </ListItem>
@@ -147,16 +147,16 @@ export default function AboutPage() {
                   {item.href ? (
                     <Link
                       href={item.href}
-                      className="text-[18px] font-medium text-on-surface underline-offset-3 hover:underline"
+                      className="type-heading text-on-surface underline-offset-3 hover:underline"
                     >
                       {item.title}
                     </Link>
                   ) : (
-                    <span className="text-[18px] font-medium text-on-surface">{item.title}</span>
+                    <span className="type-heading text-on-surface">{item.title}</span>
                   )}
-                  <p className="text-[15.5px] text-quaternary">{item.context}</p>
+                  <p className="type-ui text-quaternary">{item.context}</p>
                 </div>
-                <span className="shrink-0 text-[15px] tabular-nums text-quaternary">
+                <span className="type-ui shrink-0 tabular-nums text-quaternary">
                   {item.date}
                 </span>
               </li>
@@ -187,7 +187,7 @@ export default function AboutPage() {
                 className="flex-col items-start gap-0 sm:flex-row sm:items-baseline sm:gap-2.5"
               >
                 <ListItemLabel>{item.title}</ListItemLabel>
-                <ListItemSubLabel className="shrink-0 text-base">{item.authors}</ListItemSubLabel>
+                <ListItemSubLabel className="shrink-0">{item.authors}</ListItemSubLabel>
               </ListItem>
             ))}
           </List>

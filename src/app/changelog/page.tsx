@@ -43,7 +43,7 @@ export default function ChangelogPage() {
           {changelog.intro.map((paragraph, idx) => (
             <p
               key={idx}
-              className="text-[18px] leading-[1.62] text-secondary text-pretty sm:text-[19px]"
+              className="type-lead text-secondary text-pretty"
             >
               <InlineMarkdown text={paragraph} />
             </p>
@@ -55,7 +55,7 @@ export default function ChangelogPage() {
           <section key={year} aria-labelledby={`changelog-${year}`} className="flex flex-col gap-8">
             <h2
               id={`changelog-${year}`}
-              className="border-b border-border-subtle pb-3 text-base font-medium tabular-nums text-tertiary"
+              className="type-meta border-b border-border-subtle pb-3 font-medium tabular-nums text-tertiary"
             >
               {year}
             </h2>
@@ -68,20 +68,20 @@ export default function ChangelogPage() {
                 >
                   <div className="flex flex-col gap-0.5 sm:items-end sm:text-right">
                     {entry.isoDate ? (
-                      <time dateTime={entry.isoDate} className="text-[15px] text-tertiary">
+                      <time dateTime={entry.isoDate} className="type-meta text-tertiary">
                         {entry.date}
                       </time>
                     ) : (
-                      <span className="text-[15px] text-tertiary">{entry.date}</span>
+                      <span className="type-meta text-tertiary">{entry.date}</span>
                     )}
-                    <span className="text-[13.5px] text-quaternary">{entry.category}</span>
+                    <span className="type-caption text-quaternary">{entry.category}</span>
                   </div>
 
                   <div className="flex min-w-0 flex-col gap-2">
-                    <h3 className="text-[19px] font-medium leading-[1.38] tracking-[-0.012em] text-on-surface">
+                    <h3 className="type-heading text-on-surface">
                       {entry.title}
                     </h3>
-                    <p className="text-[16px] leading-[1.65] text-secondary">
+                    <p className="type-body text-secondary">
                       <InlineMarkdown text={entry.detail} />
                     </p>
                   </div>
@@ -96,9 +96,9 @@ export default function ChangelogPage() {
           <footer className="flex max-w-2xl flex-col gap-10 border-t border-border-subtle pt-12">
             {changelog.closing.map((sec) => (
               <section key={sec.title} className="flex flex-col gap-3">
-                <h2 className="text-base font-medium text-on-surface">{sec.title}</h2>
+                <h2 className="type-meta font-medium text-on-surface">{sec.title}</h2>
                 {sec.paragraphs.map((p, idx) => (
-                  <p key={idx} className="text-[16px] leading-[1.65] text-secondary">
+                  <p key={idx} className="type-body text-secondary">
                     <InlineMarkdown text={p} />
                   </p>
                 ))}

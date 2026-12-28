@@ -7,7 +7,6 @@ location: "Lagos & Osogbo, Nigeria"
 role: "Computer Science Undergraduate"
 headline: "Software engineer studying computer science, building backend systems, search tools, and software products."
 seoDescription: "Richmond Olorunsogo builds backend systems, search tools, and software products while studying computer science at Osun State University. Creator of Bottom Pot, Daybreak, Canji, and Pseudo-Scribe."
-currentlyUpdated: "Dec 2026"
 currently:
   - "Open to backend or software engineering internships when the right team comes along. See [project notes](/projects) or [say hello](/contact)."
 links:

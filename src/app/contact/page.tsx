@@ -85,7 +85,7 @@ export default function ContactPage() {
                     />
                   )}
                 </ListItemLabel>
-                <ListItemSubLabel className="text-[16.5px]">{item.detail}</ListItemSubLabel>
+                <ListItemSubLabel>{item.detail}</ListItemSubLabel>
               </ListItem>
             ))}
           </List>

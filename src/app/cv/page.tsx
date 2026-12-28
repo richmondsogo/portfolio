@@ -44,14 +44,14 @@ export default function CvPage() {
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="flex flex-col gap-1">
               <PageTitle className="print:text-[24px]">{home.name}</PageTitle>
-              <p className="text-[15.5px] text-secondary print:text-[13px]">
+              <p className="type-ui text-secondary print:text-[13px]">
                 {home.role}, {home.location}
               </p>
             </div>
             <PrintCvButton />
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[14.5px] text-tertiary print:text-[12px]">
+          <div className="type-meta flex flex-wrap items-center gap-x-4 gap-y-1 text-tertiary print:text-[12px]">
             <a href={home.links.email} className="hover:text-on-surface">
               {home.email}
             </a>
@@ -79,7 +79,7 @@ export default function CvPage() {
 
         {/* Summary */}
         <section aria-label="Summary">
-          <p className="text-[16.5px] leading-[1.62] text-secondary print:text-[13px] print:leading-[1.5]">
+          <p className="type-body text-secondary print:text-[13px] print:leading-[1.5]">
             <InlineMarkdown text={home.bio} />
           </p>
         </section>
@@ -94,18 +94,18 @@ export default function CvPage() {
               <li key={item.org} className="flex flex-col gap-1">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
                   <div className="flex flex-wrap items-baseline gap-x-2">
-                    <span className="text-[17px] font-medium text-on-surface print:text-[13.5px]">
+                    <span className="type-heading text-on-surface print:text-[13px]">
                       {item.org}
                     </span>
-                    <span className="text-[15.5px] text-tertiary print:text-[12.5px]">
+                    <span className="type-ui text-tertiary print:text-[12px]">
                       {item.role}
                     </span>
                   </div>
-                  <span className="text-[14.5px] tabular-nums text-quaternary print:text-[12px]">
+                  <span className="type-meta tabular-nums text-quaternary print:text-[12px]">
                     {item.period}, {item.location}
                   </span>
                 </div>
-                <p className="text-[15.5px] leading-[1.58] text-secondary print:text-[12.5px] print:leading-[1.45]">
+                <p className="type-ui text-secondary print:text-[12px] print:leading-[1.45]">
                   {item.summary}
                 </p>
               </li>
@@ -125,7 +125,7 @@ export default function CvPage() {
                   <div className="flex flex-wrap items-baseline gap-x-2.5">
                     <Link
                       href={`/projects/${project.slug}`}
-                      className="text-[17px] font-medium text-on-surface underline-offset-3 hover:underline print:text-[13.5px]"
+                      className="type-heading text-on-surface underline-offset-3 hover:underline print:text-[13px]"
                     >
                       {project.name}
                     </Link>
@@ -134,21 +134,21 @@ export default function CvPage() {
                         href={project.liveUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-[13.5px] text-quaternary hover:text-secondary print:text-[11.5px]"
+                        className="type-caption text-quaternary hover:text-secondary print:text-[11px]"
                       >
                         {displayHost(project.liveUrl)}
                       </a>
                     )}
                   </div>
-                  <span className="text-[14px] tabular-nums text-quaternary print:text-[12px]">
+                  <span className="type-meta tabular-nums text-quaternary print:text-[12px]">
                     {project.year}
                   </span>
                 </div>
-                <p className="text-[15.5px] leading-[1.58] text-secondary print:text-[12.5px] print:leading-[1.45]">
+                <p className="type-ui text-secondary print:text-[12px] print:leading-[1.45]">
                   <InlineMarkdown text={project.summary} allowLinks={false} />
                 </p>
                 {project.stack.length > 0 && (
-                  <p className="text-[13.5px] text-quaternary print:text-[11.5px]">
+                  <p className="type-caption text-quaternary print:text-[11px]">
                     {project.stack.join(", ")}
                   </p>
                 )}
@@ -170,14 +170,14 @@ export default function CvPage() {
                   className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4"
                 >
                   <div className="min-w-0 flex-1">
-                    <span className="text-[15.5px] font-medium text-on-surface print:text-[12.5px]">
+                    <span className="type-ui font-medium text-on-surface print:text-[12px]">
                       {item.title}
                     </span>
-                    <span className="text-[14.5px] text-quaternary print:text-[12px]">
+                    <span className="type-meta text-quaternary print:text-[12px]">
                       , {item.context}
                     </span>
                   </div>
-                  <span className="shrink-0 text-[14px] tabular-nums text-quaternary print:text-[12px]">
+                  <span className="type-meta shrink-0 tabular-nums text-quaternary print:text-[12px]">
                     {item.date}
                   </span>
                 </li>

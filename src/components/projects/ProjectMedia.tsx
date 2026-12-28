@@ -158,7 +158,7 @@ export function ProjectMedia({
         </div>
 
         {media.caption && (
-          <figcaption className="text-[13.5px] leading-snug text-quaternary">
+          <figcaption className="type-caption text-quaternary">
             {media.caption}
           </figcaption>
         )}

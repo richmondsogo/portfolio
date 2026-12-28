@@ -117,7 +117,15 @@ function SortHeaderButton({
   );
 }
 
-export function StackTable({ items }: { items: StackItem[] }) {
+export function StackTable({
+  items,
+  title = "Stack",
+  subtitle,
+}: {
+  items: StackItem[];
+  title?: string;
+  subtitle?: string;
+}) {
   const [platform, setPlatform] = useState<"all" | Platform>("all");
   const [sortCol, setSortCol] = useState<SortColumn | null>(null);
   const [sortDir, setSortDir] = useState<SortDirection>("none");
@@ -201,13 +209,14 @@ export function StackTable({ items }: { items: StackItem[] }) {
   return (
     <main className="w-full flex-1 pb-20">
       <div className="border-b border-border-subtle px-4 pb-4 pt-6 sm:pt-8">
-        <h1 className="text-[22px] font-semibold tracking-[-0.022em] text-on-surface">
-          Stack
+        <h1 className="type-title text-on-surface">
+          {title}
         </h1>
-        <p className="mt-1 max-w-2xl text-[15.5px] leading-[1.55] text-tertiary">
-          The real languages, CLI tools, dependencies, and everyday hardware I actually use.
-          No studio desk fantasy, just what survived daily builds.
-        </p>
+        {subtitle && (
+          <p className="type-ui mt-1.5 max-w-2xl text-tertiary">
+            {subtitle}
+          </p>
+        )}
       </div>
 
       {/* Quiet Underline Filter Controls (zero clumsy pills on mobile) */}
@@ -310,7 +319,7 @@ export function StackTable({ items }: { items: StackItem[] }) {
                     href={sanitizeHref(item.url, "#")}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex max-w-full items-center gap-1 text-[15px] font-medium text-on-surface"
+                    className="type-ui inline-flex max-w-full items-center gap-1 font-medium text-on-surface"
                   >
                     <span className="truncate underline-offset-3 group-hover:underline">
                       {item.name}
@@ -328,7 +337,7 @@ export function StackTable({ items }: { items: StackItem[] }) {
               </div>
 
               {/* Description column (desktop) */}
-              <div className="hidden text-[15px] text-tertiary transition-colors duration-150 group-hover:text-secondary md:col-span-5 md:block">
+              <div className="type-ui hidden text-tertiary transition-colors duration-150 group-hover:text-secondary md:col-span-5 md:block">
                 <InlineMarkdown text={item.description} />
               </div>
 
@@ -391,13 +400,13 @@ export function StackTable({ items }: { items: StackItem[] }) {
             </div>
           </div>
           <div className="border-t border-border-subtle px-4 py-3">
-            <p className="text-[13px] leading-[1.5] text-secondary">{hovered.item.description}</p>
+            <p className="type-caption text-secondary">{hovered.item.description}</p>
             <div className="mt-2.5 flex flex-wrap gap-1.5">
               {hovered.item.platforms.map((p) => (
                 <span
                   key={p}
                   className={cn(
-                    "rounded-[4px] px-1.5 py-0.5 text-[11px] font-medium",
+                    "type-micro rounded-[4px] px-1.5 py-0.5 font-medium",
                     PLATFORM_BADGE_COLORS[p]
                   )}
                 >

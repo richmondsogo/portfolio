@@ -106,9 +106,8 @@ export interface HomeContent {
   role: string;
   headline: string;
   bio: string;
+  bioNote?: string;
   seoDescription: string;
-  currentlyUpdated?: string;
-  currently: string[];
   links: SiteLinks;
   sections: HomeSectionLink[];
 }

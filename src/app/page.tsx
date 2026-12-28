@@ -70,26 +70,11 @@ export default function HomePage() {
           </h1>
 
           <p className="type-lead mt-3 text-secondary text-pretty">
-            <InlineMarkdown text={home.bio} />
+            <InlineMarkdown text={home.bioNote ? `${home.bio} ${home.bioNote}` : home.bio} />
           </p>
 
           <SocialLinks links={home.links} email={home.email} size="lg" className="mt-8" />
         </Section>
-
-        {/* Currently */}
-        {home.currently.length > 0 && (
-          <Section aria-labelledby="home-currently">
-            <SectionHeading id="home-currently">Currently</SectionHeading>
-
-            <ul className="type-body flex flex-col gap-2.5 text-secondary">
-              {home.currently.map((line) => (
-                <li key={line} className="text-pretty">
-                  <InlineMarkdown text={line} />
-                </li>
-              ))}
-            </ul>
-          </Section>
-        )}
 
         {/* Writing */}
         <Section aria-labelledby="home-writing">

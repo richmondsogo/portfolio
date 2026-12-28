@@ -2,17 +2,17 @@
 title: "Personal Changelog"
 ---
 
-I'm a computer science student who likes building things, pulling apart interesting problems, and seeing where software actually helps. My attention and interests crosses software engineering, product thinking, machine learning, reading, and visual culture.
+I'm a computer science student who likes building things, pulling apart interesting problems, and seeing where software actually helps. My attention and interests cross software engineering, product thinking, machine learning, reading, and visual culture.
 
 This is a record of that movement. 
 
 ## Wiring this site directly to my Obsidian vault
-2026-12-26 | Building · Portfolio | 2026 | richmondsogo/portfolio
+2026-12-26 | Building, Portfolio | 2026 | richmondsogo/portfolio
 
 Rebuilt my personal site so almost every page lives as plain Markdown in Obsidian. Flipping a `published` tag pushes through CI straight to static edge HTML, and `/listening` archives Spotify history onto its own branch every two hours.
 
 ## Theme polarity, offline reading, and swipe haptics in Daybreak
-2026-12-26 | Building · Craft | 2026 | richmondsogo/Daybreak
+2026-12-26 | Building, Craft | 2026 | richmondsogo/Daybreak
 
 Shipped the Service Worker reading cache, quiet offline state, and centered mobile swipe gestures in [Daybreak](https://daybreak-reader.vercel.app) so saved digests open fast even on spotty campus data.
 
@@ -37,7 +37,7 @@ Following and hiding sources, filtering topics, searching, saving articles, and 
 Extracted my recurring engineering rules, design restraint guidelines, and skill setups into a standalone starter repo instead of copying boilerplate across projects.
 
 ## Taking light fiction seriously
-2026-12-11 | Reading · Writing | 2026
+2026-12-11 | Reading, Writing | 2026
 
 Light novels made me think about the tension between readability and literary ambition. They move fast, sometimes almost too easily, and that accessibility is its own craft. Started wondering whether I could write one myself.
 
@@ -52,12 +52,12 @@ Put [Canji](https://canji-nu.vercel.app) live on Firefox Add-ons with 170+ curre
 Converted the lecture-notes workflow into four zero-script `SKILL.md` files that drop straight into Claude, Codex, Gemini, and web chats without execution friction.
 
 ## Finding Daybreak's visual voice
-2026-12-06 | Design · Building | 2026 | richmondsogo/Daybreak
+2026-12-06 | Design, Building | 2026 | richmondsogo/Daybreak
 
 Explored visual directions for Daybreak. Acid Chartreuse (`#D4F23A`) against a near-black reading canvas stood out as sharp and energetic without needing a heavy design system.
 
 ## Making Bottom Pot feel like a real product
-2026-11-27 | Building · Product design | 2026 | richmondsogo/bottom-pot
+2026-11-27 | Building, Product design | 2026 | richmondsogo/bottom-pot
 
 Bottom Pot had solid infrastructure, but it still felt like a developer tool. Studied Shiori and JEV Job Search for spacing, type, and hierarchy while keeping Bottom Pot unmistakably its own before letting beta testers in.
 
@@ -77,7 +77,7 @@ Caught suspected data contamination in Bottom Pot, purged synthetic Greenhouse r
 Merged a Lever quality-pipeline upgrade into Bottom Pot. A job search engine is only as good as the roles coming in, so source coverage and listing quality have to move together.
 
 ## Open-sourcing Camera Monitor after SIWES
-2026-10-15 | Systems · Work | 2026 | richmondsogo/camera-ping
+2026-10-15 | Systems, Work | 2026 | richmondsogo/camera-ping
 
 Packaged [Camera Monitor](/projects/camera-ping) as a self-contained offline Windows installer for Hikvision camera fleets during my Krones rotation, complete with embedded Python, 14-day rotating SQLite backups, and clean operator docs.
 
@@ -97,12 +97,12 @@ Built the first IMAP ingestion worker to pull Medium Daily Digest emails out of 
 Started with a rough Playwright script hitting Greenhouse and Ashby because "Remote" job boards kept wasting my time on US-only forms.
 
 ## Building Pseudo-Scribe v1 and Clear Lines
-2026-08-14 | Building · Desktop | 2026 | richmondsogo/clear-lines
+2026-08-14 | Building, Desktop | 2026 | richmondsogo/clear-lines
 
 Built [Clear Lines](/projects/clear-lines), a local-only Tauri v2 + Rust scratchpad on Windows, and started [Pseudo-Scribe](/projects/pseudo-scribe) to compile university syllabi into clean LaTeX PDFs with locked notation.
 
 ## Choosing a practical SIWES placement
-August | Work · Learning | 2026
+August | Work, Learning | 2026
 
 Picked an industrial training placement across IT infrastructure and Supply Chain in Lagos at Krones LCS Center West Africa. Shipping for non-engineers on locked-down Windows machines taught me more discipline than side projects ever did.
 
@@ -112,7 +112,7 @@ Earlier in 2026 | Learning | 2026
 Moved my career focus away from pure UI/UX toward software engineering, with machine learning and intelligent systems as the longer-term target. Python became my primary language, and I made a rule to learn fundamentals by hand instead of letting AI do the thinking for me.
 
 ## Exploring a left-hand bias HCI question
-Earlier in 2026 | Research · Product thinking | 2026
+Earlier in 2026 | Research, Product thinking | 2026
 
 Started looking at a thesis direction around left-hand bias in mainstream mobile layouts: how default thumb zones quietly make everyday interfaces worse for left-handed users, and what genuinely balanced layouts look like.
 
@@ -130,7 +130,7 @@ Worked on live backend operations and kept ICT certification exam infrastructure
 
 ## Ongoing interests
 
-I read fiction, especially classic and demanding novels; I'm into fragrances, chess, running, volleyball, and amateur photography. I also keep coming back to the details of well designed products: type, spacing, color, form and esthetics.
+I read fiction, especially classic and demanding novels; I'm into fragrances, chess, running, volleyball, and amateur photography. I also keep coming back to the details of well-designed products: type, spacing, color, form, and aesthetics.
 
 ## Keeping this changelog
 

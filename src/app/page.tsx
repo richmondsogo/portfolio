@@ -10,6 +10,7 @@ import {
   Section,
   SectionHeading,
 } from "@/components/ListComponents";
+import { SiteFooter } from "@/components/SiteFooter";
 import { SocialLinks } from "@/components/SocialLinks";
 import { SITE_ASSETS } from "@/config/site";
 import {
@@ -188,6 +189,7 @@ export default function HomePage() {
           </List>
         </Section>
       </main>
+      <SiteFooter />
     </>
   );
 }

@@ -16,6 +16,7 @@ export function GET() {
     `> ${home.bio}`,
     "",
     `- Website: ${SITE_URL}`,
+    `- RSS: ${SITE_URL}/rss.xml`,
     `- GitHub: ${home.links.github}`,
     `- X / Twitter: ${home.links.twitter}`,
     `- LinkedIn: ${home.links.linkedin}`,
@@ -50,6 +51,7 @@ export function GET() {
     `- [Changelog](${SITE_URL}/changelog)`,
     `- [Listening](${SITE_URL}/listening)`,
     `- [Contact](${SITE_URL}/contact)`,
+    `- [CV](${SITE_URL}/cv)`,
   ];
 
   return new Response(lines.join("\n") + "\n", {

@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
+import { cache } from "react";
 import { isNotePublished, type RawFrontmatter } from "./obsidian";
 import {
   READING_TOPICS,
@@ -101,7 +102,7 @@ function parseMarkdownTable(markdown: string): Array<Record<string, string>> {
   return rows;
 }
 
-export function getHomeContent(): HomeContent {
+export const getHomeContent = cache(function getHomeContent(): HomeContent {
   const { data, content } = readMarkdownFile(path.join(PAGES_DIR, "Home.md"));
   const linksRaw = (data.links || {}) as Record<string, unknown>;
   const email = String(data.email || "richmondsogo@gmail.com").trim();
@@ -147,9 +148,9 @@ export function getHomeContent(): HomeContent {
     },
     sections,
   };
-}
+});
 
-export function getAboutContent(): AboutContent {
+export const getAboutContent = cache(function getAboutContent(): AboutContent {
   const { data, content } = readMarkdownFile(path.join(PAGES_DIR, "About.md"));
 
   const paragraphs = content
@@ -186,10 +187,9 @@ export function getAboutContent(): AboutContent {
     .filter((p) => p.title);
 
   return { paragraphs, experience, presentations };
-}
+});
 
-export function getAllProjects(options?: { includeDrafts?: boolean }): Project[] {
-  const includeDrafts = options?.includeDrafts ?? false;
+const loadAllProjects = cache(function loadAllProjects(includeDrafts: boolean): Project[] {
   if (!fs.existsSync(PROJECTS_DIR)) return [];
 
   const entries = fs.readdirSync(PROJECTS_DIR, { withFileTypes: true });
@@ -230,9 +230,20 @@ export function getAllProjects(options?: { includeDrafts?: boolean }): Project[]
       data.media && typeof data.media === "object" && !Array.isArray(data.media)
         ? (data.media as Record<string, unknown>)
         : undefined;
+    const rawVideo = rawMedia ? optionalStr(rawMedia.video) : undefined;
+    const explicitMp4 = rawMedia ? optionalStr(rawMedia.videoMp4) : undefined;
+    const inferredMp4 =
+      !explicitMp4 &&
+      rawVideo &&
+      rawVideo.startsWith("/") &&
+      rawVideo.endsWith(".webm") &&
+      fs.existsSync(path.join(process.cwd(), "public", rawVideo.replace(/\.webm$/, ".mp4")))
+        ? rawVideo.replace(/\.webm$/, ".mp4")
+        : undefined;
     const media: ProjectMediaItem | undefined = rawMedia
       ? {
-          video: optionalStr(rawMedia.video),
+          video: rawVideo,
+          videoMp4: explicitMp4 || inferredMp4,
           poster: optionalStr(rawMedia.poster),
           caption: optionalStr(rawMedia.caption),
         }
@@ -264,6 +275,10 @@ export function getAllProjects(options?: { includeDrafts?: boolean }): Project[]
   }
 
   return projects.sort((a, b) => a.order - b.order || a.name.localeCompare(b.name));
+});
+
+export function getAllProjects(options?: { includeDrafts?: boolean }): Project[] {
+  return loadAllProjects(options?.includeDrafts ?? false);
 }
 
 export function groupProjectsByYear(
@@ -288,7 +303,7 @@ export function getProjectBySlug(
   return getAllProjects(options).find((p) => p.slug === slug);
 }
 
-export function getChangelogContent(): ChangelogContent {
+export const getChangelogContent = cache(function getChangelogContent(): ChangelogContent {
   const { data, content } = readMarkdownFile(path.join(PAGES_DIR, "Changelog.md"));
   const sections = parseHeadingSections(content);
 
@@ -385,13 +400,13 @@ export function getChangelogContent(): ChangelogContent {
 
   const closing = bodyClosing.length > 0 ? bodyClosing : frontmatterClosing;
   return { intro, entries, closing };
-}
+});
 
 export function getChangelogEntries(): ChangelogEntry[] {
   return getChangelogContent().entries;
 }
 
-export function getAmaItems(): AmaItem[] {
+export const getAmaItems = cache(function getAmaItems(): AmaItem[] {
   const { content } = readMarkdownFile(path.join(PAGES_DIR, "AMA.md"));
   const sections = parseHeadingSections(content);
 
@@ -417,9 +432,9 @@ export function getAmaItems(): AmaItem[] {
       initialLikes,
     };
   });
-}
+});
 
-export function getStackItems(): StackItem[] {
+export const getStackItems = cache(function getStackItems(): StackItem[] {
   const { content } = readMarkdownFile(path.join(PAGES_DIR, "Stack.md"));
   const rows = parseMarkdownTable(content);
   const allowedPlatforms = new Set<string>(STACK_PLATFORMS);
@@ -445,9 +460,9 @@ export function getStackItems(): StackItem[] {
       };
     })
     .filter((item) => item.name);
-}
+});
 
-export function getReadingItems(): ReadingItem[] {
+export const getReadingItems = cache(function getReadingItems(): ReadingItem[] {
   const { content } = readMarkdownFile(path.join(PAGES_DIR, "Reading List.md"));
   const rows = parseMarkdownTable(content);
   const allowedTopics = new Set<string>(READING_TOPICS);
@@ -477,4 +492,4 @@ export function getReadingItems(): ReadingItem[] {
       };
     })
     .filter((item) => item.title);
-}
+});

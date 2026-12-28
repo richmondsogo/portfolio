@@ -18,14 +18,18 @@ export default async function ArticleOpenGraphImage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  const includeDrafts = process.env.NODE_ENV === "development";
   const home = getHomeContent();
-  const post = getWritingPostBySlug(slug, { includeDrafts: true });
+  const post = getWritingPostBySlug(slug, { includeDrafts });
+  if (!post) {
+    return new Response("Not found", { status: 404 });
+  }
   const avatarBytes = await readFile(path.join(process.cwd(), "public", "images", "avatar.png"));
   const avatarDataUrl = `data:image/png;base64,${avatarBytes.toString("base64")}`;
 
-  const title = post?.title || home.name;
-  const subtitle = post?.summary || home.headline;
-  const dateLabel = post ? formatShortDate(post.date) : "";
+  const title = post.title || home.name;
+  const subtitle = post.summary || home.headline;
+  const dateLabel = formatShortDate(post.date);
 
   return new ImageResponse(
     (

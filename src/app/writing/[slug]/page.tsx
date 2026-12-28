@@ -90,12 +90,9 @@ export default async function WritingPostPage({
               {formatShortDate(post.date)}
             </time>
             {!post.published && (
-              <>
-                <span aria-hidden="true">·</span>
-                <span className="rounded bg-surface-container px-2 py-0.5 text-xs text-on-surface">
-                  Draft
-                </span>
-              </>
+              <span className="rounded bg-surface-container px-2 py-0.5 text-xs text-on-surface">
+                Draft
+              </span>
             )}
           </div>
 

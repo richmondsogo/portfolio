@@ -32,6 +32,6 @@ I build software to get rid of annoyances and problems I keep running into. Most
 
 [Bottom Pot](https://bottom-pot-puce.vercel.app) indexes open roles straight from company boards and tells you if your country qualifies before you apply. [Daybreak](https://daybreak-reader.vercel.app) pulls Medium digests out of Gmail into a quiet offline reader. [Canji](https://canji-nu.vercel.app) converts storefront prices right on the page across 170+ currencies without touching a server.
 
-Last year I spent three months at Krones LCS Center West Africa across IT and Supply Chain. I shipped [Camera Monitor](/projects/camera-ping) for their local camera fleets, imaged ThinkPads with OSDCloud, and reconciled SAP orders in the warehouse.
+Earlier this year I spent three months at Krones LCS Center West Africa across IT and Supply Chain. I shipped [Camera Monitor](/projects/camera-ping) for their local camera fleets, imaged ThinkPads with OSDCloud, and reconciled SAP orders in the warehouse.
 
 I'm in my third year studying Computer Science at Osun State University. Outside code, I read a lot, keep most of my writing in Obsidian, and collect warm-weather fragrances.

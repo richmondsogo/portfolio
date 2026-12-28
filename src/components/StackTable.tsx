@@ -4,7 +4,7 @@ import Image from "next/image";
 import React, { useMemo, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, ArrowUpRight } from "@phosphor-icons/react";
 import { InlineMarkdown } from "@/components/InlineMarkdown";
-import { LikeButton } from "@/components/LikeButton";
+import { LikeButton, readStoredLikes } from "@/components/LikeButton";
 import { STACK_PLATFORMS, type Platform, type StackItem } from "@/lib/types";
 import { cn, sanitizeHref } from "@/lib/utils";
 
@@ -148,9 +148,9 @@ export function StackTable({ items }: { items: StackItem[] }) {
 
     return [...base].sort((a, b) => {
       if (sortCol === "likes") {
-        return sortDir === "desc"
-          ? b.initialLikes - a.initialLikes
-          : a.initialLikes - b.initialLikes;
+        const likesA = a.initialLikes + readStoredLikes(`stack:${a.id}`, 5);
+        const likesB = b.initialLikes + readStoredLikes(`stack:${b.id}`, 5);
+        return sortDir === "desc" ? likesB - likesA : likesA - likesB;
       }
       const va =
         sortCol === "name"

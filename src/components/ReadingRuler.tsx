@@ -33,18 +33,28 @@ export function ReadingRuler() {
   const [scrollable, setScrollable] = useState(false);
 
   useEffect(() => {
-    let discovered: Array<{ el: HTMLElement; item: TocHeading }> = [];
+    let discovered: Array<{ el: HTMLElement; top: number; item: TocHeading }> = [];
+    let maxScroll = 0;
     let rafId = 0;
+
+    function recomputeOffsets() {
+      const scrollY = window.scrollY;
+      maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      for (const entry of discovered) {
+        entry.top = entry.el.getBoundingClientRect().top + scrollY;
+      }
+    }
 
     function scanHeadings() {
       const prose = document.querySelector(".mdx-prose");
-      const next: Array<{ el: HTMLElement; item: TocHeading }> = [];
+      const next: Array<{ el: HTMLElement; top: number; item: TocHeading }> = [];
+      const scrollY = window.scrollY;
 
       if (prose) {
         const usedIds = new Set<string>();
         const nodes = Array.from(prose.querySelectorAll<HTMLElement>("h2, h3"));
         for (const el of nodes) {
-          const text = (el.textContent || "").trim();
+          const text = (el.textContent || "").replace(/\s*#$/, "").trim();
           if (!text) continue;
 
           let id = el.id || makeSlug(text) || `section-${next.length + 1}`;
@@ -58,6 +68,7 @@ export function ReadingRuler() {
 
           next.push({
             el,
+            top: el.getBoundingClientRect().top + scrollY,
             item: {
               id,
               text,
@@ -68,32 +79,32 @@ export function ReadingRuler() {
       }
 
       discovered = next;
+      maxScroll = document.documentElement.scrollHeight - window.innerHeight;
       setHeadings(next.map((d) => d.item));
     }
 
     function measure() {
-      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
       if (maxScroll < 260) {
         setScrollable(false);
         return;
       }
       setScrollable(true);
-      const nextProgress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+      const scrollY = window.scrollY;
+      const nextProgress = Math.min(1, Math.max(0, scrollY / maxScroll));
       setProgress(nextProgress);
 
       if (discovered.length > 0) {
-        const threshold = 132;
+        const thresholdY = scrollY + 132;
         let current = 0;
         for (let i = 0; i < discovered.length; i += 1) {
-          const top = discovered[i].el.getBoundingClientRect().top;
-          if (top <= threshold) {
+          if (discovered[i].top <= thresholdY) {
             current = i;
           } else {
             break;
           }
         }
         // If scrolled all the way to the bottom, activate the last heading
-        if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 24) {
+        if (scrollY >= maxScroll - 24) {
           current = discovered.length - 1;
         }
         setActiveHeadingIdx(current);
@@ -108,19 +119,36 @@ export function ReadingRuler() {
       });
     }
 
+    function onResize() {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        recomputeOffsets();
+        measure();
+      });
+    }
+
     rafId = window.requestAnimationFrame(() => {
       rafId = 0;
       scanHeadings();
       measure();
     });
 
+    const proseEl = document.querySelector(".mdx-prose");
+    const resizeObserver =
+      typeof ResizeObserver !== "undefined" && proseEl
+        ? new ResizeObserver(() => onResize())
+        : null;
+    if (resizeObserver && proseEl) resizeObserver.observe(proseEl);
+
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
+    window.addEventListener("resize", onResize, { passive: true });
 
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
+      resizeObserver?.disconnect();
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      window.removeEventListener("resize", onResize);
     };
   }, []);
 

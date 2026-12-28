@@ -1,5 +1,7 @@
 import { InlineMarkdown } from "@/components/InlineMarkdown";
 import { LikeButton } from "@/components/LikeButton";
+import { PageTitle } from "@/components/ListComponents";
+import { CodeBlock } from "@/components/mdx/CodeBlock";
 import { createBreadcrumbJsonLd, createPageMetadata, serializeJsonLd } from "@/lib/metadata";
 import { getAllTilEntries } from "@/lib/til";
 import { getHomeContent } from "@/lib/vault";
@@ -37,14 +39,20 @@ export default function TilPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd) }}
       />
-      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-6 py-12 sm:py-20">
-        <h1 className="sr-only">Today I Learned</h1>
+      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-14 px-6 py-14 sm:py-24">
+        <header className="flex max-w-2xl flex-col gap-3">
+          <PageTitle>Today I Learned</PageTitle>
+          <p className="text-[17.5px] leading-[1.6] text-secondary">
+            Small engineering notes and quirks I ran into along the way.
+          </p>
+        </header>
 
         <div className="flex flex-col gap-14">
           {entries.map((entry) => (
             <article
               key={entry.id}
-              className="grid grid-cols-1 gap-2 sm:grid-cols-[160px_1fr] sm:items-baseline sm:gap-8 md:grid-cols-[190px_1fr]"
+              id={entry.id}
+              className="scroll-mt-20 grid grid-cols-1 gap-2 sm:grid-cols-[160px_1fr] sm:items-baseline sm:gap-8 md:grid-cols-[190px_1fr]"
             >
               {/* Date + Like column (matches briOS TilFeed) */}
               <div className="flex flex-col sm:items-end">
@@ -78,9 +86,7 @@ export default function TilPage() {
                 </p>
 
                 {entry.code && (
-                  <pre className="overflow-x-auto rounded-[10px] border border-border-subtle bg-surface-dim px-4 py-3 font-mono text-[13.5px] leading-[1.55] text-on-surface">
-                    <code>{entry.code}</code>
-                  </pre>
+                  <CodeBlock code={entry.code} lang={entry.codeLang} className="my-1" />
                 )}
 
                 <div className="mt-1 w-fit sm:hidden">

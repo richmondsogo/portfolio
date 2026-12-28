@@ -12,7 +12,7 @@ export default async function OpenGraphImage() {
   const topProjects = getAllProjects({ includeDrafts: false })
     .slice(0, 6)
     .map((p) => p.name)
-    .join(" · ");
+    .join(", ");
   const avatarBytes = await readFile(path.join(process.cwd(), "public", "images", "avatar.png"));
   const avatarDataUrl = `data:image/png;base64,${avatarBytes.toString("base64")}`;
 
@@ -49,7 +49,7 @@ export default async function OpenGraphImage() {
               {home.displayName}
             </span>
             <span style={{ fontSize: 22, color: "#525252", marginTop: 4 }}>
-              Osun State University · Computer Science
+              Computer Science, Osun State University
             </span>
           </div>
         </div>
@@ -64,7 +64,7 @@ export default async function OpenGraphImage() {
               color: "#171717",
             }}
           >
-            Backend systems, data pipelines, and applied ML tools.
+            Backend systems, search tools, and software products.
           </div>
           <div style={{ fontSize: 26, color: "#525252", lineHeight: 1.4 }}>{topProjects}</div>
         </div>

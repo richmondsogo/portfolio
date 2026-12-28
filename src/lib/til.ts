@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
+import { cache } from "react";
 import { isNotePublished, type RawFrontmatter } from "./obsidian";
 import { formatShortDate, slugify } from "./utils";
 
@@ -14,14 +15,16 @@ export interface TilEntry {
   project?: string;
   body: string;
   code?: string;
+  codeLang?: string;
   initialLikes: number;
   published: boolean;
   sourceFile: string;
 }
 
-function splitBodyAndCode(rawBody: string): { body: string; code?: string } {
-  const codeMatch = rawBody.match(/```[a-zA-Z0-9_-]*\r?\n([\s\S]*?)```/);
-  const code = codeMatch ? codeMatch[1].trim() : undefined;
+function splitBodyAndCode(rawBody: string): { body: string; code?: string; codeLang?: string } {
+  const codeMatch = rawBody.match(/```([a-zA-Z0-9_-]*)\r?\n([\s\S]*?)```/);
+  const codeLang = codeMatch?.[1]?.trim() || undefined;
+  const code = codeMatch ? codeMatch[2].trim() : undefined;
   const body = rawBody
     .replace(/```[\s\S]*?```/g, "")
     .replace(/^[ \t]*(?:#(?:published|publish|draft|wip)\b[ \t]*)+$/gim, "")
@@ -29,11 +32,10 @@ function splitBodyAndCode(rawBody: string): { body: string; code?: string } {
     .replace(/<!--[\s\S]*?-->/g, "")
     .trim();
 
-  return { body, code };
+  return { body, code, codeLang };
 }
 
-export function getAllTilEntries(options?: { includeDrafts?: boolean }): TilEntry[] {
-  const includeDrafts = options?.includeDrafts ?? false;
+const loadAllTilEntries = cache(function loadAllTilEntries(includeDrafts: boolean): TilEntry[] {
   if (!fs.existsSync(TIL_DIR)) return [];
 
   const files = fs.readdirSync(TIL_DIR, { withFileTypes: true });
@@ -64,7 +66,7 @@ export function getAllTilEntries(options?: { includeDrafts?: boolean }): TilEntr
         ? fm.title.trim()
         : baseName.replace(/[-_]+/g, " ");
 
-    const { body, code } = splitBodyAndCode(parsed.content);
+    const { body, code, codeLang } = splitBodyAndCode(parsed.content);
 
     entries.push({
       id: typeof fm.slug === "string" && fm.slug.trim() ? slugify(fm.slug) : slugify(baseName),
@@ -74,6 +76,7 @@ export function getAllTilEntries(options?: { includeDrafts?: boolean }): TilEntr
       project: typeof fm.project === "string" && fm.project.trim() ? fm.project.trim() : undefined,
       body,
       code,
+      codeLang,
       initialLikes: typeof fm.initialLikes === "number" ? fm.initialLikes : 12,
       published,
       sourceFile: entry.name,
@@ -81,4 +84,8 @@ export function getAllTilEntries(options?: { includeDrafts?: boolean }): TilEntr
   }
 
   return entries.sort((a, b) => new Date(b.isoDate).getTime() - new Date(a.isoDate).getTime());
+});
+
+export function getAllTilEntries(options?: { includeDrafts?: boolean }): TilEntry[] {
+  return loadAllTilEntries(options?.includeDrafts ?? false);
 }

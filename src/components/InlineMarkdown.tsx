@@ -1,19 +1,9 @@
 import React from "react";
 import Link from "next/link";
+import { sanitizeHref } from "@/lib/utils";
 
 const TOKEN_PATTERN =
   "(\\*{2}[^*\\n]+\\*{2}|\\*[^*\\n]+\\*|`[^`\\n]+`|==[^=\\n]+==|~~[^~\\n]+~~|\\[[^\\]]+\\]\\([^)]+\\))";
-
-function isSafeHref(href: string): boolean {
-  const trimmed = href.trim();
-  return (
-    trimmed.startsWith("/") ||
-    trimmed.startsWith("#") ||
-    trimmed.startsWith("https://") ||
-    trimmed.startsWith("http://") ||
-    trimmed.startsWith("mailto:")
-  );
-}
 
 export function InlineMarkdown({
   text,
@@ -75,8 +65,8 @@ export function InlineMarkdown({
       const linkMatch = token.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
       if (linkMatch) {
         const [, label, rawHref] = linkMatch;
-        const href = rawHref.trim();
-        if (!allowLinks || !isSafeHref(href)) {
+        const href = sanitizeHref(rawHref);
+        if (!allowLinks || !href) {
           nodes.push(label);
         } else if (href.startsWith("/") || href.startsWith("#")) {
           nodes.push(
@@ -89,8 +79,8 @@ export function InlineMarkdown({
             <a
               key={key++}
               href={href}
-              target={href.startsWith("http") ? "_blank" : undefined}
-              rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
+              target={/^https?:/i.test(href) ? "_blank" : undefined}
+              rel={/^https?:/i.test(href) ? "noopener noreferrer" : undefined}
               className="link-body"
             >
               {label}

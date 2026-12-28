@@ -59,9 +59,9 @@ export default function WritingPage() {
         ))}
 
         <p className="pt-2 text-[15px] text-tertiary">
-          Want an RSS feed?{" "}
-          <a href={home.links.email} className="link-body text-secondary">
-            Send me an email
+          Follow along via{" "}
+          <a href="/rss.xml" className="link-body text-secondary">
+            RSS
           </a>
           .
         </p>

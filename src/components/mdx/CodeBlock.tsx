@@ -1,5 +1,6 @@
 import React from "react";
 import { codeToHtml } from "shiki";
+import { cn } from "@/lib/utils";
 import { CopyCodeButton } from "./CopyCodeButton";
 
 const FALLBACK_LANG = "text";
@@ -7,9 +8,11 @@ const FALLBACK_LANG = "text";
 export async function CodeBlock({
   code,
   lang,
+  className,
 }: {
   code: string;
   lang?: string;
+  className?: string;
 }) {
   const cleanCode = code.replace(/\n$/, "");
   const language = (lang || FALLBACK_LANG).toLowerCase();
@@ -36,7 +39,12 @@ export async function CodeBlock({
   }
 
   return (
-    <div className="my-7 overflow-hidden rounded-[10px] border border-border-subtle bg-surface-dim">
+    <div
+      className={cn(
+        "my-7 overflow-hidden rounded-[10px] border border-border-subtle bg-surface-dim",
+        className
+      )}
+    >
       <div className="flex items-center justify-between border-b border-border-subtle px-3.5 py-1.5">
         <span className="text-xs font-medium text-quaternary">
           {language}

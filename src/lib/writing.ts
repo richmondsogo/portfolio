@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
+import { cache } from "react";
 import {
   estimateReadingTimeMinutes,
   extractDisplayTags,
@@ -30,7 +31,7 @@ export interface WritingPost extends WritingPostMeta {
   mdxSource: string;
 }
 
-function readAllRawFiles(): Array<{
+const readAllRawFiles = cache(function readAllRawFiles(): Array<{
   filename: string;
   frontmatter: RawFrontmatter;
   body: string;
@@ -56,7 +57,7 @@ function readAllRawFiles(): Array<{
   }
 
   return results;
-}
+});
 
 function extractFirstParagraph(body: string): string {
   const stripped = body
@@ -124,23 +125,27 @@ function buildMeta(
   };
 }
 
-export function getAllWritingPosts(options?: {
-  includeDrafts?: boolean;
-}): WritingPostMeta[] {
-  const includeDrafts = options?.includeDrafts ?? false;
+const loadAllWritingPosts = cache(function loadAllWritingPosts(
+  includeDrafts: boolean
+): WritingPostMeta[] {
   const rawFiles = readAllRawFiles();
 
   return rawFiles
     .map(({ filename, frontmatter, body }) => buildMeta(filename, frontmatter, body))
     .filter((post) => includeDrafts || post.published)
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+});
+
+export function getAllWritingPosts(options?: {
+  includeDrafts?: boolean;
+}): WritingPostMeta[] {
+  return loadAllWritingPosts(options?.includeDrafts ?? false);
 }
 
-export function getWritingPostBySlug(
+const loadWritingPostBySlug = cache(function loadWritingPostBySlug(
   slug: string,
-  options?: { includeDrafts?: boolean }
+  includeDrafts: boolean
 ): WritingPost | null {
-  const includeDrafts = options?.includeDrafts ?? false;
   const rawFiles = readAllRawFiles();
 
   const publishedLookup = new Map<string, string>();
@@ -171,6 +176,13 @@ export function getWritingPostBySlug(
   }
 
   return null;
+});
+
+export function getWritingPostBySlug(
+  slug: string,
+  options?: { includeDrafts?: boolean }
+): WritingPost | null {
+  return loadWritingPostBySlug(slug, options?.includeDrafts ?? false);
 }
 
 export function groupPostsByYear(posts: WritingPostMeta[]): Array<{ year: string; posts: WritingPostMeta[] }> {

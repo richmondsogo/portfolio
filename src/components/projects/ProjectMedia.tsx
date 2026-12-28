@@ -67,7 +67,6 @@ export function ProjectMedia({
             <>
               <video
                 ref={videoRef}
-                src={media.video}
                 poster={media.poster}
                 muted
                 loop
@@ -78,7 +77,10 @@ export function ProjectMedia({
                 onPause={() => setIsPlaying(false)}
                 onClick={togglePlayback}
                 className="block aspect-[16/10] w-full cursor-pointer object-cover object-top"
-              />
+              >
+                <source src={media.video} type="video/webm" />
+                {media.videoMp4 && <source src={media.videoMp4} type="video/mp4" />}
+              </video>
               <button
                 type="button"
                 onClick={togglePlayback}

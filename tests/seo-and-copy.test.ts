@@ -2,8 +2,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import robots from "@/app/robots";
+import { GET as getRssXml } from "@/app/rss.xml/route";
 import sitemap from "@/app/sitemap";
 import { GET as getLlmsTxt } from "@/app/llms.txt/route";
+import ProjectOpenGraphImage from "@/app/projects/[slug]/opengraph-image";
+import ArticleOpenGraphImage from "@/app/writing/[slug]/opengraph-image";
 import { SITE_URL } from "@/config/site";
 import { serializeJsonLd } from "@/lib/metadata";
 import { getAllTilEntries } from "@/lib/til";
@@ -29,12 +32,13 @@ describe("SEO & Discovery routes", () => {
 
     expect(urls).toContain(SITE_URL);
     expect(urls).toContain(`${SITE_URL}/writing`);
+    expect(urls).toContain(`${SITE_URL}/cv`);
     expect(urls).toContain(`${SITE_URL}/projects/bottom-pot`);
     expect(urls).toContain(`${SITE_URL}/writing/bottom-pot-country-eligibility`);
     expect(urls.some((u) => u.includes("nabu-singleflight-draft"))).toBe(false);
   });
 
-  it("exposes valid robots.txt and llms.txt without RSS feed advertisement", async () => {
+  it("exposes valid robots.txt, llms.txt, and rss.xml without leaking drafts", async () => {
     const r = robots();
     expect(r.sitemap).toBe(`${SITE_URL}/sitemap.xml`);
 
@@ -43,8 +47,26 @@ describe("SEO & Discovery routes", () => {
     expect(llmsText).toContain("Bottom Pot");
     expect(llmsText).toContain("https://x.com/richmondsogoo");
     expect(llmsText).toContain("https://www.linkedin.com/in/richmondsogo/");
-    expect(llmsText).not.toContain("/writing/rss.xml");
+    expect(llmsText).toContain(`${SITE_URL}/rss.xml`);
     expect(llmsText).not.toContain("nabu-singleflight-draft");
+
+    const rssRes = getRssXml();
+    expect(rssRes.headers.get("content-type")).toContain("application/rss+xml");
+    const rssXml = await rssRes.text();
+    expect(rssXml).toContain('<rss version="2.0"');
+    expect(rssXml).toContain(`${SITE_URL}/writing/bottom-pot-country-eligibility`);
+    expect(rssXml).toContain(`${SITE_URL}/til#`);
+    expect(rssXml).not.toContain("nabu-singleflight-draft");
+
+    const draftOgRes = await ArticleOpenGraphImage({
+      params: Promise.resolve({ slug: "nabu-singleflight-draft" }),
+    });
+    expect(draftOgRes.status).toBe(404);
+
+    const missingProjectOgRes = await ProjectOpenGraphImage({
+      params: Promise.resolve({ slug: "does-not-exist" }),
+    });
+    expect(missingProjectOgRes.status).toBe(404);
   });
 
   it("escapes JSON-LD script breakouts and rejects unsafe URL schemes", () => {

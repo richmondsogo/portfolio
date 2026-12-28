@@ -389,7 +389,40 @@ async function main() {
 
       const vKb = (fs.statSync(outVideo).size / 1024).toFixed(1);
       const pKb = (fs.statSync(outPoster).size / 1024).toFixed(1);
-      console.log(`Captured ${scenario.slug}: video=${vKb}KB, poster=${pKb}KB (trimmed ${loadedOffsetSec.toFixed(2)}s)`);
+
+      // Also emit an H.264 MP4 fallback for Safari/iOS WebViews when full system ffmpeg is installed
+      const outMp4 = path.join(OUT_DIR, `${scenario.slug}.mp4`);
+      let mp4Note = "";
+      try {
+        execFileSync(
+          "ffmpeg",
+          [
+            "-y",
+            "-i",
+            outVideo,
+            "-c:v",
+            "libx264",
+            "-pix_fmt",
+            "yuv420p",
+            "-movflags",
+            "+faststart",
+            "-crf",
+            "28",
+            "-preset",
+            "medium",
+            "-an",
+            outMp4,
+          ],
+          { stdio: "pipe" }
+        );
+        mp4Note = `, mp4=${(fs.statSync(outMp4).size / 1024).toFixed(1)}KB`;
+      } catch {
+        // System ffmpeg with libx264 not installed; WebM + poster remain ready.
+      }
+
+      console.log(
+        `Captured ${scenario.slug}: video=${vKb}KB${mp4Note}, poster=${pKb}KB (trimmed ${loadedOffsetSec.toFixed(2)}s)`
+      );
     }
   } finally {
     await browser.close();

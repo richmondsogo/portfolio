@@ -79,7 +79,7 @@ export function createPersonJsonLd() {
     alternateName: home.handle,
     url: SITE_URL,
     image: `${SITE_URL}${SITE_ASSETS.avatarFallback}`,
-    jobTitle: "Computer Science Undergraduate & Software Engineer",
+    jobTitle: "Software Engineer & Computer Science Student",
     description: home.seoDescription,
     email: `mailto:${home.email}`,
     alumniOf: {
@@ -94,7 +94,7 @@ export function createPersonJsonLd() {
       "PostgreSQL",
       "TypeScript",
       "Next.js",
-      "Machine Learning",
+      "Search Systems",
       "Data Pipelines",
       "Browser Extensions",
     ],

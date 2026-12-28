@@ -2,25 +2,19 @@ import fs from "node:fs";
 import path from "node:path";
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
+import {
+  createMemoryRateLimiter,
+  extractClientIp,
+  isTrustedOrigin,
+} from "@/lib/request-guard";
 import { getHomeContent } from "@/lib/vault";
 
 export const runtime = "nodejs";
 
-const RATE_WINDOW_MS = 60 * 60 * 1000;
-const MAX_PER_WINDOW = 6;
-const rateBuckets = new Map<string, number[]>();
-
-function isRateLimited(ip: string): boolean {
-  const now = Date.now();
-  const hits = (rateBuckets.get(ip) || []).filter((ts) => now - ts < RATE_WINDOW_MS);
-  if (hits.length >= MAX_PER_WINDOW) {
-    rateBuckets.set(ip, hits);
-    return true;
-  }
-  hits.push(now);
-  rateBuckets.set(ip, hits);
-  return false;
-}
+const rateLimiter = createMemoryRateLimiter({
+  windowMs: 60 * 60 * 1000,
+  maxHits: 6,
+});
 
 function escapeHtml(text: string): string {
   return text
@@ -41,12 +35,13 @@ function formatLagosIsoDate(now = new Date()): string {
 }
 
 export async function POST(request: Request) {
-  const ip =
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    request.headers.get("x-real-ip") ||
-    "local";
+  if (!isTrustedOrigin(request)) {
+    return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
+  }
 
-  if (isRateLimited(ip)) {
+  const ip = extractClientIp(request);
+
+  if (rateLimiter.isLimited(ip)) {
     return NextResponse.json(
       { error: "Too many questions sent recently. Please try again later." },
       { status: 429 }
@@ -95,7 +90,7 @@ export async function POST(request: Request) {
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;border-collapse:separate;background-color:#ffffff;border:1px solid #e6e6e6;border-radius:14px;">
             <tr>
               <td style="padding:20px 32px;border-bottom:1px solid #efefef;font-size:12.5px;color:#737373;">
-                New AMA question &middot; ${escapeHtml(isoDate)}
+                New AMA question, ${escapeHtml(isoDate)}
               </td>
             </tr>
             <tr>

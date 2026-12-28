@@ -49,6 +49,12 @@ export default function ContactPage() {
       href: "/ama",
       external: false,
     },
+    {
+      label: "CV",
+      detail: "Printable resume",
+      href: "/cv",
+      external: false,
+    },
   ];
 
   return (

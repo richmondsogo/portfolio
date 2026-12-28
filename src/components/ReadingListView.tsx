@@ -120,6 +120,11 @@ export function ReadingListView({ items }: { items: ReadingItem[] }) {
                   >
                     {item.title}
                   </a>
+                  {item.note && (
+                    <p className="mt-0.5 text-xs leading-relaxed text-tertiary">
+                      <InlineMarkdown text={item.note} />
+                    </p>
+                  )}
                 </div>
                 <div className="hidden pr-4 text-sm text-secondary sm:col-span-3 sm:block">
                   {item.authors}

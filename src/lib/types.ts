@@ -121,6 +121,7 @@ export interface AboutContent {
 
 export interface ProjectMediaItem {
   video?: string;
+  videoMp4?: string;
   poster?: string;
   caption?: string;
 }

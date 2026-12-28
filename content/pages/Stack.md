@@ -6,7 +6,7 @@ title: "Stack"
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Gemini CLI & Antigravity | Terminal coding agents, repo audits, and fast daily iteration | Windows, CLI | https://github.com/google-gemini/gemini-cli | /images/stack/gemini.svg | Ge | yes | 82 |
 | Obsidian | Where my notes, clippings, drafts, and this entire site live | Windows, iOS | https://obsidian.md | /images/stack/obsidian.svg | Ob | yes | 73 |
-| Python & FastAPI | Default backend for APIs, ATS crawlers, and ML services | Windows, CLI | https://fastapi.tiangolo.com | /images/stack/python.svg | Py | yes | 64 |
+| Python & FastAPI | Default backend for APIs, ATS crawlers, and data workers | Windows, CLI | https://fastapi.tiangolo.com | /images/stack/python.svg | Py | yes | 64 |
 | TypeScript & Next.js | Static web interfaces, App Router, and React 19 apps | Web | https://nextjs.org | /images/stack/typescript.svg | Ts | no | 51 |
 | Tailwind CSS v4 | Utility styling, CSS tokens, and tight monochrome layouts | Web | https://tailwindcss.com | /images/stack/tailwindcss.svg | Tw | no | 46 |
 | PostgreSQL & Neon | Production relational store, tsvector, and trigram search | Web, CLI | https://neon.tech | /images/stack/postgresql.svg | Pg | no | 48 |

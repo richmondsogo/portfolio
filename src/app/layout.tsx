@@ -2,9 +2,11 @@ import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, Inter } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import type { PaletteEntry } from "@/components/CommandPalette";
 import { SiteShell } from "@/components/SiteShell";
 import { SITE_URL } from "@/config/site";
 import { getAllProjects, getHomeContent } from "@/lib/vault";
+import { getAllWritingPosts } from "@/lib/writing";
 import "./globals.css";
 
 const inter = Inter({
@@ -46,8 +48,8 @@ export function generateMetadata(): Metadata {
       home.handle,
       "Computer Science Undergraduate",
       "Osun State University",
+      "Software Engineer",
       "Backend Systems Engineer",
-      "Machine Learning Engineer",
       "Bottom Pot",
       "Daybreak",
       "Canji",
@@ -57,6 +59,9 @@ export function generateMetadata(): Metadata {
     ],
     alternates: {
       canonical: SITE_URL,
+      types: {
+        "application/rss+xml": `${SITE_URL}/rss.xml`,
+      },
     },
     openGraph: {
       title: home.name,
@@ -93,9 +98,16 @@ const SPECULATION_RULES = JSON.stringify({
         and: [
           { href_matches: "/*" },
           { not: { href_matches: "/api/*" } },
+          { not: { href_matches: "/listening" } },
           { not: { href_matches: "/*.xml" } },
         ],
       },
+      eagerness: "moderate",
+    },
+  ],
+  prefetch: [
+    {
+      where: { href_matches: "/listening" },
       eagerness: "moderate",
     },
   ],
@@ -106,13 +118,45 @@ const MENU_PROJECT_SLUGS = new Set(["bottom-pot", "daybreak", "canji"]);
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const includeDrafts = process.env.NODE_ENV === "development";
   const home = getHomeContent();
-  const navProjects = getAllProjects({ includeDrafts })
+  const allProjects = getAllProjects({ includeDrafts });
+  const navProjects = allProjects
     .filter((project) => MENU_PROJECT_SLUGS.has(project.slug))
     .map(({ slug, name, liveUrl }) => ({
       slug,
       name,
       liveUrl,
     }));
+
+  const paletteItems: PaletteEntry[] = [
+    { id: "page-home", label: "Home", group: "Pages", icon: "home", href: "/" },
+    { id: "page-about", label: "About", group: "Pages", icon: "about", href: "/about" },
+    { id: "page-projects", label: "Projects", group: "Pages", icon: "projects", href: "/projects" },
+    { id: "page-writing", label: "Writing", group: "Pages", icon: "writing", href: "/writing" },
+    { id: "page-til", label: "TIL", group: "Pages", icon: "til", href: "/til" },
+    { id: "page-stack", label: "Stack", group: "Pages", icon: "stack", href: "/stack" },
+    { id: "page-reading", label: "Reading List", group: "Pages", icon: "reading", href: "/reading" },
+    { id: "page-ama", label: "AMA", group: "Pages", icon: "ama", href: "/ama" },
+    { id: "page-changelog", label: "Changelog", group: "Pages", icon: "changelog", href: "/changelog" },
+    { id: "page-listening", label: "Listening", group: "Pages", icon: "listening", href: "/listening" },
+    { id: "page-contact", label: "Contact", group: "Pages", icon: "contact", href: "/contact" },
+    { id: "page-cv", label: "CV / Resume", group: "Pages", icon: "cv", href: "/cv", keywords: "resume pdf print" },
+    ...allProjects.map((project) => ({
+      id: `project-${project.slug}`,
+      label: project.name,
+      group: "Projects" as const,
+      icon: "project" as const,
+      href: `/projects/${project.slug}`,
+      keywords: `${project.category} ${project.tagline} ${project.stack.join(" ")}`,
+    })),
+    ...getAllWritingPosts({ includeDrafts }).map((post) => ({
+      id: `writing-${post.slug}`,
+      label: post.title,
+      group: "Writing" as const,
+      icon: "article" as const,
+      href: `/writing/${post.slug}`,
+      keywords: post.tags.join(" "),
+    })),
+  ];
 
   return (
     <html lang="en" className={`${inter.variable} ${ibmPlexMono.variable} subpixel-antialiased`}>
@@ -128,6 +172,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           email={home.email}
           links={home.links}
           projects={navProjects}
+          paletteItems={paletteItems}
         >
           {children}
         </SiteShell>

@@ -1,15 +1,20 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpRight } from "@phosphor-icons/react";
 import type { NavProject, SiteLinks } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import type { PaletteEntry } from "./CommandPalette";
 import { FaviconManager } from "./FaviconManager";
 import { MenuMorphIcon } from "./Icons";
-import { SiteFooter } from "./SiteFooter";
 import { SocialLinks } from "./SocialLinks";
+
+const CommandPalette = dynamic(() =>
+  import("./CommandPalette").then((m) => m.CommandPalette)
+);
 
 const PRIMARY_NAV = [
   { href: "/", label: "Home" },
@@ -39,6 +44,7 @@ const ROUTE_LABELS: Record<string, { label: string; href: string }> = {
   "/ama": { label: "AMA", href: "/ama" },
   "/til": { label: "TIL", href: "/til" },
   "/reading": { label: "Reading List", href: "/reading" },
+  "/cv": { label: "CV", href: "/cv" },
 };
 
 function resolveBreadcrumb(pathname: string): { label: string; href: string } | null {
@@ -53,18 +59,23 @@ export function SiteShell({
   email,
   links,
   projects,
+  paletteItems,
   children,
 }: {
   siteName: string;
   email: string;
   links: SiteLinks;
   projects: NavProject[];
+  paletteItems: PaletteEntry[];
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [paletteEverOpened, setPaletteEverOpened] = useState(false);
   const toggleButtonRef = useRef<HTMLButtonElement>(null);
   const navOverlayRef = useRef<HTMLDivElement>(null);
+  const prevFocusRef = useRef<HTMLElement | null>(null);
 
   const breadcrumb = useMemo(() => resolveBreadcrumb(pathname), [pathname]);
   const isHome = pathname === "/";
@@ -80,8 +91,27 @@ export function SiteShell({
     };
   }, [menuOpen]);
 
+  const closePalette = useCallback(() => {
+    setPaletteOpen(false);
+    window.requestAnimationFrame(() => prevFocusRef.current?.focus());
+  }, []);
+
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setMenuOpen(false);
+        setPaletteEverOpened(true);
+        setPaletteOpen((prev) => {
+          if (!prev) {
+            prevFocusRef.current = document.activeElement as HTMLElement | null;
+            return true;
+          }
+          window.requestAnimationFrame(() => prevFocusRef.current?.focus());
+          return false;
+        });
+        return;
+      }
       if (e.key === "Escape" && menuOpen) {
         setMenuOpen(false);
         toggleButtonRef.current?.focus();
@@ -120,7 +150,7 @@ export function SiteShell({
       {/* Seamless Sticky Top Bar */}
       <header
         onClick={handleHeaderClick}
-        className="sticky top-0 z-30 flex h-14 w-full items-center gap-1 bg-surface px-3"
+        className="sticky top-0 z-30 flex h-14 w-full items-center gap-1 bg-surface px-3 print:hidden"
       >
         <button
           ref={toggleButtonRef}
@@ -285,12 +315,21 @@ export function SiteShell({
         id="main-content"
         tabIndex={-1}
         className="flex flex-1 flex-col outline-none"
-        aria-hidden={menuOpen || undefined}
-        inert={menuOpen}
+        aria-hidden={menuOpen || paletteOpen || undefined}
+        inert={menuOpen || paletteOpen}
       >
         {children}
-        <SiteFooter />
       </div>
+
+      {paletteEverOpened && (
+        <CommandPalette
+          open={paletteOpen}
+          onClose={closePalette}
+          items={paletteItems}
+          email={email}
+          links={links}
+        />
+      )}
     </div>
   );
 }

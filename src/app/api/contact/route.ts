@@ -3,6 +3,12 @@ import fs from "node:fs";
 import path from "node:path";
 import { NextResponse } from "next/server";
 import { Resend, type Attachment } from "resend";
+import {
+  createMemoryRateLimiter,
+  extractClientIp,
+  isTrustedOrigin,
+  sanitizeBase64Png,
+} from "@/lib/request-guard";
 import { getHomeContent } from "@/lib/vault";
 
 export const runtime = "nodejs";
@@ -11,7 +17,6 @@ const EMAIL_RE =
   /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/;
 const TLD_RE = /\.[a-zA-Z]{2,}$/;
 const PLACEHOLDER_DOMAINS = new Set(["domain.com", "email.com", "test.com", "invalid"]);
-const BASE64_RE = /^[A-Za-z0-9+/=]+$/;
 
 async function hasDeliverableDomain(email: string): Promise<boolean> {
   const domain = email.split("@")[1]?.toLowerCase();
@@ -43,21 +48,10 @@ async function hasDeliverableDomain(email: string): Promise<boolean> {
     return true; // Transient DNS error
   }
 }
-const RATE_WINDOW_MS = 60 * 60 * 1000;
-const MAX_PER_WINDOW = 6;
-const rateBuckets = new Map<string, number[]>();
-
-function isRateLimited(ip: string): boolean {
-  const now = Date.now();
-  const hits = (rateBuckets.get(ip) || []).filter((ts) => now - ts < RATE_WINDOW_MS);
-  if (hits.length >= MAX_PER_WINDOW) {
-    rateBuckets.set(ip, hits);
-    return true;
-  }
-  hits.push(now);
-  rateBuckets.set(ip, hits);
-  return false;
-}
+const rateLimiter = createMemoryRateLimiter({
+  windowMs: 60 * 60 * 1000,
+  maxHits: 6,
+});
 
 function sanitizeHeaderName(raw: string): string {
   return raw.replace(/[\r\n"<>\\]/g, "").trim().slice(0, 60);
@@ -91,22 +85,14 @@ function escapeHtml(text: string): string {
     .replace(/'/g, "&#39;");
 }
 
-function sanitizeBase64Png(raw: unknown, maxBytes = 420_000): string | null {
-  if (typeof raw !== "string" || !raw.trim()) return null;
-  const cleaned = raw.trim();
-  if (cleaned.length > Math.ceil((maxBytes * 4) / 3) || !BASE64_RE.test(cleaned)) {
-    return null;
-  }
-  return cleaned;
-}
-
 export async function POST(request: Request) {
-  const ip =
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    request.headers.get("x-real-ip") ||
-    "local";
+  if (!isTrustedOrigin(request)) {
+    return NextResponse.json({ error: "Invalid request origin." }, { status: 403 });
+  }
 
-  if (isRateLimited(ip)) {
+  const ip = extractClientIp(request);
+
+  if (rateLimiter.isLimited(ip)) {
     return NextResponse.json(
       { error: "Too many notes sent recently. Please try again later or email directly." },
       { status: 429 }

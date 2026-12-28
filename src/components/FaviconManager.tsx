@@ -12,7 +12,7 @@ type FaviconState =
   | "spin-2"
   | "spin-3";
 
-// 8-spoke radial starburst (matches src/app/icon.svg and public/favicons/*.svg)
+// 8-spoke radial starburst (matches src/app/icon.svg)
 const SPOKES =
   '<line x1="32" y1="15.5" x2="32" y2="3"/><line x1="42.96" y1="21.04" x2="50.53" y2="13.47"/><line x1="48.5" y1="32" x2="61" y2="32"/><line x1="42.96" y1="42.96" x2="50.53" y2="50.53"/><line x1="32" y1="48.5" x2="32" y2="61"/><line x1="21.04" y1="42.96" x2="13.47" y2="50.53"/><line x1="15.5" y1="32" x2="3" y2="32"/><line x1="21.04" y1="21.04" x2="13.47" y2="13.47"/>';
 

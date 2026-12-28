@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useRef, useState, useSyncExternalStore } from "react";
+import React, { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Heart } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 
@@ -21,6 +21,10 @@ function subscribeKey(key: string, cb: () => void) {
     set?.delete(cb);
     window.removeEventListener("storage", onStorage);
   };
+}
+
+export function readStoredLikes(storageKey: string, maxClicks: number): number {
+  return readStoredCount(`likes:${storageKey}`, maxClicks);
 }
 
 function readStoredCount(key: string, maxClicks: number): number {
@@ -132,6 +136,14 @@ export function LikeButton({
   const shakeTimer = useRef<number | null>(null);
   const particleTimer = useRef<number | null>(null);
 
+  useEffect(() => {
+    return () => {
+      if (resetTimer.current) window.clearTimeout(resetTimer.current);
+      if (shakeTimer.current) window.clearTimeout(shakeTimer.current);
+      if (particleTimer.current) window.clearTimeout(particleTimer.current);
+    };
+  }, []);
+
   function writeClicks(next: number) {
     try {
       localStorage.setItem(fullKey, String(next));
@@ -207,9 +219,9 @@ export function LikeButton({
         <Heart
           weight="fill"
           style={{
-            transform: `scale(${pressed ? 0.85 : popScale})`,
+            transform: `scale(${pressed ? 0.86 : popScale})`,
           }}
-          className="h-3.5 w-3.5 shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none"
+          className="h-3.5 w-3.5 shrink-0 transition-transform duration-180 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none"
           aria-hidden="true"
         />
 

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
@@ -6,17 +7,33 @@ import { ColophonDivider } from "@/components/ColophonDivider";
 import { GitHubMark } from "@/components/Icons";
 import { InlineMarkdown } from "@/components/InlineMarkdown";
 import { PageTitle, Section, SectionHeading } from "@/components/ListComponents";
-import {
-  BottomPotEligibilityDemo,
-  DaybreakReaderDemo,
-  NabuSingleflightDemo,
-  PseudoScribeCompileDemo,
-} from "@/components/projects/CaseStudyDemos";
-import { CameraMonitorDemo, CanjiInlineDemo } from "@/components/projects/ProjectDemos";
 import { ProjectMedia } from "@/components/projects/ProjectMedia";
 import { SITE_URL } from "@/config/site";
 import { createBreadcrumbJsonLd, createPageMetadata, serializeJsonLd } from "@/lib/metadata";
 import { getAllProjects, getHomeContent, getProjectBySlug } from "@/lib/vault";
+
+const BottomPotEligibilityDemo = dynamic(() =>
+  import("@/components/projects/demos/BottomPotEligibilityDemo").then(
+    (m) => m.BottomPotEligibilityDemo
+  )
+);
+const DaybreakReaderDemo = dynamic(() =>
+  import("@/components/projects/demos/DaybreakReaderDemo").then((m) => m.DaybreakReaderDemo)
+);
+const NabuSingleflightDemo = dynamic(() =>
+  import("@/components/projects/demos/NabuSingleflightDemo").then((m) => m.NabuSingleflightDemo)
+);
+const PseudoScribeCompileDemo = dynamic(() =>
+  import("@/components/projects/demos/PseudoScribeCompileDemo").then(
+    (m) => m.PseudoScribeCompileDemo
+  )
+);
+const CameraMonitorDemo = dynamic(() =>
+  import("@/components/projects/demos/CameraMonitorDemo").then((m) => m.CameraMonitorDemo)
+);
+const CanjiInlineDemo = dynamic(() =>
+  import("@/components/projects/demos/CanjiInlineDemo").then((m) => m.CanjiInlineDemo)
+);
 
 export function generateStaticParams() {
   const includeDrafts = process.env.NODE_ENV === "development";
@@ -37,6 +54,7 @@ export async function generateMetadata({
     title: project.name,
     description: `${project.name}: ${project.tagline}`,
     path: `/projects/${project.slug}`,
+    hasRouteOgImage: true,
   });
 }
 
@@ -54,6 +72,7 @@ export default async function ProjectDetailPage({
   const home = getHomeContent();
   const breadcrumbJsonLd = createBreadcrumbJsonLd([
     { name: home.name, path: "/" },
+    { name: "Projects", path: "/projects" },
     { name: project.name, path: `/projects/${project.slug}` },
   ]);
 
@@ -81,9 +100,8 @@ export default async function ProjectDetailPage({
         <header className="flex flex-col gap-4">
           <PageTitle>{project.name}</PageTitle>
 
-          <div className="flex flex-wrap items-center gap-2 text-sm text-quaternary">
-            <span>{project.category}</span>
-            <span aria-hidden="true">·</span>
+          <div className="flex flex-wrap items-center gap-1 text-sm text-quaternary">
+            <span>{project.category},</span>
             <span className="tabular-nums">{project.year}</span>
           </div>
 
@@ -205,7 +223,7 @@ export default async function ProjectDetailPage({
 
         <Section>
           <SectionHeading>Stack</SectionHeading>
-          <p className="text-[16px] leading-[1.6] text-secondary">{project.stack.join(" · ")}</p>
+          <p className="text-[16px] leading-[1.6] text-secondary">{project.stack.join(", ")}</p>
         </Section>
 
         <ColophonDivider />

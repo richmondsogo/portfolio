@@ -58,15 +58,17 @@ export function ListeningHistory({
   const [tracks, setTracks] = useState<SpotifyTrack[]>(initialTracks);
   const [nextOffset, setNextOffset] = useState<number | null>(initialNextOffset);
   const [loadingMore, setLoadingMore] = useState(false);
+  const [loadError, setLoadError] = useState(false);
   const sentinelRef = useRef<HTMLDivElement>(null);
   const loadingRef = useRef(false);
 
-  // Refresh page 1 on mount, when returning to the tab, and every 30s while visible
+  // Refresh page 1 on mount (once activated, never while prerendering), on tab focus, and every 30s
   useEffect(() => {
     let active = true;
+    const doc = document as Document & { prerendering?: boolean };
 
     const refreshLatest = () => {
-      if (document.hidden) return;
+      if (doc.hidden || doc.prerendering) return;
       fetch(`/api/listening?offset=0&limit=${PAGE_SIZE}`, { cache: "no-store" })
         .then((res) => (res.ok ? (res.json() as Promise<ListeningPageResult>) : null))
         .then((data) => {
@@ -86,16 +88,21 @@ export function ListeningHistory({
         });
     };
 
-    refreshLatest();
+    if (doc.prerendering) {
+      doc.addEventListener("prerenderingchange", refreshLatest, { once: true });
+    } else {
+      refreshLatest();
+    }
     const intervalId = window.setInterval(refreshLatest, 30_000);
     const onVisibility = () => {
-      if (!document.hidden) refreshLatest();
+      if (!doc.hidden && !doc.prerendering) refreshLatest();
     };
     document.addEventListener("visibilitychange", onVisibility);
 
     return () => {
       active = false;
       window.clearInterval(intervalId);
+      doc.removeEventListener("prerenderingchange", refreshLatest);
       document.removeEventListener("visibilitychange", onVisibility);
     };
   }, []);
@@ -104,19 +111,23 @@ export function ListeningHistory({
     if (nextOffset === null || loadingRef.current) return;
     loadingRef.current = true;
     setLoadingMore(true);
+    setLoadError(false);
 
     try {
       const res = await fetch(`/api/listening?offset=${nextOffset}&limit=${PAGE_SIZE}`, {
         cache: "no-store",
       });
-      if (!res.ok) return;
+      if (!res.ok) {
+        setLoadError(true);
+        return;
+      }
       const data = (await res.json()) as ListeningPageResult;
       if (Array.isArray(data.tracks) && data.tracks.length > 0) {
         setTracks((prev) => mergeUniqueTracks(prev, data.tracks));
       }
       setNextOffset(data.nextOffset ?? null);
     } catch {
-      // Stop silently on network failure; user can scroll again later
+      setLoadError(true);
     } finally {
       loadingRef.current = false;
       setLoadingMore(false);
@@ -126,7 +137,7 @@ export function ListeningHistory({
   // Trigger next batch continuously as the visitor scrolls toward the bottom
   useEffect(() => {
     const sentinel = sentinelRef.current;
-    if (!sentinel || nextOffset === null) return;
+    if (!sentinel || nextOffset === null || loadError) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -139,7 +150,7 @@ export function ListeningHistory({
 
     observer.observe(sentinel);
     return () => observer.disconnect();
-  }, [loadMore, nextOffset]);
+  }, [loadMore, nextOffset, loadError]);
 
   if (tracks.length === 0) {
     return (
@@ -188,7 +199,7 @@ export function ListeningHistory({
               {/* Song column (+ desktop 32x32 artwork, + mobile artist subtitle) */}
               <div className="min-w-0 flex-1 md:flex md:min-w-[200px] md:items-center md:gap-3">
                 <AlbumArtwork
-                  src={track.image}
+                  src={track.imageSmall || track.image}
                   alt=""
                   size={32}
                   className="hidden h-8 w-8 rounded-[5px] ring-[0.5px] ring-black/5 md:block dark:ring-white/5"
@@ -237,6 +248,15 @@ export function ListeningHistory({
               className="h-4 w-4 animate-spin rounded-full border-[1.5px] border-quaternary border-t-on-surface"
               aria-label="Loading more tracks"
             />
+          )}
+          {loadError && !loadingMore && (
+            <button
+              type="button"
+              onClick={() => void loadMore()}
+              className="pressable text-sm font-medium text-tertiary transition-colors hover:text-on-surface"
+            >
+              Could not load older tracks. Try again
+            </button>
           )}
         </div>
       )}

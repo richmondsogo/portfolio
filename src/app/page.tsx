@@ -70,7 +70,7 @@ export default function HomePage() {
           </h1>
 
           <p className="type-lead mt-3 text-secondary text-pretty">
-            <InlineMarkdown text={home.bioNote ? `${home.bio} ${home.bioNote}` : home.bio} />
+            <InlineMarkdown text={home.bio} />
           </p>
 
           <SocialLinks links={home.links} email={home.email} size="lg" className="mt-8" />

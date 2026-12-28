@@ -96,7 +96,7 @@ describe("Copy hygiene (zero AI slop, zero prose em dashes)", () => {
     const corpus: Array<{ source: string; text: string }> = [
       {
         source: "Home.md",
-        text: [home.headline, home.bio, home.bioNote || "", home.seoDescription].join(" "),
+        text: [home.headline, home.bio, home.summary, home.seoDescription].join(" "),
       },
       { source: "About.md", text: about.paragraphs.join(" ") },
       ...about.experience.map((e) => ({ source: `exp:${e.org}`, text: `${e.role} ${e.summary}` })),

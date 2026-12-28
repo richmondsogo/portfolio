@@ -4,13 +4,15 @@ import React, { useState } from "react";
 import { cn } from "@/lib/utils";
 
 type ProbeStatus = "up" | "degraded" | "down";
+type CheckMode = "ttl" | "naive";
 
 interface ProbeSample {
   time: string;
   status: ProbeStatus;
   rttMs?: number;
   stdout: string;
-  explanation: string;
+  ttlExplanation: string;
+  naiveExplanation: string;
 }
 
 interface CameraFleet {
@@ -31,7 +33,10 @@ function buildProbes(ip: string, gateway: string, pattern: Array<"u" | "s" | "d"
         time,
         status: "down",
         stdout: `Reply from ${gateway}: Destination host unreachable.`,
-        explanation: "Windows ping returned exit code 0, but there is no TTL field, so the camera is marked down.",
+        ttlExplanation:
+          "Windows ping exited with code 0, but there is no TTL field, so Camera Monitor flags the camera down.",
+        naiveExplanation:
+          "Bug: Windows ping exited with code 0 because the local gateway replied, so a naive exit-code check reports this outage as online.",
       };
     }
     if (code === "s") {
@@ -41,7 +46,8 @@ function buildProbes(ip: string, gateway: string, pattern: Array<"u" | "s" | "d"
         status: "degraded",
         rttMs: rtt,
         stdout: `Reply from ${ip}: bytes=32 time=${rtt}ms TTL=64`,
-        explanation: `Camera replied with a valid TTL, but latency spiked to ${rtt}ms.`,
+        ttlExplanation: `Valid TTL reply from ${ip}, but round-trip latency spiked to ${rtt}ms.`,
+        naiveExplanation: `Exit code 0. Latency spike (${rtt}ms) is visible in stdout.`,
       };
     }
     const rtt = 2 + ((idx * 3) % 6);
@@ -50,7 +56,8 @@ function buildProbes(ip: string, gateway: string, pattern: Array<"u" | "s" | "d"
       status: "up",
       rttMs: rtt,
       stdout: `Reply from ${ip}: bytes=32 time=${rtt}ms TTL=64`,
-      explanation: `Healthy local reply in ${rtt}ms.`,
+      ttlExplanation: `Healthy local reply in ${rtt}ms.`,
+      naiveExplanation: `Exit code 0. Healthy local reply in ${rtt}ms.`,
     };
   });
 }
@@ -100,12 +107,20 @@ const STATUS_META: Record<ProbeStatus, { label: string; className: string }> = {
 export function CameraMonitorDemo() {
   const [cameraIdx, setCameraIdx] = useState(0);
   const [activeIdx, setActiveIdx] = useState(8); // Land directly on the Windows exit=0 trap
+  const [checkMode, setCheckMode] = useState<CheckMode>("ttl");
+
   const camera = CAMERAS[cameraIdx];
   const activeProbe = camera.probes[activeIdx] ?? camera.probes[0];
-  const statusMeta = STATUS_META[activeProbe.status];
 
-  const upCount = camera.probes.filter((p) => p.status !== "down").length;
+  const displayStatus = (probe: ProbeSample): ProbeStatus =>
+    checkMode === "naive" && probe.status === "down" ? "up" : probe.status;
+
+  const activeDisplayStatus = displayStatus(activeProbe);
+  const statusMeta = STATUS_META[activeDisplayStatus];
+
+  const upCount = camera.probes.filter((p) => displayStatus(p) !== "down").length;
   const uptimePct = ((upCount / camera.probes.length) * 100).toFixed(1);
+  const missedOutages = camera.probes.filter((p) => p.status === "down").length;
 
   function handleCameraSwitch(idx: number) {
     setCameraIdx(idx);
@@ -153,9 +168,34 @@ export function CameraMonitorDemo() {
           })}
         </div>
 
-        <span className="text-xs tabular-nums text-tertiary">
-          {camera.ip}, {uptimePct}% uptime
-        </span>
+        {/* Toggle between naive Windows exit-code check vs Camera Monitor TTL parser */}
+        <div
+          role="group"
+          aria-label="Detection method"
+          className="inline-flex items-center rounded-[8px] bg-surface-container p-1 ring-[0.5px] ring-black/6 dark:ring-white/8"
+        >
+          {(
+            [
+              { id: "naive", label: "Exit code only" },
+              { id: "ttl", label: "Camera Monitor" },
+            ] as const
+          ).map((opt) => (
+            <button
+              key={opt.id}
+              type="button"
+              aria-pressed={checkMode === opt.id}
+              onClick={() => setCheckMode(opt.id)}
+              className={cn(
+                "rounded-[4px] px-2 py-0.5 text-xs font-medium transition-colors",
+                checkMode === opt.id
+                  ? "bg-surface text-on-surface shadow-[0_1px_2px_rgba(0,0,0,0.06)] dark:bg-surface-dim"
+                  : "text-quaternary hover:text-secondary"
+              )}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Scrubbable ICMP probe bar strip */}
@@ -175,13 +215,14 @@ export function CameraMonitorDemo() {
           const falloff = Math.max(0, 1 - dist / 3.2);
           const scaleY = 0.62 + falloff * 0.38;
           const dimmed = dist > 2;
+          const visualStatus = displayStatus(probe);
 
           return (
             <button
               key={probe.time}
               type="button"
               tabIndex={-1}
-              aria-label={`Probe at ${probe.time}: ${STATUS_META[probe.status].label}`}
+              aria-label={`Probe at ${probe.time}: ${STATUS_META[visualStatus].label}`}
               onPointerEnter={() => setActiveIdx(idx)}
               onClick={() => setActiveIdx(idx)}
               className="group flex h-full flex-1 items-end justify-center py-0.5"
@@ -192,8 +233,8 @@ export function CameraMonitorDemo() {
                   opacity: dimmed ? 0.42 : 1,
                 }}
                 className={cn(
-                  "block h-full w-full origin-bottom rounded-[2px] transition-[transform,opacity] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
-                  STATUS_BAR_CLASS[probe.status]
+                  "block h-full w-full origin-bottom rounded-[2px] transition-[transform,opacity,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none",
+                  STATUS_BAR_CLASS[visualStatus]
                 )}
               />
             </button>
@@ -201,16 +242,30 @@ export function CameraMonitorDemo() {
         })}
       </div>
 
-      {/* Clean status readout + raw reply quote */}
+      {/* Clean status readout + real ping reply */}
       <div className="flex flex-col gap-2">
-        <div className="flex items-center justify-between text-[13px]">
-          <span className="tabular-nums text-quaternary">{activeProbe.time} check</span>
-          <span className={cn("font-medium", statusMeta.className)}>{statusMeta.label}</span>
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[13px]">
+          <span className="tabular-nums text-quaternary">
+            {camera.ip}, {activeProbe.time} check ({uptimePct}% reported uptime)
+          </span>
+          <span className={cn("font-medium", statusMeta.className)}>
+            {checkMode === "naive" && activeProbe.status === "down"
+              ? "False positive: Online"
+              : statusMeta.label}
+          </span>
         </div>
-        <p className="rounded-[6px] border border-border-subtle bg-surface px-3 py-2 font-mono text-[12px] text-secondary overflow-x-auto whitespace-nowrap">
+
+        <p className="overflow-x-auto whitespace-nowrap rounded-[6px] border border-border-subtle bg-surface px-3 py-2 font-mono text-[12px] text-secondary">
           {activeProbe.stdout}
         </p>
-        <p className="text-[13px] leading-snug text-tertiary">{activeProbe.explanation}</p>
+
+        <p className="text-[13px] leading-snug text-tertiary">
+          {checkMode === "naive"
+            ? missedOutages > 0 && activeProbe.status !== "down"
+              ? `Exit-code checking misses ${missedOutages} dead checks on this camera because Windows returns 0 on unreachable replies.`
+              : activeProbe.naiveExplanation
+            : activeProbe.ttlExplanation}
+        </p>
       </div>
     </div>
   );

@@ -3,19 +3,24 @@
 import React, { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
-type RunPhase = "idle" | "running" | "done";
+type RunPhase = "idle" | "running" | "done" | "cached";
+type Strategy = "singleflight" | "naive";
+type MirrorState = "idle" | "probing" | "ok" | "cancelled" | "timeout";
 
 const INCOMING_REQUESTS = [
-  { label: "Request 1", offset: "0ms" },
-  { label: "Request 2", offset: "+9ms" },
-  { label: "Request 3", offset: "+16ms" },
+  { label: "Chat 1", offset: "0ms" },
+  { label: "Chat 2", offset: "+9ms" },
+  { label: "Chat 3", offset: "+16ms" },
 ] as const;
 
 export function NabuSingleflightDemo() {
+  const [strategy, setStrategy] = useState<Strategy>("singleflight");
   const [phase, setPhase] = useState<RunPhase>("idle");
-  const [mirrorA, setMirrorA] = useState<"idle" | "probing" | "timeout">("idle");
-  const [mirrorB, setMirrorB] = useState<"idle" | "probing" | "ok">("idle");
-  const [mirrorC, setMirrorC] = useState<"idle" | "probing" | "cancelled">("idle");
+  const [cacheWarm, setCacheWarm] = useState(false);
+  const [mirrorA, setMirrorA] = useState<MirrorState>("idle");
+  const [mirrorB, setMirrorB] = useState<MirrorState>("idle");
+  const [mirrorC, setMirrorC] = useState<MirrorState>("idle");
+  const [upstreamHits, setUpstreamHits] = useState(0);
   const [elapsedMs, setElapsedMs] = useState(0);
   const timersRef = useRef<number[]>([]);
 
@@ -26,14 +31,52 @@ export function NabuSingleflightDemo() {
 
   useEffect(() => clearTimers, []);
 
+  function switchStrategy(next: Strategy) {
+    clearTimers();
+    setStrategy(next);
+    setPhase("idle");
+    setCacheWarm(false);
+    setMirrorA("idle");
+    setMirrorB("idle");
+    setMirrorC("idle");
+    setUpstreamHits(0);
+    setElapsedMs(0);
+  }
+
   function runSimulation() {
     clearTimers();
+
+    if (strategy === "singleflight" && cacheWarm) {
+      setPhase("cached");
+      setMirrorA("idle");
+      setMirrorB("idle");
+      setMirrorC("idle");
+      setUpstreamHits(0);
+      setElapsedMs(1);
+      return;
+    }
+
     setPhase("running");
     setMirrorA("probing");
     setMirrorB("probing");
     setMirrorC("probing");
     setElapsedMs(0);
 
+    if (strategy === "naive") {
+      setUpstreamHits(9);
+      timersRef.current.push(
+        window.setTimeout(() => {
+          setMirrorA("timeout");
+          setMirrorB("timeout");
+          setMirrorC("timeout");
+          setElapsedMs(1420);
+          setPhase("done");
+        }, 680)
+      );
+      return;
+    }
+
+    setUpstreamHits(3);
     timersRef.current.push(
       window.setTimeout(() => {
         setMirrorB("ok");
@@ -42,8 +85,9 @@ export function NabuSingleflightDemo() {
       }, 420),
       window.setTimeout(() => {
         setMirrorA("timeout");
+        setCacheWarm(true);
         setPhase("done");
-      }, 760)
+      }, 720)
     );
   }
 
@@ -51,45 +95,90 @@ export function NabuSingleflightDemo() {
     {
       name: "Mirror A",
       state: mirrorA,
-      note: mirrorA === "timeout" ? "Slow, dropped" : mirrorA === "probing" ? "Checking..." : "Standby",
+      note:
+        mirrorA === "timeout"
+          ? strategy === "naive"
+            ? "Rate limited (429)"
+            : "Slow, dropped"
+          : mirrorA === "probing"
+            ? "Checking..."
+            : "Standby",
     },
     {
       name: "Mirror B",
       state: mirrorB,
-      note: mirrorB === "ok" ? "First back (184ms)" : mirrorB === "probing" ? "Checking..." : "Standby",
+      note:
+        mirrorB === "ok"
+          ? "Winner (184ms)"
+          : mirrorB === "timeout"
+            ? "Rate limited (429)"
+            : mirrorB === "probing"
+              ? "Checking..."
+              : "Standby",
     },
     {
       name: "Mirror C",
       state: mirrorC,
-      note: mirrorC === "cancelled" ? "Cancelled" : mirrorC === "probing" ? "Checking..." : "Standby",
+      note:
+        mirrorC === "cancelled"
+          ? "Cancelled on win"
+          : mirrorC === "timeout"
+            ? "Timed out"
+            : mirrorC === "probing"
+              ? "Checking..."
+              : "Standby",
     },
   ];
 
   return (
     <div className="flex flex-col gap-3.5 rounded-[14px] border border-border-subtle bg-surface-dim p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2.5">
-        <span className="text-[13.5px] font-medium text-on-surface">
-          Singleflight mirror race
-        </span>
+        <div
+          role="group"
+          aria-label="Coalescing strategy"
+          className="inline-flex items-center rounded-[8px] bg-surface-container p-1 ring-[0.5px] ring-black/6 dark:ring-white/8"
+        >
+          {(
+            [
+              { id: "naive", label: "No coalescing" },
+              { id: "singleflight", label: "SingleFlight + FTS5" },
+            ] as const
+          ).map((opt) => (
+            <button
+              key={opt.id}
+              type="button"
+              aria-pressed={strategy === opt.id}
+              onClick={() => switchStrategy(opt.id)}
+              className={cn(
+                "rounded-[4px] px-2.5 py-0.5 text-xs font-medium transition-colors",
+                strategy === opt.id
+                  ? "bg-surface text-on-surface shadow-[0_1px_2px_rgba(0,0,0,0.06)] dark:bg-surface-dim"
+                  : "text-quaternary hover:text-secondary"
+              )}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+
         <button
           type="button"
           onClick={runSimulation}
           disabled={phase === "running"}
-          className="pressable rounded-[6px] bg-primary px-2.5 py-1 text-xs font-medium text-on-primary hover:bg-primary-hover disabled:opacity-50"
+          className="pressable rounded-[6px] bg-primary px-3 py-1 text-xs font-medium text-on-primary hover:bg-primary-hover disabled:opacity-50"
         >
           {phase === "running"
-            ? "Coalescing..."
-            : phase === "done"
-              ? "Run 3 searches again"
-              : "Fire 3 concurrent searches"}
+            ? "Searching..."
+            : strategy === "singleflight" && cacheWarm
+              ? "Search again (warm cache)"
+              : "Fire 3 identical searches"}
         </button>
       </div>
 
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-        {/* Incoming Telegram requests */}
         <div className="rounded-[8px] border border-border-subtle bg-surface p-3.5">
           <span className="text-xs font-medium text-quaternary">
-            Incoming queries for &quot;DDIA&quot;
+            Incoming Telegram queries
           </span>
           <ul className="mt-2.5 flex flex-col gap-2 text-[13px]">
             {INCOMING_REQUESTS.map((req, idx) => (
@@ -101,29 +190,41 @@ export function NabuSingleflightDemo() {
                 <span
                   className={cn(
                     "text-xs font-medium",
-                    phase === "done" ? "text-success" : "text-quaternary"
+                    phase === "cached" || (phase === "done" && strategy === "singleflight")
+                      ? "text-success"
+                      : phase === "done" && strategy === "naive"
+                        ? "text-error"
+                        : "text-quaternary"
                   )}
                 >
                   {phase === "idle"
                     ? "Waiting"
-                    : idx === 0
-                      ? phase === "done"
-                        ? "Resolved"
-                        : "Leader"
-                      : phase === "done"
-                        ? "Shared result"
-                        : "Joined"}
+                    : phase === "cached"
+                      ? "FTS5 hit (<1ms)"
+                      : strategy === "naive"
+                        ? phase === "done"
+                          ? "Blocked (429)"
+                          : "Own upstream race"
+                        : idx === 0
+                          ? phase === "done"
+                            ? "Resolved"
+                            : "Leader"
+                          : phase === "done"
+                            ? "Shared result"
+                            : "Joined leader"}
                 </span>
               </li>
             ))}
           </ul>
         </div>
 
-        {/* Upstream mirrors */}
         <div className="rounded-[8px] border border-border-subtle bg-surface p-3.5">
-          <span className="text-xs font-medium text-quaternary">
-            Shared upstream lookup
-          </span>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-quaternary">Upstream mirrors</span>
+            <span className="text-xs tabular-nums text-quaternary">
+              {phase === "idle" ? "0 requests" : `${upstreamHits} requests`}
+            </span>
+          </div>
           <ul className="mt-2.5 flex flex-col gap-2 text-[13px]">
             {mirrors.map((m) => (
               <li key={m.name} className="flex items-center justify-between gap-2">
@@ -138,7 +239,7 @@ export function NabuSingleflightDemo() {
                         : "text-quaternary"
                   )}
                 >
-                  {m.note}
+                  {phase === "cached" ? "Skipped (cached)" : m.note}
                 </span>
               </li>
             ))}
@@ -147,9 +248,13 @@ export function NabuSingleflightDemo() {
       </div>
 
       <p className="text-[13px] tabular-nums leading-snug text-tertiary">
-        {phase === "done"
-          ? `Three simultaneous searches collapsed into one mirror race (${elapsedMs}ms), with zero files proxied through the bot.`
-          : "Trigger three identical Telegram searches at once to see how they share one upstream race."}
+        {phase === "cached"
+          ? "Repeat search answered straight from local SQLite FTS5 in under 1ms with zero upstream traffic."
+          : phase === "done" && strategy === "naive"
+            ? `Without coalescing, 3 chats fired 9 simultaneous mirror scrapes and tripped upstream 429 limits (${elapsedMs}ms).`
+            : phase === "done"
+              ? `Three identical searches collapsed into one upstream race (${elapsedMs}ms). Click again to see the warm FTS5 cache hit.`
+              : "Compare uncoalesced mirror fan-out against SingleFlight coalescing and local FTS5 caching."}
       </p>
     </div>
   );

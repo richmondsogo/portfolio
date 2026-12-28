@@ -328,10 +328,10 @@ async function main() {
 
       const context = await browser.newContext({
         viewport: { width: 1280, height: 800 },
-        deviceScaleFactor: 1,
+        deviceScaleFactor: 2,
         recordVideo: {
           dir: slugDir,
-          size: { width: 1280, height: 800 },
+          size: { width: 1600, height: 1000 },
         },
       });
       await context.addInitScript(CURSOR_INIT_SCRIPT);
@@ -342,7 +342,7 @@ async function main() {
       await page.waitForTimeout(450);
       const loadedOffsetSec = Math.max(0.2, (Date.now() - startTs) / 1000);
 
-      // Capture crisp poster right after load
+      // Capture crisp 2x poster right after load
       const posterPng = path.join(slugDir, "poster.png");
       await page.screenshot({ path: posterPng });
 
@@ -354,7 +354,7 @@ async function main() {
       const rawVideoPath = await videoHandle.path();
 
       const outPoster = path.join(OUT_DIR, `${scenario.slug}-poster.webp`);
-      await sharp(posterPng).resize(1280, 800).webp({ quality: 78 }).toFile(outPoster);
+      await sharp(posterPng).resize(1600, 1000).webp({ quality: 90 }).toFile(outPoster);
 
       const outVideo = path.join(OUT_DIR, `${scenario.slug}.webm`);
       if (ffmpegExe) {
@@ -367,17 +367,19 @@ async function main() {
             "-i",
             rawVideoPath,
             "-vf",
-            "scale=1280:800",
+            "scale=1600:1000:flags=lanczos",
             "-c:v",
             "libvpx-vp9",
             "-crf",
-            "35",
+            "20",
             "-b:v",
             "0",
             "-deadline",
             "good",
             "-cpu-used",
-            "4",
+            "2",
+            "-pix_fmt",
+            "yuv420p",
             "-an",
             outVideo,
           ],

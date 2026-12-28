@@ -137,12 +137,9 @@ export const getHomeContent = cache(function getHomeContent(): HomeContent {
     })
     .filter((s) => s.href && s.name);
 
-  const currently = Array.isArray(data.currently)
-    ? data.currently.map((entry) => String(entry || "").trim()).filter(Boolean)
-    : [];
-  const currentlyUpdated =
-    typeof data.currentlyUpdated === "string" && data.currentlyUpdated.trim()
-      ? data.currentlyUpdated.trim()
+  const bioNote =
+    typeof data.bioNote === "string" && data.bioNote.trim()
+      ? data.bioNote.trim()
       : undefined;
 
   return {
@@ -154,9 +151,8 @@ export const getHomeContent = cache(function getHomeContent(): HomeContent {
     role: String(data.role || "Computer Science Undergraduate").trim(),
     headline: String(data.headline || "").trim(),
     bio: content.replace(/\r?\n+/g, " ").trim(),
+    ...(bioNote ? { bioNote } : {}),
     seoDescription: String(data.seoDescription || "").trim(),
-    ...(currentlyUpdated ? { currentlyUpdated } : {}),
-    currently,
     links: {
       github: String(linksRaw.github || "https://github.com/richmondsogo").trim(),
       twitter: String(linksRaw.twitter || "https://x.com/richmondsogoo").trim(),

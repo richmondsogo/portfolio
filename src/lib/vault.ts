@@ -137,10 +137,11 @@ export const getHomeContent = cache(function getHomeContent(): HomeContent {
     })
     .filter((s) => s.href && s.name);
 
-  const bioNote =
-    typeof data.bioNote === "string" && data.bioNote.trim()
-      ? data.bioNote.trim()
-      : undefined;
+  const bio = content.replace(/\r?\n+/g, " ").trim();
+  const summary =
+    typeof data.summary === "string" && data.summary.trim()
+      ? data.summary.trim()
+      : bio;
 
   return {
     name: String(data.name || "Richmond Olorunsogo").trim(),
@@ -150,8 +151,8 @@ export const getHomeContent = cache(function getHomeContent(): HomeContent {
     location: String(data.location || "Lagos & Osogbo, Nigeria").trim(),
     role: String(data.role || "Computer Science Undergraduate").trim(),
     headline: String(data.headline || "").trim(),
-    bio: content.replace(/\r?\n+/g, " ").trim(),
-    ...(bioNote ? { bioNote } : {}),
+    bio,
+    summary,
     seoDescription: String(data.seoDescription || "").trim(),
     links: {
       github: String(linksRaw.github || "https://github.com/richmondsogo").trim(),

@@ -80,7 +80,7 @@ export default function CvPage() {
         {/* Summary */}
         <section aria-label="Summary">
           <p className="type-body text-secondary print:text-[13px] print:leading-[1.5]">
-            <InlineMarkdown text={home.bio} />
+            <InlineMarkdown text={home.summary} />
           </p>
         </section>
 

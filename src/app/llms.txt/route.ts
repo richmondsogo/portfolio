@@ -13,7 +13,7 @@ export function GET() {
   const lines: string[] = [
     `# ${home.name}`,
     "",
-    `> ${home.bio}`,
+    `> ${home.summary}`,
     "",
     `- Website: ${SITE_URL}`,
     `- RSS: ${SITE_URL}/rss.xml`,

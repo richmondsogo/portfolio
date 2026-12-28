@@ -136,7 +136,7 @@ export function BottomPotEligibilityDemo() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Filter roles, company, or ATS..."
-            className="w-full border-0 bg-transparent text-[13.5px] text-on-surface placeholder:text-quaternary/70 focus:outline-none"
+            className="type-meta w-full border-0 bg-transparent text-on-surface placeholder:text-quaternary/70 focus:outline-none"
           />
         </div>
 
@@ -188,7 +188,7 @@ export function BottomPotEligibilityDemo() {
       {/* Expandable Bottom Pot result rows */}
       <ul className="divide-y divide-border-subtle overflow-hidden rounded-[8px] border border-border-subtle bg-surface">
         {visibleRoles.length === 0 ? (
-          <li className="px-3.5 py-5 text-center text-[13px] text-quaternary">
+          <li className="type-caption px-3.5 py-5 text-center text-quaternary">
             No sample roles match that filter.
           </li>
         ) : (
@@ -209,7 +209,7 @@ export function BottomPotEligibilityDemo() {
                   )}
                 >
                   <div className="min-w-0">
-                    <span className="block truncate text-[14px] font-medium text-on-surface">
+                    <span className="type-meta block truncate font-medium text-on-surface">
                       {item.title}
                     </span>
                     <span className="text-xs text-quaternary">
@@ -224,7 +224,7 @@ export function BottomPotEligibilityDemo() {
 
                 {expanded && (
                   <div className="border-t border-border-subtle bg-surface-dim/40 px-3.5 py-3">
-                    <p className="text-[13.5px] leading-[1.6] text-tertiary">
+                    <p className="type-caption leading-[1.6] text-tertiary">
                       <span>{item.beforeQuote}</span>
                       <mark className="rounded-[3px] bg-[var(--selection-bg)] px-1 text-[var(--selection-fg)]">
                         {item.quote}

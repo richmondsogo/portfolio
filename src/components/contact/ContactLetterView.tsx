@@ -226,7 +226,7 @@ export function ContactLetterView({ email }: { email: string }) {
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
           <a
             href={`mailto:${email}`}
-            className="text-[17px] font-medium tracking-[-0.01em] text-on-surface underline decoration-quaternary/45 decoration-[1.5px] underline-offset-4 transition-colors hover:decoration-on-surface"
+            className="type-heading text-on-surface underline decoration-quaternary/45 decoration-[1.5px] underline-offset-4 transition-colors hover:decoration-on-surface"
           >
             {email}
           </a>
@@ -236,7 +236,7 @@ export function ContactLetterView({ email }: { email: string }) {
             onClick={handleCopyEmail}
             aria-label={copied ? "Email copied" : `Copy ${email}`}
             className={cn(
-              "pressable inline-flex h-7 items-center gap-1 px-1 text-[13px] font-medium transition-colors",
+              "type-caption pressable inline-flex h-7 items-center gap-1 px-1 font-medium transition-colors",
               copied ? "text-success" : "text-tertiary hover:text-on-surface"
             )}
           >
@@ -255,7 +255,7 @@ export function ContactLetterView({ email }: { email: string }) {
             aria-expanded={composerOpen}
             aria-controls="contact-note-composer"
             onClick={handleToggleComposer}
-            className="pressable inline-flex h-9 items-center rounded-[8px] bg-surface-container px-4 text-[14px] font-medium text-on-surface ring-[0.5px] ring-black/8 transition-colors hover:bg-surface-dim dark:ring-white/10"
+            className="type-meta pressable inline-flex h-9 items-center rounded-[8px] bg-surface-container px-4 font-medium text-on-surface ring-[0.5px] ring-black/8 transition-colors hover:bg-surface-dim dark:ring-white/10"
           >
             {composerOpen ? "Close" : "Leave a note"}
           </button>
@@ -321,7 +321,7 @@ export function ContactLetterView({ email }: { email: string }) {
                 />
               )}
               {errorMessage && (
-                <p role="alert" className="mt-3 text-[13px] text-error">
+                <p role="alert" className="type-caption mt-3 text-error">
                   {errorMessage}
                 </p>
               )}

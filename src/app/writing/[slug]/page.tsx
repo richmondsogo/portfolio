@@ -83,9 +83,9 @@ export default async function WritingPostPage({
       />
       <ReadingRuler />
       <main className="flex flex-1 flex-col">
-        <article className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-10 px-6 py-12 md:px-8 lg:py-16 xl:py-20">
+        <article className="mx-auto flex w-full max-w-[704px] flex-1 flex-col gap-10 px-6 py-14 sm:py-20">
         <header className="flex flex-col gap-5">
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-tertiary">
+          <div className="type-body flex flex-wrap items-center gap-x-2.5 gap-y-1 text-tertiary">
             <time dateTime={post.date} className="tabular-nums">
               {formatShortDate(post.date)}
             </time>
@@ -105,12 +105,12 @@ export default async function WritingPostPage({
 
         <MdxContent source={post.mdxSource} />
 
-        <ColophonDivider className="mt-4" />
+        <ColophonDivider fullBleed className="mt-16 mb-8" />
 
         {otherPosts.length > 0 && (
-          <footer className="flex flex-col gap-4 pt-2">
-            <h2 className="text-base font-normal text-tertiary select-none">Read next</h2>
-            <List>
+          <footer className="flex flex-col gap-5 pt-2 pb-12">
+            <h2 className="type-body font-normal text-tertiary select-none">Read next</h2>
+            <List className="gap-3">
               {otherPosts.map((nextPost) => (
                 <ListItem key={nextPost.slug} href={`/writing/${nextPost.slug}`}>
                   <ListItemLabel>{nextPost.title}</ListItemLabel>

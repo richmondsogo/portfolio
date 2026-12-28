@@ -244,7 +244,7 @@ export function CameraMonitorDemo() {
 
       {/* Clean status readout + real ping reply */}
       <div className="flex flex-col gap-2">
-        <div className="flex flex-wrap items-center justify-between gap-2 text-[13px]">
+        <div className="type-caption flex flex-wrap items-center justify-between gap-2">
           <span className="tabular-nums text-quaternary">
             {camera.ip}, {activeProbe.time} check ({uptimePct}% reported uptime)
           </span>
@@ -255,11 +255,11 @@ export function CameraMonitorDemo() {
           </span>
         </div>
 
-        <p className="overflow-x-auto whitespace-nowrap rounded-[6px] border border-border-subtle bg-surface px-3 py-2 font-mono text-[12px] text-secondary">
+        <p className="type-micro overflow-x-auto whitespace-nowrap rounded-[6px] border border-border-subtle bg-surface px-3 py-2 font-mono text-secondary">
           {activeProbe.stdout}
         </p>
 
-        <p className="text-[13px] leading-snug text-tertiary">
+        <p className="type-caption text-tertiary">
           {checkMode === "naive"
             ? missedOutages > 0 && activeProbe.status !== "down"
               ? `Exit-code checking misses ${missedOutages} dead checks on this camera because Windows returns 0 on unreachable replies.`

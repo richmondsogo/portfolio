@@ -11,6 +11,7 @@ import "./globals.css";
 
 const inter = Inter({
   subsets: ["latin"],
+  axes: ["opsz"],
   display: "swap",
   variable: "--font-inter",
 });
@@ -159,7 +160,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   ];
 
   return (
-    <html lang="en" className={`${inter.variable} ${ibmPlexMono.variable} subpixel-antialiased`}>
+    <html
+      lang="en"
+      className={`${inter.variable} ${ibmPlexMono.variable} subpixel-antialiased dark:antialiased`}
+    >
       <head>
         <script
           type="speculationrules"

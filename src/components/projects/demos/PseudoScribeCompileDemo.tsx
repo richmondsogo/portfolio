@@ -14,7 +14,7 @@ export function PseudoScribeCompileDemo() {
 
   const tokenClass = (id: "phi" | "ci" | "chat") =>
     cn(
-      "rounded-[4px] px-1.5 py-0.5 font-serif italic text-[15px] transition-colors",
+      "type-ui rounded-[4px] px-1.5 py-0.5 font-serif italic transition-colors",
       activeToken === id
         ? "bg-[var(--selection-bg)] text-[var(--selection-fg)]"
         : "bg-surface-container text-on-surface"
@@ -63,7 +63,7 @@ export function PseudoScribeCompileDemo() {
             <button
               type="button"
               onClick={() => setPotential((p) => (p === "Φ" ? "Ψ" : "Φ"))}
-              className="pressable rounded-[5px] bg-surface px-2 py-0.5 font-serif italic text-[13.5px] text-on-surface ring-[0.5px] ring-black/10 hover:bg-surface-container dark:ring-white/12"
+              className="type-meta pressable rounded-[5px] bg-surface px-2 py-0.5 font-serif italic text-on-surface ring-[0.5px] ring-black/10 hover:bg-surface-container dark:ring-white/12"
               title="Swap potential symbol across the entire sheet"
             >
               {potential} → {potential === "Φ" ? "Ψ" : "Φ"}
@@ -71,7 +71,7 @@ export function PseudoScribeCompileDemo() {
             <button
               type="button"
               onClick={() => setIdxSym((s) => (s === "i" ? "k" : "i"))}
-              className="pressable rounded-[5px] bg-surface px-2 py-0.5 font-serif italic text-[13.5px] text-on-surface ring-[0.5px] ring-black/10 hover:bg-surface-container dark:ring-white/12"
+              className="type-meta pressable rounded-[5px] bg-surface px-2 py-0.5 font-serif italic text-on-surface ring-[0.5px] ring-black/10 hover:bg-surface-container dark:ring-white/12"
               title="Swap step index across the entire sheet"
             >
               {idxSym} → {idxSym === "i" ? "k" : "i"}
@@ -82,7 +82,7 @@ export function PseudoScribeCompileDemo() {
 
       <div className="rounded-[10px] border border-border-subtle bg-surface p-4 sm:p-5">
         {view === "outline" ? (
-          <ul className="flex flex-col gap-1.5 text-[14px] leading-[1.6] text-secondary">
+          <ul className="type-meta flex flex-col gap-1.5 leading-[1.6] text-secondary">
             <li className="font-medium text-on-surface">CSC 301, Week 4</li>
             <li>• Amortized analysis using the potential method</li>
             <li>• Dynamic array doubling proof</li>
@@ -129,7 +129,7 @@ export function PseudoScribeCompileDemo() {
                   onBlur={() => setActiveToken(null)}
                   onClick={() => setActiveToken((prev) => (prev === s.id ? null : s.id))}
                   className={cn(
-                    "rounded-[5px] px-2 py-0.5 font-serif italic text-[14px] transition-colors",
+                    "type-meta rounded-[5px] px-2 py-0.5 font-serif italic transition-colors",
                     activeToken === s.id
                       ? "bg-[var(--selection-bg)] text-[var(--selection-fg)]"
                       : "bg-surface-container text-secondary hover:text-on-surface"
@@ -140,7 +140,7 @@ export function PseudoScribeCompileDemo() {
               ))}
             </div>
 
-            <div className="rounded-[8px] border border-border-subtle bg-surface-dim/50 px-3.5 py-2.5 text-center font-serif italic text-[16px] text-on-surface">
+            <div className="type-body rounded-[8px] border border-border-subtle bg-surface-dim/50 px-3.5 py-2.5 text-center font-serif italic text-on-surface">
               <span className={tokenClass("chat")}>
                 ĉ<sub>{idxSym}</sub>
               </span>{" "}
@@ -158,8 +158,8 @@ export function PseudoScribeCompileDemo() {
               </span>
             </div>
 
-            <p className="text-[14.5px] leading-[1.72] text-secondary">
-              On a doubling resize of size <em className="font-serif text-[15px] text-on-surface">m</em>,
+            <p className="type-meta leading-[1.7] text-secondary">
+              On a doubling resize of size <em className="type-ui font-serif text-on-surface">m</em>,
               actual work{" "}
               <span className={tokenClass("ci")}>
                 c<sub>{idxSym}</sub> = m + 1
@@ -168,7 +168,7 @@ export function PseudoScribeCompileDemo() {
               <span className={tokenClass("phi")}>
                 {potential}(D<sub>{idxSym}</sub>)
               </span>{" "}
-              drops by <em className="font-serif text-[15px] text-on-surface">m − 2</em>, keeping
+              drops by <em className="type-ui font-serif text-on-surface">m − 2</em>, keeping
               amortized cost{" "}
               <span className={tokenClass("chat")}>
                 ĉ<sub>{idxSym}</sub> = 3
@@ -179,7 +179,7 @@ export function PseudoScribeCompileDemo() {
         )}
       </div>
 
-      <p className="text-[13px] leading-snug text-tertiary">
+      <p className="type-caption text-tertiary">
         {activeToken
           ? meanings[activeToken]
           : "Swap the notation lock above to watch every formula and prose reference stay synchronized across the sheet."}

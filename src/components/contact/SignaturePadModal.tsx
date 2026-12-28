@@ -199,7 +199,7 @@ export function SignaturePadModal({
         <div className="flex items-center justify-between">
           <h3
             id="signature-modal-title"
-            className="text-[15px] font-medium tracking-[-0.01em] text-on-surface"
+            className="type-ui font-medium text-on-surface"
           >
             Your signature
           </h3>
@@ -233,7 +233,7 @@ export function SignaturePadModal({
             aria-hidden="true"
             style={{ bottom: `${((PAD_H - PAD_LINE_Y + 12) / PAD_H) * 100}%` }}
             className={cn(
-              "pointer-events-none absolute left-6 select-none text-[13.5px] text-quaternary/50 transition-opacity duration-150",
+              "type-caption pointer-events-none absolute left-6 select-none text-quaternary/50 transition-opacity duration-150",
               draftInked ? "opacity-0" : "opacity-100"
             )}
           >
@@ -260,7 +260,7 @@ export function SignaturePadModal({
             type="button"
             onClick={handleClearDraftInk}
             disabled={!draftInked || rewinding}
-            className="pressable inline-flex h-8 items-center text-[13.5px] font-medium text-tertiary transition-colors hover:text-on-surface disabled:opacity-30"
+            className="type-caption pressable inline-flex h-8 items-center font-medium text-tertiary transition-colors hover:text-on-surface disabled:opacity-30"
           >
             Clear
           </button>
@@ -269,7 +269,7 @@ export function SignaturePadModal({
             <button
               type="button"
               onClick={onCancel}
-              className="pressable inline-flex h-8 items-center text-[13.5px] font-medium text-tertiary transition-colors hover:text-on-surface"
+              className="type-caption pressable inline-flex h-8 items-center font-medium text-tertiary transition-colors hover:text-on-surface"
             >
               Cancel
             </button>

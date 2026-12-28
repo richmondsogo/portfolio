@@ -82,30 +82,30 @@ export function DaybreakReaderDemo() {
       >
         {mode === "raw" ? (
           <div className="flex flex-col gap-3 p-4 text-xs text-tertiary">
-            <div className="flex items-center justify-between rounded-[6px] bg-surface-container px-3 py-2 text-[11.5px] font-medium text-quaternary">
+            <div className="type-micro flex items-center justify-between rounded-[6px] bg-surface-container px-3 py-2 font-medium text-quaternary">
               <span>Medium Daily Digest: Sign in to continue reading</span>
-              <span className="rounded bg-surface px-1.5 py-0.5 text-[11px] text-secondary">
+              <span className="rounded bg-surface px-1.5 py-0.5 text-secondary">
                 Open in app
               </span>
             </div>
 
             <div className="flex flex-col gap-2 opacity-80">
-              <p className="text-[15px] font-semibold text-on-surface">
+              <p className="type-ui font-semibold text-on-surface">
                 Why SQLite WAL Mode Still Surprises Web Engineers
               </p>
-              <div className="flex flex-wrap gap-3 text-[11.5px] text-quaternary">
+              <div className="type-micro flex flex-wrap gap-3 text-quaternary">
                 <span>1.4K claps</span>
                 <span>Follow publication</span>
                 <span>Listen (members only)</span>
                 <span>Share</span>
               </div>
-              <p className="text-[13.5px] leading-[1.58] text-secondary">
+              <p className="type-caption leading-[1.58] text-secondary">
                 Write-ahead logging lets readers continue while a single writer appends frames,
                 avoiding full-file locks during concurrent page reads...
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border-subtle pt-2.5 text-[11.5px] text-quaternary">
+            <div className="type-micro flex flex-wrap items-center justify-between gap-2 border-t border-border-subtle pt-2.5 text-quaternary">
               <span>14 redirect links and 1x1 open-tracking pixel attached</span>
               <span className="text-error">Requires live connection</span>
             </div>
@@ -133,7 +133,7 @@ export function DaybreakReaderDemo() {
 
             <h3
               className={cn(
-                "text-[18px] font-semibold leading-[1.3] tracking-[-0.018em]",
+                "type-heading font-semibold",
                 theme === "night" ? "text-white/95" : "text-on-surface"
               )}
             >
@@ -142,7 +142,7 @@ export function DaybreakReaderDemo() {
 
             <p
               className={cn(
-                "text-[14.5px] leading-[1.72]",
+                "type-meta leading-[1.7]",
                 theme === "night" ? "text-white/75" : "text-secondary"
               )}
             >
@@ -155,7 +155,7 @@ export function DaybreakReaderDemo() {
         )}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] tabular-nums text-tertiary">
+      <div className="type-caption flex flex-wrap items-center justify-between gap-2 tabular-nums text-tertiary">
         <span>
           {mode === "raw"
             ? "184 KB raw email HTML, 14 tracking links, sign-in wall."

@@ -3,7 +3,7 @@ import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 import { InlineMarkdown } from "@/components/InlineMarkdown";
 import { PageTitle, Section, SectionHeading } from "@/components/ListComponents";
 import { createBreadcrumbJsonLd, createPageMetadata, serializeJsonLd } from "@/lib/metadata";
-import { getAllProjects, getHomeContent, groupProjectsByYear } from "@/lib/vault";
+import { getAllProjects, getHomeContent, getPageIntro, groupProjectsByYear } from "@/lib/vault";
 
 export const metadata = createPageMetadata({
   title: "Projects",
@@ -15,6 +15,10 @@ export const metadata = createPageMetadata({
 export default function ProjectsPage() {
   const includeDrafts = process.env.NODE_ENV === "development";
   const home = getHomeContent();
+  const intro = getPageIntro("Projects.md", {
+    title: "Projects",
+    subtitle: "Things I've built and the notes behind them.",
+  });
   const projects = getAllProjects({ includeDrafts });
   const grouped = groupProjectsByYear(projects);
 
@@ -29,12 +33,14 @@ export default function ProjectsPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd) }}
       />
-      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-16 px-6 py-16 leading-[1.6] sm:py-28">
+      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-14 px-6 py-16 sm:py-24">
         <header className="flex flex-col gap-3">
-          <PageTitle>Projects</PageTitle>
-          <p className="text-[18px] leading-[1.6] text-secondary">
-            Things I&apos;ve built and the notes behind them.
-          </p>
+          <PageTitle>{intro.title}</PageTitle>
+          {intro.subtitle && (
+            <p className="type-lead text-secondary">
+              <InlineMarkdown text={intro.subtitle} />
+            </p>
+          )}
         </header>
 
         {grouped.map(({ year, projects: yearProjects }) => (
@@ -48,16 +54,16 @@ export default function ProjectsPage() {
                 <li key={project.slug} className="flex flex-col gap-2">
                   <Link
                     href={`/projects/${project.slug}`}
-                    className="w-fit text-[20px] font-medium tracking-[-0.015em] text-on-surface underline-offset-3 hover:underline"
+                    className="type-heading w-fit text-on-surface underline-offset-3 hover:underline"
                   >
                     {project.name}
                   </Link>
 
-                  <p className="text-[16px] leading-[1.62] text-secondary">
+                  <p className="type-body text-secondary">
                     <InlineMarkdown text={project.summary} />
                   </p>
 
-                  <div className="flex items-center gap-5 pt-1 text-[14.5px]">
+                  <div className="type-meta flex items-center gap-5 pt-1">
                     <Link
                       href={`/projects/${project.slug}`}
                       className="text-tertiary underline-offset-3 transition-colors hover:text-on-surface hover:underline"

@@ -116,7 +116,7 @@ export function ReadingListView({ items }: { items: ReadingItem[] }) {
                     href={sanitizeHref(item.url, "#")}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-[15px] font-medium text-on-surface underline-offset-4 hover:underline"
+                    className="type-ui font-medium text-on-surface underline-offset-4 hover:underline"
                   >
                     {item.title}
                   </a>
@@ -163,7 +163,7 @@ export function ReadingListView({ items }: { items: ReadingItem[] }) {
                     href={sanitizeHref(item.url, "#")}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-[15.5px] font-medium text-on-surface underline-offset-4 hover:underline"
+                    className="type-ui font-medium text-on-surface underline-offset-4 hover:underline"
                   >
                     {item.title}
                   </a>

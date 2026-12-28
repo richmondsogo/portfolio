@@ -9,16 +9,7 @@ export function PageTitle({
   children: ReactNode;
   className?: string;
 }) {
-  return (
-    <h1
-      className={cn(
-        "text-[28px] leading-[1.18] font-semibold tracking-[-0.026em] text-on-surface md:text-[34px] lg:text-[38px]",
-        className
-      )}
-    >
-      {children}
-    </h1>
-  );
+  return <h1 className={cn("type-display text-on-surface", className)}>{children}</h1>;
 }
 
 export function Section({
@@ -45,7 +36,7 @@ export function SectionHeading({
   return (
     <h2
       id={id}
-      className={cn("text-base leading-[1.6] font-normal text-quaternary select-none", className)}
+      className={cn("type-body font-normal text-quaternary select-none", className)}
     >
       {children}
     </h2>
@@ -59,7 +50,7 @@ export function List({
   children: ReactNode;
   className?: string;
 }) {
-  return <ul className={cn("flex flex-col gap-4 sm:gap-1.5", className)}>{children}</ul>;
+  return <ul className={cn("flex flex-col gap-3.5 sm:gap-2.5", className)}>{children}</ul>;
 }
 
 export function ListItem({
@@ -74,7 +65,7 @@ export function ListItem({
   const safeHref = sanitizeHref(href);
   const isLink = Boolean(safeHref);
   const itemClass = cn(
-    "inline-flex flex-1 items-center gap-2 text-[18px] leading-[1.55]",
+    "type-heading inline-flex flex-1 items-center gap-2 font-normal",
     isLink && "group/list-item",
     className
   );
@@ -121,7 +112,7 @@ export function ListItemLabel({
   return (
     <span
       className={cn(
-        "leading-[1.55] font-medium text-on-surface underline-offset-3 group-hover/list-item:underline",
+        "type-heading text-on-surface underline-offset-3 group-hover/list-item:underline",
         className
       )}
     >
@@ -137,5 +128,5 @@ export function ListItemSubLabel({
   children: ReactNode;
   className?: string;
 }) {
-  return <span className={cn("leading-[1.55] text-quaternary", className)}>{children}</span>;
+  return <span className={cn("type-body text-quaternary", className)}>{children}</span>;
 }

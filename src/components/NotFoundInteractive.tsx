@@ -87,7 +87,7 @@ export function NotFoundInteractive({ emailHref }: { emailHref: string }) {
 
         <PageTitle className="tabular-nums">404</PageTitle>
 
-        <p className="mt-4 text-[18.5px] leading-[1.6] text-secondary text-pretty">
+        <p className="type-lead mt-4 text-secondary text-pretty">
           {clientPath ? (
             <code className="rounded bg-surface-container px-1.5 py-0.5 font-mono text-[0.86em] text-on-surface [overflow-wrap:anywhere]">
               {clientPath}
@@ -101,7 +101,7 @@ export function NotFoundInteractive({ emailHref }: { emailHref: string }) {
 
         <p
           aria-live="polite"
-          className="mt-3 min-h-[1.5em] text-[15px] text-tertiary transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none data-[visible=false]:pointer-events-none data-[visible=false]:translate-y-1 data-[visible=false]:opacity-0"
+          className="type-ui mt-3 min-h-[1.5em] text-tertiary transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none data-[visible=false]:pointer-events-none data-[visible=false]:translate-y-1 data-[visible=false]:opacity-0"
           data-visible={fixedIcon}
         >
           {fixedIcon ? "You fixed the icon. The page is still gone." : ""}
@@ -119,7 +119,7 @@ export function NotFoundInteractive({ emailHref }: { emailHref: string }) {
               className="flex-col items-start gap-0 sm:flex-row sm:items-baseline sm:gap-2.5"
             >
               <ListItemLabel className="shrink-0">{route.label}</ListItemLabel>
-              <ListItemSubLabel className="flex-1 text-[16.5px] sm:truncate">
+              <ListItemSubLabel className="flex-1 sm:truncate">
                 {route.description}
               </ListItemSubLabel>
             </ListItem>
@@ -127,7 +127,7 @@ export function NotFoundInteractive({ emailHref }: { emailHref: string }) {
         </List>
       </Section>
 
-      <p className="pt-2 text-[15px] text-tertiary">
+      <p className="type-ui pt-2 text-tertiary">
         Think a link is actually broken?{" "}
         <a href={emailHref} className="link-body text-secondary">
           Send me an email

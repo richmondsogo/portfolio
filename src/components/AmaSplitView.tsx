@@ -204,7 +204,7 @@ export function AmaSplitView({ items }: { items: AmaItem[]; email?: string }) {
                       : "hover:bg-surface-dim"
                   )}
                 >
-                  <span className="line-clamp-3 text-[15px] font-medium leading-snug text-on-surface">
+                  <span className="type-ui line-clamp-3 font-medium leading-snug text-on-surface">
                     {item.question}
                   </span>
                   <span className="text-sm tabular-nums text-quaternary">{item.date}</span>
@@ -234,10 +234,10 @@ export function AmaSplitView({ items }: { items: AmaItem[]; email?: string }) {
           </button>
 
           <header className="flex flex-col gap-5">
-            <time dateTime={current.isoDate} className="text-base tabular-nums text-tertiary">
+            <time dateTime={current.isoDate} className="type-meta tabular-nums text-tertiary">
               Asked {current.date}
             </time>
-            <h1 className="text-[26px] font-semibold leading-[1.2] tracking-[-0.024em] text-on-surface sm:text-[32px]">
+            <h1 className="type-display text-on-surface">
               {current.question}
             </h1>
             <div className="w-fit pt-1">
@@ -252,7 +252,7 @@ export function AmaSplitView({ items }: { items: AmaItem[]; email?: string }) {
 
           <hr className="border-border-subtle" />
 
-          <p className="text-[17.5px] leading-[1.68] text-secondary">
+          <p className="type-lead text-secondary">
             <InlineMarkdown text={current.answer} />
           </p>
         </div>

@@ -180,7 +180,7 @@ export function NabuSingleflightDemo() {
           <span className="text-xs font-medium text-quaternary">
             Incoming Telegram queries
           </span>
-          <ul className="mt-2.5 flex flex-col gap-2 text-[13px]">
+          <ul className="type-caption mt-2.5 flex flex-col gap-2">
             {INCOMING_REQUESTS.map((req, idx) => (
               <li key={req.label} className="flex items-center justify-between gap-2">
                 <span className="text-on-surface">
@@ -225,7 +225,7 @@ export function NabuSingleflightDemo() {
               {phase === "idle" ? "0 requests" : `${upstreamHits} requests`}
             </span>
           </div>
-          <ul className="mt-2.5 flex flex-col gap-2 text-[13px]">
+          <ul className="type-caption mt-2.5 flex flex-col gap-2">
             {mirrors.map((m) => (
               <li key={m.name} className="flex items-center justify-between gap-2">
                 <span className="text-on-surface">{m.name}</span>
@@ -247,7 +247,7 @@ export function NabuSingleflightDemo() {
         </div>
       </div>
 
-      <p className="text-[13px] tabular-nums leading-snug text-tertiary">
+      <p className="type-caption tabular-nums text-tertiary">
         {phase === "cached"
           ? "Repeat search answered straight from local SQLite FTS5 in under 1ms with zero upstream traffic."
           : phase === "done" && strategy === "naive"

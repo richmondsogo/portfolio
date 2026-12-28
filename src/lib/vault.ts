@@ -102,6 +102,24 @@ function parseMarkdownTable(markdown: string): Array<Record<string, string>> {
   return rows;
 }
 
+export const getPageIntro = cache(function getPageIntro(
+  filename: string,
+  fallback: { title: string; subtitle?: string }
+): { title: string; subtitle?: string } {
+  const filePath = path.join(PAGES_DIR, filename);
+  if (!fs.existsSync(filePath)) return fallback;
+  const { data, content } = readMarkdownFile(filePath);
+  const title =
+    typeof data.title === "string" && data.title.trim() ? data.title.trim() : fallback.title;
+  const subtitleFromFm =
+    typeof data.subtitle === "string" && data.subtitle.trim() ? data.subtitle.trim() : undefined;
+  const subtitleFromBody = content.replace(/\r?\n+/g, " ").trim() || undefined;
+  return {
+    title,
+    subtitle: subtitleFromFm || subtitleFromBody || fallback.subtitle,
+  };
+});
+
 export const getHomeContent = cache(function getHomeContent(): HomeContent {
   const { data, content } = readMarkdownFile(path.join(PAGES_DIR, "Home.md"));
   const linksRaw = (data.links || {}) as Record<string, unknown>;

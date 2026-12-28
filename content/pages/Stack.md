@@ -1,5 +1,6 @@
 ---
 title: "Stack"
+subtitle: "The real languages, CLI tools, dependencies, and everyday hardware I actually use. No studio desk fantasy, just what survived daily builds."
 ---
 
 | Name | Description | Platforms | URL | Icon | Monogram | Dark | Likes |

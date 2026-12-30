@@ -13,12 +13,11 @@ import {
   isNotePublished,
   preprocessObsidianMdx,
 } from "@/lib/obsidian";
-import { getAllTilEntries } from "@/lib/til";
 import {
   getAboutContent,
   getAllProjects,
-  getAmaItems,
   getChangelogContent,
+  getFindItems,
   getHomeContent,
   getReadingItems,
   getStackItems,
@@ -153,7 +152,7 @@ describe("Obsidian MDX preprocessing & production safety", () => {
   });
 });
 
-describe("Obsidian vault integrity (pages, projects, writing, TIL)", () => {
+describe("Obsidian vault integrity (pages, projects, writing, finds)", () => {
   it("excludes draft notes in production mode and includes them when includeDrafts is true", () => {
     const prodPosts = getAllWritingPosts({ includeDrafts: false });
     const devPosts = getAllWritingPosts({ includeDrafts: true });
@@ -166,7 +165,7 @@ describe("Obsidian vault integrity (pages, projects, writing, TIL)", () => {
   });
 
   it("validates YAML frontmatter, site pages, projects, TILs, unique slugs, dates, and MDX compilation", async () => {
-    const dirs = ["pages", "projects", "writing", "til"].map((sub) =>
+    const dirs = ["pages", "projects", "writing"].map((sub) =>
       path.join(process.cwd(), "content", sub)
     );
 
@@ -202,9 +201,18 @@ describe("Obsidian vault integrity (pages, projects, writing, TIL)", () => {
     expect(changelog.intro.length).toBeGreaterThanOrEqual(2);
     expect(changelog.entries.length).toBeGreaterThanOrEqual(10);
     expect(changelog.closing.length).toBeGreaterThanOrEqual(2);
-    expect(getAmaItems().length).toBeGreaterThanOrEqual(4);
     expect(getStackItems().length).toBeGreaterThanOrEqual(8);
     expect(getReadingItems().length).toBeGreaterThanOrEqual(6);
+
+    const finds = getFindItems();
+    expect(finds.length).toBeGreaterThanOrEqual(15);
+    const seenFindIds = new Set<string>();
+    for (const find of finds) {
+      expect(seenFindIds.has(find.id), `Duplicate find id: ${find.id}`).toBe(false);
+      seenFindIds.add(find.id);
+      expect(find.url.startsWith("https://"), `Find URL must be https:// for ${find.name}`).toBe(true);
+      expect(find.take, `Missing take for find ${find.name}`).toBeTruthy();
+    }
 
     // Validate every published writing post compiles cleanly through MDX
     const publishedPosts = getAllWritingPosts({ includeDrafts: false });
@@ -230,19 +238,6 @@ describe("Obsidian vault integrity (pages, projects, writing, TIL)", () => {
         components: { Callout },
       });
       expect(compiled.content, `MDX compile failed for ${meta.sourceFile}`).toBeTruthy();
-    }
-
-    // Validate every published TIL
-    const publishedTils = getAllTilEntries({ includeDrafts: false });
-    expect(publishedTils.length).toBeGreaterThanOrEqual(6);
-    const seenTilIds = new Set<string>();
-    for (const til of publishedTils) {
-      expect(seenTilIds.has(til.id), `Duplicate TIL id: ${til.id}`).toBe(false);
-      seenTilIds.add(til.id);
-      expect(
-        Number.isNaN(new Date(til.isoDate).getTime()),
-        `Invalid TIL date "${til.isoDate}" in ${til.sourceFile}`
-      ).toBe(false);
     }
   });
 });

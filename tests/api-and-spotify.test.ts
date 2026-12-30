@@ -1,5 +1,4 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { POST as postAma } from "@/app/api/ama/route";
 import { POST as postContact } from "@/app/api/contact/route";
 import { SITE_URL } from "@/config/site";
 import {
@@ -59,41 +58,7 @@ describe("request-guard security primitives", () => {
   });
 });
 
-describe("API routes (/api/ama and /api/contact)", () => {
-  it("blocks cross-origin POSTs, validates input, and traps honeypot bots on /api/ama", async () => {
-    const badOrigin = await postAma(
-      new Request(`${SITE_URL}/api/ama`, {
-        method: "POST",
-        headers: {
-          "content-type": "application/json",
-          host: new URL(SITE_URL).host,
-          origin: "https://attacker.example",
-        },
-        body: JSON.stringify({ question: "Hello?" }),
-      })
-    );
-    expect(badOrigin.status).toBe(403);
-
-    const emptyQuestion = await postAma(
-      new Request(`${SITE_URL}/api/ama`, {
-        method: "POST",
-        headers: { "content-type": "application/json", "x-real-ip": "10.1.1.1" },
-        body: JSON.stringify({ question: "   " }),
-      })
-    );
-    expect(emptyQuestion.status).toBe(400);
-
-    const botTrap = await postAma(
-      new Request(`${SITE_URL}/api/ama`, {
-        method: "POST",
-        headers: { "content-type": "application/json", "x-real-ip": "10.1.1.2" },
-        body: JSON.stringify({ question: "Buy crypto", website: "https://spam.example" }),
-      })
-    );
-    expect(botTrap.status).toBe(200);
-    expect(await botTrap.json()).toEqual({ ok: true, mode: "delivered" });
-  });
-
+describe("API routes (/api/contact)", () => {
   it("blocks cross-origin POSTs, rejects placeholder emails, and traps bots on /api/contact", async () => {
     const badOrigin = await postContact(
       new Request(`${SITE_URL}/api/contact`, {

@@ -9,13 +9,12 @@ import ProjectOpenGraphImage from "@/app/projects/[slug]/opengraph-image";
 import ArticleOpenGraphImage from "@/app/writing/[slug]/opengraph-image";
 import { SITE_URL } from "@/config/site";
 import { serializeJsonLd } from "@/lib/metadata";
-import { getAllTilEntries } from "@/lib/til";
 import { sanitizeHref, sanitizeHttpsUrl } from "@/lib/utils";
 import {
   getAboutContent,
   getAllProjects,
-  getAmaItems,
   getChangelogContent,
+  getFindItems,
   getHomeContent,
   getReadingItems,
   getStackItems,
@@ -32,9 +31,13 @@ describe("SEO & Discovery routes", () => {
 
     expect(urls).toContain(SITE_URL);
     expect(urls).toContain(`${SITE_URL}/writing`);
+    expect(urls).toContain(`${SITE_URL}/finds`);
     expect(urls).toContain(`${SITE_URL}/cv`);
     expect(urls).toContain(`${SITE_URL}/projects/bottom-pot`);
     expect(urls).toContain(`${SITE_URL}/writing/bottom-pot-country-eligibility`);
+    expect(urls).not.toContain(`${SITE_URL}/scents`);
+    expect(urls).not.toContain(`${SITE_URL}/ama`);
+    expect(urls).not.toContain(`${SITE_URL}/til`);
     expect(urls.some((u) => u.includes("nabu-singleflight-draft"))).toBe(false);
   });
 
@@ -47,6 +50,10 @@ describe("SEO & Discovery routes", () => {
     expect(llmsText).toContain("Bottom Pot");
     expect(llmsText).toContain("https://x.com/richmondsogoo");
     expect(llmsText).toContain("https://www.linkedin.com/in/richmondsogo/");
+    expect(llmsText).toContain(`${SITE_URL}/finds`);
+    expect(llmsText).not.toContain(`${SITE_URL}/scents`);
+    expect(llmsText).not.toContain(`${SITE_URL}/ama`);
+    expect(llmsText).not.toContain(`${SITE_URL}/til`);
     expect(llmsText).toContain(`${SITE_URL}/rss.xml`);
     expect(llmsText).not.toContain("nabu-singleflight-draft");
 
@@ -55,7 +62,7 @@ describe("SEO & Discovery routes", () => {
     const rssXml = await rssRes.text();
     expect(rssXml).toContain('<rss version="2.0"');
     expect(rssXml).toContain(`${SITE_URL}/writing/bottom-pot-country-eligibility`);
-    expect(rssXml).toContain(`${SITE_URL}/til#`);
+    expect(rssXml).not.toContain(`${SITE_URL}/til#`);
     expect(rssXml).not.toContain("nabu-singleflight-draft");
 
     const draftOgRes = await ArticleOpenGraphImage({
@@ -117,11 +124,10 @@ describe("Copy hygiene (zero AI slop, zero prose em dashes)", () => {
       })),
       ...getStackItems().map((s) => ({ source: `stack:${s.id}`, text: s.description })),
       ...getReadingItems().map((r) => ({ source: `reading:${r.id}`, text: r.note || "" })),
-      ...getAllTilEntries({ includeDrafts: false }).map((t) => ({
-        source: `til:${t.id}`,
-        text: `${t.title} ${t.body}`,
+      ...getFindItems().map((f) => ({
+        source: `find:${f.id}`,
+        text: [f.name, f.take].join(" "),
       })),
-      ...getAmaItems().map((a) => ({ source: `ama:${a.id}`, text: `${a.question} ${a.answer}` })),
       {
         source: "changelog:intro",
         text: getChangelogContent().intro.join(" "),

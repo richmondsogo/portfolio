@@ -1,3 +1,4 @@
+import { REGISTERED_MDX_COMPONENTS } from "./mdx-tags";
 import { slugify } from "./utils";
 
 export interface RawFrontmatter {
@@ -32,6 +33,7 @@ const ALLOWED_MDX_TAGS = new Set([
   "summary",
   "a",
   "img",
+  ...REGISTERED_MDX_COMPONENTS.map((name) => name.toLowerCase()),
 ]);
 
 function splitOutsideCodeBlocks(markdown: string): Array<{ isCode: boolean; text: string }> {

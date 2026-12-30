@@ -94,6 +94,8 @@ describe("Obsidian MDX preprocessing & production safety", () => {
       "",
       "Keep p95 latency < 50ms and use {slug} with Vec<String> in Rust.",
       "",
+      "<CanjiDemo />",
+      "",
       "Autolink: <https://richmondsogo.vercel.app>",
       "",
       "Inline code keeps `{raw}` and `<T>` intact.",
@@ -109,6 +111,9 @@ describe("Obsidian MDX preprocessing & production safety", () => {
 
     expect(prepared).not.toContain("private obsidian comment");
     expect(prepared).not.toContain("raw html comment");
+    expect(prepared).toContain("<CanjiDemo />");
+    expect(prepared).toContain("&lt; 50ms");
+    expect(prepared).toContain("Vec&lt;String>");
 
     const compiled = await compileMDX({
       source: prepared,
@@ -116,7 +121,7 @@ describe("Obsidian MDX preprocessing & production safety", () => {
         parseFrontmatter: false,
         mdxOptions: { remarkPlugins: [remarkGfm] },
       },
-      components: { Callout },
+      components: { Callout, CanjiDemo: () => null },
     });
 
     expect(compiled.content).toBeTruthy();

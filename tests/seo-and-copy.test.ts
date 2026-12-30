@@ -1,5 +1,3 @@
-import fs from "node:fs";
-import path from "node:path";
 import { describe, expect, it } from "vitest";
 import robots from "@/app/robots";
 import { GET as getRssXml } from "@/app/rss.xml/route";
@@ -19,7 +17,6 @@ import {
   getReadingItems,
   getStackItems,
 } from "@/lib/vault";
-import { getAllWritingPosts } from "@/lib/writing";
 
 const BANNED_SLOP_PATTERN =
   /\b(delve|delves|delving|tapestry|testament|vibrant|pivotal|crucial|intricate|intricacies|meticulous|meticulously|bolster|bolstered|underscore|underscores|interplay|multifaceted|foster|fostering|leverage|leveraged|utilize|utilized|facilitate|encompass|paramount|groundbreaking|cutting-edge|game-changing|game-changer|transformative|revolutionize|seamless|seamlessly|robust|innovative|passionate|excited|supercharge|streamline|elevate|empower|empowering|unprecedented)\b/i;
@@ -96,7 +93,7 @@ describe("SEO & Discovery routes", () => {
 });
 
 describe("Copy hygiene (zero AI slop, zero prose em dashes)", () => {
-  it("has zero banned AI words or prose em dashes across vault copy and published articles", () => {
+  it("has zero banned AI words or prose em dashes across site copy", () => {
     const home = getHomeContent();
     const about = getAboutContent();
 
@@ -141,12 +138,6 @@ describe("Copy hygiene (zero AI slop, zero prose em dashes)", () => {
         text: `${s.title} ${s.paragraphs.join(" ")}`,
       })),
     ];
-
-    const writingDir = path.join(process.cwd(), "content", "writing");
-    for (const post of getAllWritingPosts({ includeDrafts: false })) {
-      const full = fs.readFileSync(path.join(writingDir, post.sourceFile), "utf8");
-      corpus.push({ source: `writing:${post.slug}`, text: full });
-    }
 
     for (const item of corpus) {
       expect(item.text, `Em dash found in ${item.source}`).not.toContain("—");

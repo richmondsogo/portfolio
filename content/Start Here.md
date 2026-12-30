@@ -4,12 +4,11 @@ Open `content/` in Obsidian (**Open folder as vault → `portfolio/content`**). 
 
 ## Folders
 
-- **`pages/`** — `Home.md`, `About.md`, `Changelog.md`, `AMA.md`, `Stack.md`, `Reading List.md`
+- **`pages/`** — `Home.md`, `About.md`, `Changelog.md`, `Stack.md`, `Reading List.md`, `Finds.md`
 - **`projects/`** — One `.md` note per project (flip `published` tag to show/hide; projects with `liveUrl` open live from Home/About/nav and still get a case study at `/projects/[slug]`)
 - **`writing/`** — Essays at `/writing/[slug]` (flip `published` tag to go live)
-- **`til/`** — Short notes at `/til` (flip `published` tag to go live)
 - **`assets/`** — Pasted screenshots (`![[image.png]]` auto-syncs into `public/images/writing/` at build time)
-- **`templates/`** — Starters for new articles, projects, and TILs
+- **`templates/`** — Starters for new articles and projects
 
 ## Publishing
 

@@ -2,7 +2,7 @@
 name: "Canji"
 slug: "canji"
 order: 3
-tagline: "Converts foreign prices in place across 170+ currencies"
+tagline: "Browser extension that converts foreign store prices right on the page"
 status: "Shipped"
 year: "2026"
 category: "Browser Extension"

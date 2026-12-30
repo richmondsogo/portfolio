@@ -34,4 +34,4 @@ I build software to get rid of annoyances and problems I keep running into. Most
 
 Earlier this year I spent three months at Krones LCS Center West Africa across IT and Supply Chain. I shipped [Camera Monitor](/projects/camera-ping) for their local camera fleets, imaged ThinkPads with OSDCloud, and reconciled SAP orders in the warehouse.
 
-I'm in my third year studying Computer Science at Osun State University. Outside code, I read a lot, keep most of my writing in Obsidian, and collect warm-weather fragrances.
+I'm in my third year studying Computer Science at Osun State University. Outside code, I read a lot, keep most of my writing in Obsidian, and collect warm-weather fragrances. I'm open to software engineering internships, and you can reach me on the [contact page](/contact) or view my [CV](/cv).

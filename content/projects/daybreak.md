@@ -2,7 +2,7 @@
 name: "Daybreak"
 slug: "daybreak"
 order: 2
-tagline: "Quiet offline reader for Medium Daily Digest emails"
+tagline: "Pulls Medium digests out of Gmail into a clean offline reader"
 status: "Active"
 year: "2026"
 category: "Ingestion & Editorial UI"

@@ -2,7 +2,7 @@
 name: "Bottom Pot"
 slug: "bottom-pot"
 order: 1
-tagline: "Job search that checks country eligibility before you apply"
+tagline: "Job search that flags hidden country restrictions before you apply"
 status: "Active"
 year: "2026"
 category: "Search & Data Systems"

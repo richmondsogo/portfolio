@@ -14,16 +14,17 @@ export interface StackItem {
   initialLikes: number;
 }
 
-export type ReadingTopic = "Literature" | "Philosophy" | "Engineering" | "Design";
+export type ReadingTopic = "Literature" | "Philosophy" | "Non-Fiction" | "Engineering" | "Design";
 
 export const READING_TOPICS: ReadingTopic[] = [
   "Literature",
   "Philosophy",
+  "Non-Fiction",
   "Engineering",
   "Design",
 ];
 
-export type ReadingStatus = "Read" | "Reading" | "Implemented" | "Reference";
+export type ReadingStatus = "Read" | "Reading" | "Queued" | "Implemented" | "Reference";
 
 export interface ReadingItem {
   id: string;
@@ -37,13 +38,22 @@ export interface ReadingItem {
   note?: string;
 }
 
-export interface AmaItem {
+export type FindCategory = "Sites" | "Design" | "UI & Motion" | "Tools";
+
+export const FIND_CATEGORIES: FindCategory[] = [
+  "Sites",
+  "Design",
+  "UI & Motion",
+  "Tools",
+];
+
+export interface FindItem {
   id: string;
-  date: string;
-  isoDate: string;
-  question: string;
-  answer: string;
-  initialLikes: number;
+  name: string;
+  category: FindCategory;
+  url: string;
+  take: string;
+  preview?: string;
 }
 
 export interface ChangelogEntry {

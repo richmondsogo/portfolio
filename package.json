@@ -14,6 +14,8 @@
     "test": "vitest run",
     "check": "pnpm typecheck && pnpm lint && pnpm test",
     "sync:obsidian": "node scripts/obsidian-publish.mjs",
+    "sync:finds": "node scripts/sync-finds.mjs",
+    "capture:finds": "node scripts/capture-find-previews.mjs",
     "publish:obsidian": "node scripts/obsidian-publish.mjs --push",
     "watch:obsidian": "node scripts/obsidian-publish.mjs --watch",
     "publish:vault": "node scripts/publish-vault.mjs",

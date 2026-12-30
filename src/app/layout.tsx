@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, Inter } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
-import type { PaletteEntry } from "@/components/CommandPalette";
+import type { PaletteEntry, PaletteIconKey } from "@/components/CommandPalette";
 import { SiteShell } from "@/components/SiteShell";
 import { SITE_URL } from "@/config/site";
 import { getAllProjects, getHomeContent } from "@/lib/vault";
@@ -26,6 +26,7 @@ const ibmPlexMono = IBM_Plex_Mono({
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#ffffff" },
     { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
@@ -116,6 +117,17 @@ const SPECULATION_RULES = JSON.stringify({
 
 const MENU_PROJECT_SLUGS = new Set(["bottom-pot", "daybreak", "canji"]);
 
+const PROJECT_ICON_KEYS = new Map<string, PaletteIconKey>([
+  ["bottom-pot", "bottom-pot"],
+  ["daybreak", "daybreak"],
+  ["canji", "canji"],
+  ["clear-lines", "clear-lines"],
+  ["pseudo-scribe", "pseudo-scribe"],
+  ["camera-ping", "camera-ping"],
+  ["nabu", "nabu"],
+  ["downtown", "downtown"],
+]);
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const includeDrafts = process.env.NODE_ENV === "development";
   const home = getHomeContent();
@@ -133,10 +145,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     { id: "page-about", label: "About", group: "Pages", icon: "about", href: "/about" },
     { id: "page-projects", label: "Projects", group: "Pages", icon: "projects", href: "/projects" },
     { id: "page-writing", label: "Writing", group: "Pages", icon: "writing", href: "/writing" },
-    { id: "page-til", label: "TIL", group: "Pages", icon: "til", href: "/til" },
     { id: "page-stack", label: "Stack", group: "Pages", icon: "stack", href: "/stack" },
     { id: "page-reading", label: "Reading List", group: "Pages", icon: "reading", href: "/reading" },
-    { id: "page-ama", label: "AMA", group: "Pages", icon: "ama", href: "/ama" },
+    { id: "page-finds", label: "Finds", group: "Pages", icon: "finds", href: "/finds", keywords: "bookmarks links inspiration sites tools" },
     { id: "page-changelog", label: "Changelog", group: "Pages", icon: "changelog", href: "/changelog" },
     { id: "page-listening", label: "Listening", group: "Pages", icon: "listening", href: "/listening" },
     { id: "page-contact", label: "Contact", group: "Pages", icon: "contact", href: "/contact" },
@@ -145,7 +156,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       id: `project-${project.slug}`,
       label: project.name,
       group: "Projects" as const,
-      icon: "project" as const,
+      icon: PROJECT_ICON_KEYS.get(project.slug) ?? ("project" as const),
       href: `/projects/${project.slug}`,
       keywords: `${project.category} ${project.tagline} ${project.stack.join(" ")}`,
     })),

@@ -1,20 +1,15 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpRight } from "@phosphor-icons/react";
 import type { NavProject, SiteLinks } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import type { PaletteEntry } from "./CommandPalette";
+import { CommandPalette, type PaletteEntry } from "./CommandPalette";
 import { FaviconManager } from "./FaviconManager";
 import { MenuMorphIcon } from "./Icons";
 import { SocialLinks } from "./SocialLinks";
-
-const CommandPalette = dynamic(() =>
-  import("./CommandPalette").then((m) => m.CommandPalette)
-);
 
 const PRIMARY_NAV = [
   { href: "/", label: "Home" },
@@ -28,9 +23,8 @@ const SECTION_NAV = [
   { href: "/changelog", label: "Changelog" },
   { href: "/listening", label: "Listening" },
   { href: "/stack", label: "Stack" },
-  { href: "/ama", label: "AMA" },
-  { href: "/til", label: "TIL" },
   { href: "/reading", label: "Reading List" },
+  { href: "/finds", label: "Finds" },
 ] as const;
 
 const ROUTE_LABELS: Record<string, { label: string; href: string }> = {
@@ -41,9 +35,8 @@ const ROUTE_LABELS: Record<string, { label: string; href: string }> = {
   "/contact": { label: "Contact", href: "/contact" },
   "/writing": { label: "Writing", href: "/writing" },
   "/stack": { label: "Stack", href: "/stack" },
-  "/ama": { label: "AMA", href: "/ama" },
-  "/til": { label: "TIL", href: "/til" },
   "/reading": { label: "Reading List", href: "/reading" },
+  "/finds": { label: "Finds", href: "/finds" },
   "/cv": { label: "CV", href: "/cv" },
 };
 
@@ -72,7 +65,6 @@ export function SiteShell({
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
-  const [paletteEverOpened, setPaletteEverOpened] = useState(false);
   const toggleButtonRef = useRef<HTMLButtonElement>(null);
   const navOverlayRef = useRef<HTMLDivElement>(null);
   const prevFocusRef = useRef<HTMLElement | null>(null);
@@ -101,7 +93,6 @@ export function SiteShell({
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setMenuOpen(false);
-        setPaletteEverOpened(true);
         setPaletteOpen((prev) => {
           if (!prev) {
             prevFocusRef.current = document.activeElement as HTMLElement | null;
@@ -112,6 +103,21 @@ export function SiteShell({
         });
         return;
       }
+      if (e.key === "/" && !e.metaKey && !e.ctrlKey && !e.altKey && !menuOpen && !paletteOpen) {
+        const el = document.activeElement as HTMLElement | null;
+        const isTyping =
+          el &&
+          (el.tagName === "INPUT" ||
+            el.tagName === "TEXTAREA" ||
+            el.tagName === "SELECT" ||
+            el.isContentEditable);
+        if (!isTyping) {
+          e.preventDefault();
+          prevFocusRef.current = el;
+          setPaletteOpen(true);
+          return;
+        }
+      }
       if (e.key === "Escape" && menuOpen) {
         setMenuOpen(false);
         toggleButtonRef.current?.focus();
@@ -119,7 +125,7 @@ export function SiteShell({
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [menuOpen]);
+  }, [menuOpen, paletteOpen]);
 
   const handleHeaderClick = useCallback((e: React.MouseEvent<HTMLElement>) => {
     const target = e.target as HTMLElement;
@@ -321,15 +327,13 @@ export function SiteShell({
         {children}
       </div>
 
-      {paletteEverOpened && (
-        <CommandPalette
-          open={paletteOpen}
-          onClose={closePalette}
-          items={paletteItems}
-          email={email}
-          links={links}
-        />
-      )}
+      <CommandPalette
+        open={paletteOpen}
+        onClose={closePalette}
+        items={paletteItems}
+        email={email}
+        links={links}
+      />
     </div>
   );
 }

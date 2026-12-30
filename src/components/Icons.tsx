@@ -37,6 +37,57 @@ export function MailMark(props: SVGProps<SVGSVGElement>) {
   );
 }
 
+export function BottomPotMark(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="10 22 212 212" fill="currentColor" aria-hidden="true" {...props}>
+      <path
+        fillRule="evenodd"
+        d="M170.3 112H212V144H170.3A76 76 0 1 1 170.3 112ZM54 116A42 42 0 0 1 138 116A42 42 0 0 1 54 116Z"
+      />
+    </svg>
+  );
+}
+
+export function DaybreakMark(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>
+      <path d="M5 15.5a7 7 0 0 1 14 0Z" />
+      <rect x="3" y="17.5" width="18" height="1.75" rx="0.875" />
+    </svg>
+  );
+}
+
+export function CanjiMark(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="16 8 224 240" fill="currentColor" aria-hidden="true" {...props}>
+      <path d="M34.93 72.54 L34.93 183.46 L131.00 238.92 L221.07 186.92 L221.07 171.29 L131.00 223.29 L48.46 175.64 L48.46 80.36 L131.00 32.71 L221.07 84.71 L221.07 69.08 L131.00 17.08Z" />
+      <path
+        fillOpacity="0.6"
+        d="M106.99 93.34 L106.99 162.66 L167.02 197.32 L221.07 166.12 L221.07 150.48 L167.02 181.69 L120.53 154.85 L120.53 101.15 L167.02 74.31 L221.07 105.52 L221.07 89.88 L167.02 58.68Z"
+      />
+    </svg>
+  );
+}
+
+export function ClearLinesMark(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.65"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      {...props}
+    >
+      <path d="M3.5 14.5 C6 10.8 7.5 10 11 10 C13.2 10 14.6 9.3 15.8 7.6 L19.8 4.2 L17.4 10.2 C16.3 12.8 14.4 14 11.4 14 C8.2 14 6.8 14.9 4.5 18.5" />
+      <path d="M4 16.5 C6.5 12.9 8 12 11.2 12 C13.5 12 15.2 11 16.8 8.6" />
+      <path d="M19.8 4.2 L16.9 7.1" />
+    </svg>
+  );
+}
+
 export function MenuMorphIcon({ open }: { open: boolean }) {
   return (
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">

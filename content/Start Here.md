@@ -14,5 +14,7 @@ Open `content/` in Obsidian (**Open folder as vault → `portfolio/content`**). 
 
 - **Obsidian Git:** Press `Ctrl+P` → **Git: Commit-and-sync** (with **Limit file operations to the vault** enabled in Git plugin settings).
 - **Terminal:** Run `pnpm publish:vault`.
+- **Sync Finds:** Run `pnpm sync:finds` to append `#find`-tagged Obsidian clippings into `content/pages/Finds.md`.
+- **Capture Find Previews:** Run `pnpm capture:finds` to generate local Retina WebP previews in `public/images/finds/` (pass `-- --force` or `-- --only <slug> --force` to refresh).
 
 Every push to `main` runs `pnpm check && pnpm build` in GitHub Actions and Vercel before going live. Broken YAML or MDX fails safely without taking the live site down.

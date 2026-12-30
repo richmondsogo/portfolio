@@ -3,6 +3,7 @@
 import Image from "next/image";
 import React, { useMemo, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, ArrowUpRight } from "@phosphor-icons/react";
+import { CategoryRail } from "@/components/CategoryRail";
 import { InlineMarkdown } from "@/components/InlineMarkdown";
 import { LikeButton, readStoredLikes } from "@/components/LikeButton";
 import { STACK_PLATFORMS, type Platform, type StackItem } from "@/lib/types";
@@ -207,175 +208,147 @@ export function StackTable({
   }
 
   return (
-    <main className="w-full flex-1 pb-20">
-      <div className="border-b border-border-subtle px-4 pb-4 pt-6 sm:pt-8">
-        <h1 className="type-title text-on-surface">
-          {title}
-        </h1>
-        {subtitle && (
-          <p className="type-ui mt-1.5 max-w-2xl text-tertiary">
-            {subtitle}
-          </p>
-        )}
-      </div>
+    <main className="flex w-full flex-1 flex-col lg:grid lg:grid-cols-[180px_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
+      <header className="px-4 pb-3 pt-5 sm:px-6 lg:col-start-2 lg:row-start-1 lg:border-b lg:border-border-subtle lg:py-5">
+        <h1 className="type-title text-on-surface">{title}</h1>
+        {subtitle && <p className="type-ui mt-1.5 max-w-2xl text-tertiary">{subtitle}</p>}
+      </header>
 
-      {/* Quiet Underline Filter Controls (zero clumsy pills on mobile) */}
-      <div className="border-b border-border-subtle px-4">
-        <div
-          className="flex items-center gap-5 overflow-x-auto"
-          role="group"
-          aria-label="Filter stack by platform"
-        >
-          {(["all", ...STACK_PLATFORMS] as const).map((entry) => {
-            const active = platform === entry;
-            const label = entry === "all" ? "All" : entry;
-            return (
-              <button
-                key={entry}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setPlatform(entry)}
-                className={cn(
-                  "relative shrink-0 py-3 text-sm transition-colors",
-                  active
-                    ? "font-medium text-on-surface"
-                    : "text-quaternary hover:text-secondary"
-                )}
-              >
-                {label}
-                {active && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-x-0 bottom-0 h-[1.5px] bg-on-surface"
-                  />
-                )}
-              </button>
-            );
-          })}
-        </div>
-      </div>
+      <CategoryRail
+        options={[
+          { value: "all" as const, label: "All" },
+          ...STACK_PLATFORMS.map((entry) => ({ value: entry, label: entry })),
+        ]}
+        active={platform}
+        onChange={setPlatform}
+        ariaLabel="Filter stack by platform"
+      />
 
-      {/* Sticky Desktop Header (matches briOS sortable StackPageClient) */}
-      <div className="sticky top-14 z-10 hidden border-b border-border-subtle bg-surface-dim md:block dark:bg-[#0a0a0a]">
-        <div className="grid grid-cols-12 gap-4 px-4 py-2">
-          <div className="col-span-3 text-left">
-            <SortHeaderButton
-              label="Name"
-              active={sortCol === "name"}
-              direction={sortDir}
-              onClick={() => toggleSort("name")}
-            />
-          </div>
-          <div className="col-span-5 text-left">
-            <SortHeaderButton
-              label="Description"
-              active={sortCol === "description"}
-              direction={sortDir}
-              onClick={() => toggleSort("description")}
-            />
-          </div>
-          <div className="col-span-3 text-left">
-            <SortHeaderButton
-              label="Platforms"
-              active={sortCol === "platforms"}
-              direction={sortDir}
-              onClick={() => toggleSort("platforms")}
-            />
-          </div>
-          <div className="col-span-1 text-right">
-            <SortHeaderButton
-              label="Likes"
-              active={sortCol === "likes"}
-              direction={sortDir}
-              onClick={() => toggleSort("likes")}
-            />
-          </div>
-        </div>
-      </div>
-
-      {/* Rows */}
-      <ul className="divide-y divide-border-subtle" onPointerLeave={handleListLeave}>
-        {filtered.map((item) => (
-          <li
-            key={item.id}
-            onClick={(e) => handleRowClick(item, e)}
-            onPointerEnter={(e) => handleRowEnter(item, e)}
-            onPointerMove={(e) => handleRowMove(item, e)}
-            className="group cursor-pointer transition-colors duration-150 hover:bg-surface-dim dark:hover:bg-white/[0.04]"
-          >
-            <div className="flex items-center gap-3 px-4 py-3.5 md:grid md:grid-cols-12 md:gap-4">
-              {/* Mobile Product Icon */}
-              <div className="md:hidden">
-                <ProductIcon item={item} sizeClass="h-11 w-11" />
+      <div className="flex min-w-0 flex-1 flex-col pb-16 lg:col-start-2 lg:row-start-2">
+        <div className="min-w-0">
+          {/* Sticky Desktop Header */}
+          <div className="sticky top-14 z-10 hidden border-b border-border-subtle bg-surface-dim/95 backdrop-blur-xs md:block dark:bg-[#0a0a0a]/95">
+            <div className="grid grid-cols-12 gap-4 px-4 py-2 sm:px-6">
+              <div className="col-span-3 text-left">
+                <SortHeaderButton
+                  label="Name"
+                  active={sortCol === "name"}
+                  direction={sortDir}
+                  onClick={() => toggleSort("name")}
+                />
               </div>
-
-              {/* Name column (+ desktop Product Icon + mobile description) */}
-              <div className="min-w-0 flex-1 md:col-span-3 md:flex md:items-center md:gap-3">
-                <div className="hidden md:block">
-                  <ProductIcon item={item} sizeClass="h-8 w-8" radiusClass="rounded-[6px]" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <a
-                    href={sanitizeHref(item.url, "#")}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="type-ui inline-flex max-w-full items-center gap-1 font-medium text-on-surface"
-                  >
-                    <span className="truncate underline-offset-3 group-hover:underline">
-                      {item.name}
-                    </span>
-                    <ArrowUpRight
-                      weight="bold"
-                      className="external-arrow hidden h-3.5 w-3.5 shrink-0 text-quaternary opacity-0 transition-opacity duration-150 group-hover:opacity-100 md:inline-block"
-                      aria-hidden="true"
-                    />
-                  </a>
-                  <p className="mt-0.5 text-sm leading-snug text-tertiary md:hidden">
-                    <InlineMarkdown text={item.description} />
-                  </p>
-                </div>
+              <div className="col-span-5 text-left">
+                <SortHeaderButton
+                  label="Description"
+                  active={sortCol === "description"}
+                  direction={sortDir}
+                  onClick={() => toggleSort("description")}
+                />
               </div>
-
-              {/* Description column (desktop) */}
-              <div className="type-ui hidden text-tertiary transition-colors duration-150 group-hover:text-secondary md:col-span-5 md:block">
-                <InlineMarkdown text={item.description} />
+              <div className="col-span-3 text-left">
+                <SortHeaderButton
+                  label="Platforms"
+                  active={sortCol === "platforms"}
+                  direction={sortDir}
+                  onClick={() => toggleSort("platforms")}
+                />
               </div>
-
-              {/* Color-coded Platform Badges (desktop, matches briOS PlatformBadge) */}
-              <div className="hidden flex-wrap gap-1.5 md:col-span-3 md:flex">
-                {item.platforms.map((p) => (
-                  <button
-                    key={p}
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setPlatform(platform === p ? "all" : p);
-                    }}
-                    className={cn(
-                      "rounded-[4px] px-2 py-0.5 text-xs font-medium transition-colors",
-                      PLATFORM_BADGE_COLORS[p]
-                    )}
-                  >
-                    {p}
-                  </button>
-                ))}
-              </div>
-
-              {/* Likes column */}
-              <div
-                className="flex shrink-0 justify-end md:col-span-1"
-                onClick={(e) => e.stopPropagation()}
-              >
-                <LikeButton
-                  storageKey={`stack:${item.id}`}
-                  initialCount={item.initialLikes}
-                  maxClicks={5}
+              <div className="col-span-1 text-right">
+                <SortHeaderButton
+                  label="Likes"
+                  active={sortCol === "likes"}
+                  direction={sortDir}
+                  onClick={() => toggleSort("likes")}
                 />
               </div>
             </div>
-          </li>
-        ))}
-      </ul>
+          </div>
+
+          {/* Rows */}
+          <ul className="flex w-full flex-col" onPointerLeave={handleListLeave}>
+            {filtered.map((item) => (
+              <li
+                key={item.id}
+                onClick={(e) => handleRowClick(item, e)}
+                onPointerEnter={(e) => handleRowEnter(item, e)}
+                onPointerMove={(e) => handleRowMove(item, e)}
+                className="group cursor-pointer border-b border-border-subtle transition-colors duration-120 hover:bg-surface-dim dark:hover:bg-white/[0.04]"
+              >
+                <div className="flex items-center gap-3 px-4 py-3.5 sm:px-6 md:grid md:grid-cols-12 md:items-center md:gap-4 md:py-3.5">
+                  {/* Mobile Product Icon */}
+                  <div className="md:hidden">
+                    <ProductIcon item={item} sizeClass="h-10 w-10" />
+                  </div>
+
+                  {/* Name column (+ desktop Product Icon + mobile description) */}
+                  <div className="min-w-0 flex-1 md:col-span-3 md:flex md:items-center md:gap-3">
+                    <div className="hidden md:block">
+                      <ProductIcon item={item} sizeClass="h-8 w-8" radiusClass="rounded-[6px]" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <a
+                        href={sanitizeHref(item.url, "#")}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="type-ui inline-flex max-w-full items-center gap-1 font-medium text-on-surface"
+                      >
+                        <span className="truncate underline-offset-3 group-hover:underline">
+                          {item.name}
+                        </span>
+                        <ArrowUpRight
+                          weight="bold"
+                          className="external-arrow hidden h-3.5 w-3.5 shrink-0 text-quaternary opacity-0 transition-opacity duration-150 group-hover:opacity-100 md:inline-block"
+                          aria-hidden="true"
+                        />
+                      </a>
+                      <p className="mt-0.5 text-sm leading-snug text-tertiary md:hidden">
+                        <InlineMarkdown text={item.description} />
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Description column (desktop) */}
+                  <div className="type-ui hidden text-tertiary transition-colors duration-150 group-hover:text-secondary md:col-span-5 md:block">
+                    <InlineMarkdown text={item.description} />
+                  </div>
+
+                  {/* Color-coded Platform Badges (desktop) */}
+                  <div className="hidden flex-wrap gap-1.5 md:col-span-3 md:flex">
+                    {item.platforms.map((p) => (
+                      <button
+                        key={p}
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setPlatform(platform === p ? "all" : p);
+                        }}
+                        className={cn(
+                          "rounded-[4px] px-2 py-0.5 text-xs font-medium transition-colors",
+                          PLATFORM_BADGE_COLORS[p]
+                        )}
+                      >
+                        {p}
+                      </button>
+                    ))}
+                  </div>
+
+                  {/* Likes column */}
+                  <div
+                    className="flex shrink-0 justify-end md:col-span-1"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <LikeButton
+                      storageKey={`stack:${item.id}`}
+                      initialCount={item.initialLikes}
+                      maxClicks={5}
+                    />
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
 
       {/* Desktop Floating Hover Preview Card (matches briOS PreviewCard) */}
       {hovered && (

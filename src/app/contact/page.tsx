@@ -44,12 +44,6 @@ export default function ContactPage() {
       external: true,
     },
     {
-      label: "AMA",
-      detail: "Ask a public question",
-      href: "/ama",
-      external: false,
-    },
-    {
       label: "CV",
       detail: "Printable resume",
       href: "/cv",

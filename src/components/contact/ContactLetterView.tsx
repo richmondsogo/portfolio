@@ -222,6 +222,9 @@ export function ContactLetterView({ email }: { email: string }) {
     <>
       <Section aria-label="Contact" className="gap-3">
         <PageTitle>Contact</PageTitle>
+        <p className="type-ui text-tertiary">
+          Open to software engineering internships, or just say hello.
+        </p>
 
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
           <a

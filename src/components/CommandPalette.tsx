@@ -1,12 +1,13 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   Article,
   ArrowUpRight,
+  BookmarkSimple,
   BookOpen,
-  ChatCircleText,
+  Books,
   Check,
   ClockCounterClockwise,
   Copy,
@@ -16,13 +17,23 @@ import {
   FolderSimple,
   Headphones,
   House,
-  Lightbulb,
   MagnifyingGlass,
   NotePencil,
+  PaperPlaneTilt,
   Stack,
+  Storefront,
   User,
+  VideoCamera,
 } from "@phosphor-icons/react";
-import { GitHubMark, LinkedInMark, XMark } from "@/components/Icons";
+import {
+  BottomPotMark,
+  CanjiMark,
+  ClearLinesMark,
+  DaybreakMark,
+  GitHubMark,
+  LinkedInMark,
+  XMark,
+} from "@/components/Icons";
 import type { SiteLinks } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -31,12 +42,19 @@ export type PaletteIconKey =
   | "about"
   | "projects"
   | "project"
+  | "bottom-pot"
+  | "daybreak"
+  | "canji"
+  | "clear-lines"
+  | "pseudo-scribe"
+  | "camera-ping"
+  | "nabu"
+  | "downtown"
   | "writing"
   | "article"
-  | "til"
   | "stack"
   | "reading"
-  | "ama"
+  | "finds"
   | "changelog"
   | "listening"
   | "contact"
@@ -57,6 +75,23 @@ export interface PaletteEntry {
   action?: "copy-email";
 }
 
+const GROUP_ORDER: ReadonlyArray<PaletteEntry["group"]> = [
+  "Pages",
+  "Projects",
+  "Writing",
+  "Actions",
+];
+
+function scoreEntry(entry: PaletteEntry, q: string): number {
+  const label = entry.label.toLowerCase();
+  if (label === q) return 0;
+  if (label.startsWith(q)) return 1;
+  const words = label.split(/[\s/\-:,]+/);
+  if (words.some((w) => w.startsWith(q))) return 2;
+  if (label.includes(q)) return 3;
+  return 4;
+}
+
 function PaletteIcon({
   icon,
   copied,
@@ -67,7 +102,7 @@ function PaletteIcon({
   active: boolean;
 }) {
   const cls = cn(
-    "h-4 w-4 shrink-0 transition-colors",
+    "h-4 w-4 shrink-0 transition-colors duration-100",
     active ? "text-on-surface" : "text-quaternary"
   );
 
@@ -84,18 +119,32 @@ function PaletteIcon({
       return <FolderSimple weight="regular" className={cls} aria-hidden="true" />;
     case "project":
       return <Cube weight="regular" className={cls} aria-hidden="true" />;
+    case "bottom-pot":
+      return <BottomPotMark className={cls} />;
+    case "daybreak":
+      return <DaybreakMark className={cls} />;
+    case "canji":
+      return <CanjiMark className={cls} />;
+    case "clear-lines":
+      return <ClearLinesMark className={cls} />;
+    case "pseudo-scribe":
+      return <Books weight="regular" className={cls} aria-hidden="true" />;
+    case "camera-ping":
+      return <VideoCamera weight="regular" className={cls} aria-hidden="true" />;
+    case "nabu":
+      return <PaperPlaneTilt weight="regular" className={cls} aria-hidden="true" />;
+    case "downtown":
+      return <Storefront weight="regular" className={cls} aria-hidden="true" />;
     case "writing":
       return <NotePencil weight="regular" className={cls} aria-hidden="true" />;
     case "article":
       return <Article weight="regular" className={cls} aria-hidden="true" />;
-    case "til":
-      return <Lightbulb weight="regular" className={cls} aria-hidden="true" />;
     case "stack":
       return <Stack weight="regular" className={cls} aria-hidden="true" />;
     case "reading":
       return <BookOpen weight="regular" className={cls} aria-hidden="true" />;
-    case "ama":
-      return <ChatCircleText weight="regular" className={cls} aria-hidden="true" />;
+    case "finds":
+      return <BookmarkSimple weight="regular" className={cls} aria-hidden="true" />;
     case "changelog":
       return <ClockCounterClockwise weight="regular" className={cls} aria-hidden="true" />;
     case "listening":
@@ -133,7 +182,7 @@ export function CommandPalette({
   const [activeIndex, setActiveIndex] = useState(0);
   const [copied, setCopied] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
-  const listRef = useRef<HTMLUListElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   const copyTimerRef = useRef<number | null>(null);
 
   const allEntries = useMemo<PaletteEntry[]>(() => {
@@ -177,17 +226,40 @@ export function CommandPalette({
     return [...items, ...actions];
   }, [items, email, links, copied]);
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return allEntries;
-    const tokens = q.split(/\s+/).filter(Boolean);
-    return allEntries.filter((entry) => {
-      const hay = `${entry.label} ${entry.group} ${entry.keywords || ""}`.toLowerCase();
-      return tokens.every((t) => hay.includes(t));
-    });
-  }, [allEntries, query]);
+  const trimmedQuery = query.trim().toLowerCase();
 
-  const clampedIndex = filtered.length === 0 ? 0 : Math.min(activeIndex, filtered.length - 1);
+  const flatFiltered = useMemo(() => {
+    if (!trimmedQuery) return allEntries;
+    const tokens = trimmedQuery.split(/\s+/).filter(Boolean);
+    return allEntries
+      .filter((entry) => {
+        const hay = `${entry.label} ${entry.group} ${entry.keywords || ""}`.toLowerCase();
+        return tokens.every((t) => hay.includes(t));
+      })
+      .map((entry, idx) => ({ entry, idx, score: scoreEntry(entry, trimmedQuery) }))
+      .sort((a, b) => a.score - b.score || a.idx - b.idx)
+      .map((item) => item.entry);
+  }, [allEntries, trimmedQuery]);
+
+  const sections = useMemo(() => {
+    if (trimmedQuery) {
+      return [{ label: null as PaletteEntry["group"] | null, entries: flatFiltered.map((entry, flatIndex) => ({ entry, flatIndex })) }];
+    }
+    let cursor = 0;
+    return GROUP_ORDER.map((group) => {
+      const matches = flatFiltered.filter((entry) => entry.group === group);
+      const indexed = matches.map((entry) => ({ entry, flatIndex: cursor++ }));
+      return { label: group, entries: indexed };
+    }).filter((sec) => sec.entries.length > 0);
+  }, [flatFiltered, trimmedQuery]);
+
+  const flatInOrder = useMemo(
+    () => sections.flatMap((sec) => sec.entries.map((item) => item.entry)),
+    [sections]
+  );
+
+  const clampedIndex =
+    flatInOrder.length === 0 ? 0 : Math.min(activeIndex, flatInOrder.length - 1);
 
   useEffect(() => {
     return () => {
@@ -195,23 +267,32 @@ export function CommandPalette({
     };
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!open) return;
+    inputRef.current?.focus();
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const raf = window.requestAnimationFrame(() => {
-      inputRef.current?.focus();
-    });
     return () => {
-      window.cancelAnimationFrame(raf);
       document.body.style.overflow = prevOverflow;
     };
   }, [open]);
 
   useEffect(() => {
+    if (!open) return;
     const activeEl = listRef.current?.querySelector<HTMLElement>(`[data-idx="${clampedIndex}"]`);
     activeEl?.scrollIntoView({ block: "nearest" });
-  }, [clampedIndex]);
+  }, [clampedIndex, open]);
+
+  function handleClose() {
+    if (copyTimerRef.current) {
+      window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = null;
+    }
+    setQuery("");
+    setActiveIndex(0);
+    setCopied(false);
+    onClose();
+  }
 
   async function runEntry(entry: PaletteEntry) {
     if (entry.action === "copy-email") {
@@ -220,18 +301,17 @@ export function CommandPalette({
         setCopied(true);
         if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
         copyTimerRef.current = window.setTimeout(() => {
-          setCopied(false);
-          onClose();
-        }, 650);
+          handleClose();
+        }, 550);
       } catch {
         window.location.assign(`mailto:${email}`);
-        onClose();
+        handleClose();
       }
       return;
     }
 
     if (entry.href) {
-      onClose();
+      handleClose();
       if (entry.external) {
         window.open(entry.href, "_blank", "noopener,noreferrer");
       } else {
@@ -243,7 +323,7 @@ export function CommandPalette({
   function handleKeyDown(e: React.KeyboardEvent<HTMLDivElement>) {
     if (e.key === "Escape") {
       e.preventDefault();
-      onClose();
+      handleClose();
       return;
     }
     if (e.key === "Tab") {
@@ -253,17 +333,18 @@ export function CommandPalette({
     }
     if (e.key === "ArrowDown") {
       e.preventDefault();
-      if (filtered.length > 0) setActiveIndex((i) => (i + 1) % filtered.length);
+      if (flatInOrder.length > 0) setActiveIndex((i) => (i + 1) % flatInOrder.length);
       return;
     }
     if (e.key === "ArrowUp") {
       e.preventDefault();
-      if (filtered.length > 0) setActiveIndex((i) => (i - 1 + filtered.length) % filtered.length);
+      if (flatInOrder.length > 0)
+        setActiveIndex((i) => (i - 1 + flatInOrder.length) % flatInOrder.length);
       return;
     }
     if (e.key === "Enter") {
       e.preventDefault();
-      const chosen = filtered[clampedIndex];
+      const chosen = flatInOrder[clampedIndex];
       if (chosen) void runEntry(chosen);
     }
   }
@@ -277,12 +358,12 @@ export function CommandPalette({
       aria-label="Quick jump"
       onKeyDown={handleKeyDown}
       onMouseDown={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        if (e.target === e.currentTarget) handleClose();
       }}
-      className="modal-backdrop-enter fixed inset-0 z-50 flex items-start justify-center bg-black/40 px-4 pt-[16vh] backdrop-blur-[4px]"
+      className="modal-backdrop-enter fixed inset-0 z-50 flex items-start justify-center bg-black/35 px-4 pt-[13vh] backdrop-blur-[5px] dark:bg-black/55"
     >
-      <div className="modal-panel-enter flex w-full max-w-lg flex-col overflow-hidden rounded-[14px] border border-border-subtle bg-surface shadow-[0_24px_64px_-16px_rgba(0,0,0,0.45)]">
-        <div className="flex items-center gap-2.5 border-b border-border-subtle px-4 py-3">
+      <div className="modal-panel-enter flex w-full max-w-[540px] flex-col overflow-hidden rounded-[14px] border border-border bg-surface/95 shadow-[0_24px_70px_-15px_rgba(0,0,0,0.28)] backdrop-blur-md dark:shadow-[0_24px_80px_-12px_rgba(0,0,0,0.75)]">
+        <div className="flex items-center gap-3 border-b border-border-subtle px-4 py-3.5">
           <MagnifyingGlass
             weight="regular"
             className="h-4 w-4 shrink-0 text-quaternary"
@@ -300,59 +381,94 @@ export function CommandPalette({
               setQuery(e.target.value);
               setActiveIndex(0);
             }}
-            placeholder="Jump to a page, project, or post..."
+            placeholder="Jump anywhere..."
             autoComplete="off"
             spellCheck={false}
             className="type-ui w-full border-0 bg-transparent text-on-surface placeholder:text-quaternary focus:outline-none"
           />
+          <button
+            type="button"
+            onClick={handleClose}
+            aria-label="Close quick jump"
+            className="shrink-0 rounded-[5px] border border-border-subtle px-1.5 py-0.5 text-[11px] font-medium text-quaternary transition-colors hover:text-on-surface"
+          >
+            Esc
+          </button>
         </div>
 
-        <ul
+        <div
           ref={listRef}
           role="listbox"
           aria-label="Results"
-          className="max-h-[52vh] overflow-y-auto p-1.5"
+          className="max-h-[54vh] overflow-y-auto overscroll-contain p-1.5"
         >
-          {filtered.length === 0 ? (
-            <li className="px-3 py-6 text-center text-sm text-quaternary">Nothing matches.</li>
+          {flatInOrder.length === 0 ? (
+            <div className="px-3 py-8 text-center text-sm text-quaternary">Nothing matches.</div>
           ) : (
-            filtered.map((entry, idx) => {
-              const active = idx === clampedIndex;
-              return (
-                <li key={entry.id} role="option" aria-selected={active} data-idx={idx}>
-                  <button
-                    type="button"
-                    onMouseEnter={() => setActiveIndex(idx)}
-                    onClick={() => void runEntry(entry)}
-                    className={cn(
-                      "type-meta flex w-full items-center justify-between gap-3 rounded-[8px] px-3 py-2 text-left transition-colors",
-                      active
-                        ? "bg-surface-container text-on-surface"
-                        : "text-secondary hover:bg-surface-dim"
-                    )}
-                  >
-                    <span className="inline-flex min-w-0 items-center gap-2.5 truncate font-medium">
-                      <PaletteIcon
-                        icon={entry.icon}
-                        copied={entry.action === "copy-email" && copied}
-                        active={active}
-                      />
-                      <span className="truncate">{entry.label}</span>
-                      {entry.external && (
-                        <ArrowUpRight
-                          weight="bold"
-                          className="h-3.5 w-3.5 shrink-0 text-quaternary"
-                          aria-hidden="true"
-                        />
-                      )}
-                    </span>
-                    <span className="shrink-0 text-xs text-quaternary">{entry.group}</span>
-                  </button>
-                </li>
-              );
-            })
+            sections.map((sec, secIdx) => (
+              <div key={sec.label ?? `search-${secIdx}`} className="flex flex-col">
+                {sec.label && (
+                  <div className="px-2.5 pb-1 pt-2.5 text-[11px] font-medium text-quaternary select-none first:pt-1">
+                    {sec.label}
+                  </div>
+                )}
+                <ul className="flex flex-col">
+                  {sec.entries.map(({ entry, flatIndex }) => {
+                    const active = flatIndex === clampedIndex;
+                    return (
+                      <li
+                        key={entry.id}
+                        role="option"
+                        aria-selected={active}
+                        data-idx={flatIndex}
+                      >
+                        <button
+                          type="button"
+                          onPointerMove={() => {
+                            if (activeIndex !== flatIndex) setActiveIndex(flatIndex);
+                          }}
+                          onClick={() => void runEntry(entry)}
+                          className={cn(
+                            "type-meta flex w-full items-center justify-between gap-3 rounded-[8px] px-2.5 py-2 text-left transition-colors duration-75",
+                            active
+                              ? "bg-surface-container text-on-surface dark:bg-white/[0.08]"
+                              : "text-secondary hover:bg-surface-dim"
+                          )}
+                        >
+                          <span className="inline-flex min-w-0 items-center gap-2.5 truncate font-medium">
+                            <PaletteIcon
+                              icon={entry.icon}
+                              copied={entry.action === "copy-email" && copied}
+                              active={active}
+                            />
+                            <span className="truncate">{entry.label}</span>
+                            {entry.external && (
+                              <ArrowUpRight
+                                weight="bold"
+                                className="h-3.5 w-3.5 shrink-0 text-quaternary"
+                                aria-hidden="true"
+                              />
+                            )}
+                          </span>
+                          {active && !entry.external && (
+                            <span className="shrink-0 text-xs text-quaternary" aria-hidden="true">
+                              ↵
+                            </span>
+                          )}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))
           )}
-        </ul>
+        </div>
+
+        <div className="hidden items-center justify-between border-t border-border-subtle bg-surface-dim/70 px-4 py-2 text-[11px] text-quaternary sm:flex dark:bg-white/[0.02]">
+          <span>↑↓ navigate · ↵ open</span>
+          <span>esc close</span>
+        </div>
       </div>
     </div>
   );

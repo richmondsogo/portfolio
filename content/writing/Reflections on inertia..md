@@ -50,6 +50,7 @@ For young developers who have not had enough practice to reliably build this mas
 
 And those roles have been drying up. In early 2026, only [4.5% of US software development job ads on Indeed were entry-level, while 69.3% were senior](https://www.hiringlab.org/2026/07/23/the-labor-market-is-tilting-toward-seniority/). In payroll data tracked by Stanford researchers, [employment of developers aged 22 to 25 fell by almost a fifth](https://datahub.io/blog/junior-dev-hiring) between November 2022 and September 2026, while every group over 30 grew. Newer figures, to November, put the youngest group’s drop nearer 15%. AI is not the only suspect: job ads had already been on the decline before ChatGPT arrived, and interest rates played a part. And if you are the one job hunting, knowing _why_ there are so few roles won’t magically create more of them, or improve your odds.
 
+
 ![[Pasted image 20261230013245.png]]
 
 

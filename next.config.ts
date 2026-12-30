@@ -1,6 +1,24 @@
+import os from "node:os";
 import type { NextConfig } from "next";
 
+const isDev = process.env.NODE_ENV === "development";
+
+const devLanHosts = isDev
+  ? Array.from(
+      new Set(
+        Object.values(os.networkInterfaces())
+          .flat()
+          .filter(
+            (iface): iface is os.NetworkInterfaceInfo =>
+              Boolean(iface && iface.family === "IPv4" && !iface.internal)
+          )
+          .map((iface) => iface.address)
+      )
+    )
+  : [];
+
 const nextConfig: NextConfig = {
+  ...(devLanHosts.length > 0 ? { allowedDevOrigins: devLanHosts } : {}),
   images: {
     formats: ["image/avif", "image/webp"],
     minimumCacheTTL: 31536000,
@@ -25,20 +43,24 @@ const nextConfig: NextConfig = {
             key: "Permissions-Policy",
             value: "camera=(), microphone=(), geolocation=()",
           },
-          {
-            key: "Strict-Transport-Security",
-            value: "max-age=63072000; includeSubDomains; preload",
-          },
+          ...(!isDev
+            ? [
+                {
+                  key: "Strict-Transport-Security",
+                  value: "max-age=63072000; includeSubDomains; preload",
+                },
+              ]
+            : []),
           {
             key: "Content-Security-Policy",
             value: [
               "default-src 'self'",
-              `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""} https://va.vercel-scripts.com`,
+              `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://va.vercel-scripts.com`,
               "style-src 'self' 'unsafe-inline'",
               "img-src 'self' data: blob: https://i.scdn.co",
               "font-src 'self' data:",
               "media-src 'self'",
-              "connect-src 'self' https://vitals.vercel-insights.com https://va.vercel-scripts.com",
+              `connect-src 'self'${isDev ? " ws: wss:" : ""} https://vitals.vercel-insights.com https://va.vercel-scripts.com`,
               "base-uri 'self'",
               "object-src 'none'",
               "frame-ancestors 'none'",

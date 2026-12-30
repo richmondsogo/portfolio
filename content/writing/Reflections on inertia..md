@@ -7,6 +7,7 @@ tags:
   - vibe-coding
   - software-engineering
   - career
+  - published
 ---
 Inkling: a lot of young developers _know_ they are behind, but can’t seem to generate enough agency to break their inertia. In a world of LLMs, mastery is even more elusive, and it is far quicker and cheaper to use their juvenile knowledge to “vibe code” than to spend a long while _learning, typing, compiling and iterating_.
 

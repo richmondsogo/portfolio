@@ -31,10 +31,15 @@ export function generateMetadata() {
   });
 }
 
+const HOME_PROJECT_SLUGS = ["daybreak", "bottom-pot", "canji"] as const;
+
 export default function HomePage() {
   const includeDrafts = process.env.NODE_ENV === "development";
   const home = getHomeContent();
-  const projects = getAllProjects({ includeDrafts });
+  const allProjects = getAllProjects({ includeDrafts });
+  const projects = HOME_PROJECT_SLUGS.map((slug) =>
+    allProjects.find((project) => project.slug === slug)
+  ).filter((project): project is NonNullable<typeof project> => Boolean(project));
   const recentPosts = getAllWritingPosts({ includeDrafts }).slice(0, 5);
   const personJsonLd = createPersonJsonLd();
   const webSiteJsonLd = createWebSiteJsonLd();

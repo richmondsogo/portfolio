@@ -1,5 +1,4 @@
 import { SITE_URL } from "@/config/site";
-import { getAllTilEntries } from "@/lib/til";
 import { getHomeContent } from "@/lib/vault";
 import { getAllWritingPosts } from "@/lib/writing";
 
@@ -22,7 +21,6 @@ function toRfc2822(isoDate: string): string {
 export function GET() {
   const home = getHomeContent();
   const posts = getAllWritingPosts({ includeDrafts: false });
-  const tils = getAllTilEntries({ includeDrafts: false });
 
   type FeedItem = {
     title: string;
@@ -33,24 +31,16 @@ export function GET() {
     categories: string[];
   };
 
-  const items: FeedItem[] = [
-    ...posts.map((post) => ({
+  const items: FeedItem[] = posts
+    .map((post) => ({
       title: post.title,
       link: `${SITE_URL}/writing/${post.slug}`,
       guid: `${SITE_URL}/writing/${post.slug}`,
       description: post.summary,
       date: post.date,
       categories: ["Writing", ...post.tags],
-    })),
-    ...tils.map((til) => ({
-      title: `TIL: ${til.title}`,
-      link: `${SITE_URL}/til#${til.id}`,
-      guid: `${SITE_URL}/til#${til.id}`,
-      description: til.body,
-      date: til.isoDate,
-      categories: ["TIL", ...(til.project ? [til.project] : [])],
-    })),
-  ].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    }))
+    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
   const lastBuildDate = items[0] ? toRfc2822(items[0].date) : new Date().toUTCString();
   const feedUrl = `${SITE_URL}/rss.xml`;

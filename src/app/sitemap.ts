@@ -2,7 +2,6 @@ import fs from "node:fs";
 import path from "node:path";
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/config/site";
-import { getAllTilEntries } from "@/lib/til";
 import { getAllProjects } from "@/lib/vault";
 import { getAllWritingPosts } from "@/lib/writing";
 
@@ -29,13 +28,11 @@ function latestDate(dates: Array<Date | undefined>): Date {
 export default function sitemap(): MetadataRoute.Sitemap {
   const projects = getAllProjects({ includeDrafts: false });
   const posts = getAllWritingPosts({ includeDrafts: false });
-  const tils = getAllTilEntries({ includeDrafts: false });
 
   const latestWritingDate = latestDate(posts.map((p) => new Date(p.updated || p.date)));
   const latestProjectDate = latestDate(
     projects.map((p) => fileMtime(path.join("projects", p.sourceFile)))
   );
-  const latestTilDate = latestDate(tils.map((t) => new Date(t.isoDate)));
 
   const staticRouteDates: Record<string, Date> = {
     "": latestDate([fileMtime(path.join("pages", "Home.md")), latestWritingDate, latestProjectDate]),
@@ -44,8 +41,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/writing": latestWritingDate,
     "/reading": latestDate([fileMtime(path.join("pages", "Reading List.md"))]),
     "/stack": latestDate([fileMtime(path.join("pages", "Stack.md"))]),
-    "/ama": latestDate([fileMtime(path.join("pages", "AMA.md"))]),
-    "/til": latestTilDate,
+    "/finds": latestDate([fileMtime(path.join("pages", "Finds.md"))]),
     "/changelog": latestDate([fileMtime(path.join("pages", "Changelog.md"))]),
     "/listening": latestDate([fileMtime(path.join("pages", "Home.md"))]),
     "/contact": latestDate([fileMtime(path.join("pages", "Home.md"))]),

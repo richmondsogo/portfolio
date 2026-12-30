@@ -4,14 +4,16 @@ import matter from "gray-matter";
 import { cache } from "react";
 import { isNotePublished, type RawFrontmatter } from "./obsidian";
 import {
+  FIND_CATEGORIES,
   READING_TOPICS,
   STACK_PLATFORMS,
   type AboutContent,
-  type AmaItem,
   type ChangelogContent,
   type ChangelogEntry,
   type ChangelogNoteSection,
   type ExperienceItem,
+  type FindCategory,
+  type FindItem,
   type HomeContent,
   type HomeSectionLink,
   type Platform,
@@ -23,7 +25,7 @@ import {
   type ReadingTopic,
   type StackItem,
 } from "./types";
-import { formatShortDate, slugify } from "./utils";
+import { slugify } from "./utils";
 
 const PAGES_DIR = path.join(process.cwd(), "content", "pages");
 const PROJECTS_DIR = path.join(process.cwd(), "content", "projects");
@@ -113,7 +115,11 @@ export const getPageIntro = cache(function getPageIntro(
     typeof data.title === "string" && data.title.trim() ? data.title.trim() : fallback.title;
   const subtitleFromFm =
     typeof data.subtitle === "string" && data.subtitle.trim() ? data.subtitle.trim() : undefined;
-  const subtitleFromBody = content.replace(/\r?\n+/g, " ").trim() || undefined;
+  const trimmedBody = content.trim();
+  const subtitleFromBody =
+    trimmedBody && !trimmedBody.startsWith("|")
+      ? trimmedBody.replace(/\r?\n+/g, " ").trim() || undefined
+      : undefined;
   return {
     title,
     subtitle: subtitleFromFm || subtitleFromBody || fallback.subtitle,
@@ -421,32 +427,34 @@ export function getChangelogEntries(): ChangelogEntry[] {
   return getChangelogContent().entries;
 }
 
-export const getAmaItems = cache(function getAmaItems(): AmaItem[] {
-  const { content } = readMarkdownFile(path.join(PAGES_DIR, "AMA.md"));
-  const sections = parseHeadingSections(content);
+export const getFindItems = cache(function getFindItems(): FindItem[] {
+  const filePath = path.join(PAGES_DIR, "Finds.md");
+  if (!fs.existsSync(filePath)) return [];
+  const { content } = readMarkdownFile(filePath);
+  const rows = parseMarkdownTable(content);
+  const allowedCategories = new Set<string>(FIND_CATEGORIES);
 
-  return sections.map((sec, idx) => {
-    const lines = sec.body.split(/\r?\n/);
-    const metaLine = (lines[0] || "").trim();
-    const parts = metaLine.split("|").map((p) => p.trim());
-    const isoDate = parts[0] || "2026-12-01";
-    const likesMatch = (parts[1] || "").match(/(\d+)/);
-    const initialLikes = likesMatch ? Number(likesMatch[1]) : 12;
-    const answer = lines
-      .slice(1)
-      .join("\n")
-      .trim()
-      .replace(/\r?\n+/g, " ");
+  return rows
+    .map((row) => {
+      const name = row.name || "";
+      const id = slugify(name);
+      const rawCategory = (row.category || "").trim();
+      const category: FindCategory = allowedCategories.has(rawCategory)
+        ? (rawCategory as FindCategory)
+        : "Sites";
+      const previewPath = path.join(process.cwd(), "public", "images", "finds", `${id}.webp`);
+      const preview = fs.existsSync(previewPath) ? `/images/finds/${id}.webp` : undefined;
 
-    return {
-      id: slugify(sec.heading).slice(0, 48) || `ama-${idx}`,
-      date: formatShortDate(isoDate),
-      isoDate,
-      question: sec.heading,
-      answer,
-      initialLikes,
-    };
-  });
+      return {
+        id,
+        name,
+        category,
+        url: row.url || "",
+        take: row.take || "",
+        ...(preview ? { preview } : {}),
+      };
+    })
+    .filter((item) => item.name && item.url);
 });
 
 export const getStackItems = cache(function getStackItems(): StackItem[] {
@@ -481,7 +489,13 @@ export const getReadingItems = cache(function getReadingItems(): ReadingItem[] {
   const { content } = readMarkdownFile(path.join(PAGES_DIR, "Reading List.md"));
   const rows = parseMarkdownTable(content);
   const allowedTopics = new Set<string>(READING_TOPICS);
-  const allowedStatuses = new Set<ReadingStatus>(["Read", "Reading", "Implemented", "Reference"]);
+  const allowedStatuses = new Set<ReadingStatus>([
+    "Read",
+    "Reading",
+    "Queued",
+    "Implemented",
+    "Reference",
+  ]);
 
   return rows
     .map((row) => {

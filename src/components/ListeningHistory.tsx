@@ -166,7 +166,7 @@ export function ListeningHistory({
       <h1 className="sr-only">Listening</h1>
 
       {/* Sticky Desktop Table Header */}
-      <div className="sticky top-14 z-10 hidden border-b border-border-subtle bg-surface-dim md:block dark:bg-[#0a0a0a]">
+      <div className="sticky top-14 z-10 hidden border-b border-border-subtle bg-surface-dim/95 backdrop-blur-xs md:block dark:bg-[#0a0a0a]/95">
         <div className="flex items-center gap-4 px-4 py-2 text-sm font-medium text-tertiary">
           <div className="min-w-[200px] flex-1 text-left">Song</div>
           <div className="min-w-[150px] flex-1 text-left">Artist</div>

@@ -19,7 +19,7 @@ import {
   createWebSiteJsonLd,
   serializeJsonLd,
 } from "@/lib/metadata";
-import { getAllProjects, getHomeContent } from "@/lib/vault";
+import { getHomeContent } from "@/lib/vault";
 import { getAllWritingPosts } from "@/lib/writing";
 
 export function generateMetadata() {
@@ -31,16 +31,9 @@ export function generateMetadata() {
   });
 }
 
-const HOME_PROJECT_SLUGS = ["daybreak", "bottom-pot", "canji"] as const;
-
 export default function HomePage() {
-  const includeDrafts = process.env.NODE_ENV === "development";
   const home = getHomeContent();
-  const allProjects = getAllProjects({ includeDrafts });
-  const projects = HOME_PROJECT_SLUGS.map((slug) =>
-    allProjects.find((project) => project.slug === slug)
-  ).filter((project): project is NonNullable<typeof project> => Boolean(project));
-  const recentPosts = getAllWritingPosts({ includeDrafts }).slice(0, 5);
+  const recentPosts = getAllWritingPosts().slice(0, 5);
   const personJsonLd = createPersonJsonLd();
   const webSiteJsonLd = createWebSiteJsonLd();
 
@@ -101,60 +94,14 @@ export default function HomePage() {
             {recentPosts.map((post) => (
               <ListItem key={post.slug} href={`/writing/${post.slug}`}>
                 <ListItemLabel>{post.title}</ListItemLabel>
-                {!post.published && (
-                  <span className="shrink-0 rounded bg-surface-container px-2 py-0.5 text-xs font-normal text-tertiary">
-                    Draft
-                  </span>
-                )}
               </ListItem>
             ))}
           </List>
         </Section>
 
-        {/* Shipped Projects */}
-        <Section aria-labelledby="home-projects">
-          <Link href="/projects" className="group flex w-fit items-center gap-1">
-            <SectionHeading
-              id="home-projects"
-              className="transition-colors group-hover:text-on-surface"
-            >
-              Projects
-            </SectionHeading>
-            <CaretRight
-              weight="bold"
-              className="h-4 w-4 shrink-0 text-quaternary transition-all duration-150 group-hover:translate-x-0.5 group-hover:text-on-surface"
-              aria-hidden="true"
-            />
-          </Link>
-
-          <List>
-            {projects.map((project) => (
-              <ListItem
-                key={project.slug}
-                href={project.liveUrl || `/projects/${project.slug}`}
-                className="flex-col items-start gap-0 sm:flex-row sm:items-baseline sm:gap-2.5"
-              >
-                <ListItemLabel className="inline-flex shrink-0 items-center gap-1">
-                  <span>{project.name}</span>
-                  {project.liveUrl && (
-                    <ArrowUpRight
-                      weight="bold"
-                      className="h-3.5 w-3.5 text-quaternary transition-[transform,color] duration-150 group-hover/list-item:translate-x-[1.5px] group-hover/list-item:-translate-y-[1.5px] group-hover/list-item:text-on-surface"
-                      aria-hidden="true"
-                    />
-                  )}
-                </ListItemLabel>
-                <ListItemSubLabel className="flex-1 sm:truncate">
-                  <InlineMarkdown text={project.tagline} allowLinks={false} />
-                </ListItemSubLabel>
-              </ListItem>
-            ))}
-          </List>
-        </Section>
-
-        {/* Pages */}
-        <Section aria-labelledby="home-pages">
-          <SectionHeading id="home-pages">Pages</SectionHeading>
+        {/* Index */}
+        <Section aria-labelledby="home-index">
+          <SectionHeading id="home-index">Index</SectionHeading>
 
           <List>
             {home.sections.map((item) => (
@@ -163,7 +110,16 @@ export default function HomePage() {
                 href={item.href}
                 className="flex-col items-start gap-0 sm:flex-row sm:items-baseline sm:gap-2.5"
               >
-                <ListItemLabel className="shrink-0">{item.name}</ListItemLabel>
+                <ListItemLabel className="inline-flex shrink-0 items-center gap-1">
+                  <span>{item.name}</span>
+                  {/^https?:/i.test(item.href) && (
+                    <ArrowUpRight
+                      weight="bold"
+                      className="h-3.5 w-3.5 text-quaternary transition-[transform,color] duration-150 group-hover/list-item:translate-x-[1.5px] group-hover/list-item:-translate-y-[1.5px] group-hover/list-item:text-on-surface"
+                      aria-hidden="true"
+                    />
+                  )}
+                </ListItemLabel>
                 <ListItemSubLabel className="flex-1 sm:truncate">
                   {item.description}
                 </ListItemSubLabel>

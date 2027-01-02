@@ -13,7 +13,7 @@ import { getAllWritingPosts, groupPostsByYear } from "@/lib/writing";
 export const metadata = createPageMetadata({
   title: "Writing",
   description:
-    "Notes on backend systems, databases, browser extensions, and tools I build. Written in Obsidian and published by tag.",
+    "Essays and notes on software, technology, and building things. Written in Obsidian and published by tag.",
   path: "/writing",
 });
 

@@ -31,7 +31,8 @@ describe("SEO & Discovery routes", () => {
     expect(urls).toContain(`${SITE_URL}/finds`);
     expect(urls).toContain(`${SITE_URL}/cv`);
     expect(urls).toContain(`${SITE_URL}/projects/bottom-pot`);
-    expect(urls).toContain(`${SITE_URL}/writing/bottom-pot-country-eligibility`);
+    expect(urls).toContain(`${SITE_URL}/writing/the-feed-with-no-floor`);
+    expect(urls).not.toContain(`${SITE_URL}/writing/bottom-pot-country-eligibility`);
     expect(urls).not.toContain(`${SITE_URL}/scents`);
     expect(urls).not.toContain(`${SITE_URL}/ama`);
     expect(urls).not.toContain(`${SITE_URL}/til`);
@@ -58,7 +59,7 @@ describe("SEO & Discovery routes", () => {
     expect(rssRes.headers.get("content-type")).toContain("application/rss+xml");
     const rssXml = await rssRes.text();
     expect(rssXml).toContain('<rss version="2.0"');
-    expect(rssXml).toContain(`${SITE_URL}/writing/bottom-pot-country-eligibility`);
+    expect(rssXml).toContain(`${SITE_URL}/writing/the-feed-with-no-floor`);
     expect(rssXml).not.toContain(`${SITE_URL}/til#`);
     expect(rssXml).not.toContain("nabu-singleflight-draft");
 

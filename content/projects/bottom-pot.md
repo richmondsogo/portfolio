@@ -80,4 +80,4 @@ I also kept a zero-account split-pane workspace (`j`/`k` navigation, `s` to save
 
 Next up on the search side: exploring a tiny domain-specific preemptive query model (trained on real job-title prefixes and branching ambiguity rather than chat punctuation) to prefetch cancellable searches before Enter and cut perceived latency toward 5 ms.
 
-[[bottom-pot-country-eligibility|Read the full architecture post]]
+The honest part I still wrestle with is shipping extra layers before checking real usage. I caught myself sketching out an MCP server and CLI before checking whether ordinary applicants actually liked the mobile search table. So the rule right now stays simple: keep search fast, keep eligibility labels honest, and put Bottom Pot in front of people hunting for jobs every week.

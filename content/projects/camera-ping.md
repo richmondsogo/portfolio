@@ -56,5 +56,3 @@ Touching camera credentials turns a simple uptime utility into a sensitive secur
 
 > [!note] Offline packaging is the real product
 > On a corporate Windows machine without Python or Node installed, "just run pip install" is not a deployment plan. Bundling an embedded 64-bit Python runtime, prebuilt static assets, 14-day rotating SQLite backups, a one-click `install.cmd`, and plain operator docs written to the Google Developer Documentation Style Guide turned a side script into software staff could actually maintain.
-
-[[camera-ping-windows-icmp|Read the SIWES field notes]]

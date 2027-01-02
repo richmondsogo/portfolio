@@ -62,5 +62,3 @@ Three small guardrails keep the app fast and safe:
 
 > [!tip] Test offline caches on real hardware
 > Flipping Airplane Mode on an actual iPhone 11 caught Service Worker cache misses that Chrome DevTools quietly hid. Saved articles now live in a dedicated `daybreak-saved-v1` cache alongside an `/offline` fallback route, paired with swipe-to-read and swipe-to-save gestures.
-
-[[daybreak-reading-without-noise|Read the original build write-up]]

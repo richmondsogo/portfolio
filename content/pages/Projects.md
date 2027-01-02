@@ -2,4 +2,4 @@
 title: "Projects"
 ---
 
-Things I've built and the notes behind them.
+Case studies and architecture notes behind what I've built.

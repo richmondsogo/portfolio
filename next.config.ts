@@ -31,6 +31,30 @@ const nextConfig: NextConfig = {
   },
   poweredByHeader: false,
   compress: true,
+  async redirects() {
+    return [
+      {
+        source: "/writing/bottom-pot-country-eligibility",
+        destination: "/projects/bottom-pot",
+        permanent: true,
+      },
+      {
+        source: "/writing/daybreak-reading-without-noise",
+        destination: "/projects/daybreak",
+        permanent: true,
+      },
+      {
+        source: "/writing/canji-reversible-dom-prices",
+        destination: "/projects/canji",
+        permanent: true,
+      },
+      {
+        source: "/writing/camera-ping-windows-icmp",
+        destination: "/projects/camera-ping",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {

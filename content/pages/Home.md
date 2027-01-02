@@ -24,17 +24,17 @@ sections:
     name: "Canji"
     description: "Currency conversion, right on the page"
   - href: "/projects"
-    name: "Case Studies"
-    description: "The thinking and trade-offs behind my projects"
+    name: "Projects"
+    description: "Case studies behind what I've built"
   - href: "/changelog"
     name: "Changelog"
-    description: "Things I've built and shipped"
+    description: "A running log of work and ideas"
   - href: "/stack"
     name: "Stack"
     description: "Languages, tools, and hardware I use"
   - href: "/reading"
     name: "Reading"
-    description: "Books and essays I want to experience all over again."
+    description: "Books and essays I want to experience all over again"
   - href: "/finds"
     name: "Finds"
     description: "Interesting corners of the web"
@@ -43,4 +43,4 @@ sections:
     description: "My background, work, and studies"
 ---
 
-I build backend systems, search tools, and software products while studying computer science at Osun State University. You can read my [project notes](/projects) or [say hello](/contact) anytime. Outside code, I read a lot and collect fragrances.
+I build backend systems, search tools, and software products while studying computer science at Osun State University. You can explore my [projects](/projects) or [say hello](/contact) anytime. Outside code, I read a lot and collect fragrances.

@@ -74,5 +74,3 @@ Dividing a converted price back by the exchange rate leaves rounding artifacts b
 > Webpage text never leaves the browser tab. There are no analytics scripts, accounts, or tracking beacons, and every UI element is created through native DOM APIs (`createElement`, `textContent`) or React JSX without a single `innerHTML` call.
 
 Canji v2.0 is live on [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/canji/), verified by 134 unit tests, 15 Playwright browser E2E suites, and 0 `web-ext` lint errors.
-
-[[canji-reversible-dom-prices|Read the technical breakdown]]

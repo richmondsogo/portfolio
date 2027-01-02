@@ -38,7 +38,7 @@ Flip `published` back to `draft` (or remove it), and the note disappears from pr
 
 I didn't want to write "blog Markdown" differently from "vault Markdown," and I didn't want a stray `< 50ms` or `{slug}` in a note to crash MDX in production. The preprocessor in `src/lib/obsidian.ts` handles native Obsidian syntax at build time without touching code blocks:
 
-- **Wikilinks** like `[[bottom-pot-country-eligibility|Bottom Pot]]` resolve automatically to `/writing/bottom-pot-country-eligibility` when the target note is published, or fall back to plain text when the target is still private.
+- **Wikilinks** like `[[the-feed-with-no-floor|The Feed With No Floor]]` resolve automatically to `/writing/the-feed-with-no-floor` when the target note is published, or fall back to plain text when the target is still private.
 - **Callouts** (`> [!note]`, `> [!tip]`, `> [!warning]`) compile into quiet styled `<Callout />` blocks.
 - **Image embeds** (`![[diagram.png]]`) paste straight into `content/assets/` in Obsidian and sync cleanly into `public/images/writing/` during `prebuild`.
 - **MDX safety checks** strip Obsidian `%% comments %%` and HTML comments, escape stray curly braces and non-tag angle brackets, and run real `compileMDX` tests across every published note before Vercel promotes a deploy.

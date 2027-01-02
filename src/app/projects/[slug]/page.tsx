@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
@@ -7,33 +6,12 @@ import { ColophonDivider } from "@/components/ColophonDivider";
 import { GitHubMark } from "@/components/Icons";
 import { InlineMarkdown } from "@/components/InlineMarkdown";
 import { PageTitle, Section, SectionHeading } from "@/components/ListComponents";
+import { MdxContent } from "@/components/mdx/MdxContent";
 import { ProjectMedia } from "@/components/projects/ProjectMedia";
+import { ReadingRuler } from "@/components/ReadingRuler";
 import { SITE_URL } from "@/config/site";
 import { createBreadcrumbJsonLd, createPageMetadata, serializeJsonLd } from "@/lib/metadata";
 import { getAllProjects, getHomeContent, getProjectBySlug } from "@/lib/vault";
-
-const BottomPotEligibilityDemo = dynamic(() =>
-  import("@/components/projects/demos/BottomPotEligibilityDemo").then(
-    (m) => m.BottomPotEligibilityDemo
-  )
-);
-const DaybreakReaderDemo = dynamic(() =>
-  import("@/components/projects/demos/DaybreakReaderDemo").then((m) => m.DaybreakReaderDemo)
-);
-const NabuSingleflightDemo = dynamic(() =>
-  import("@/components/projects/demos/NabuSingleflightDemo").then((m) => m.NabuSingleflightDemo)
-);
-const PseudoScribeCompileDemo = dynamic(() =>
-  import("@/components/projects/demos/PseudoScribeCompileDemo").then(
-    (m) => m.PseudoScribeCompileDemo
-  )
-);
-const CameraMonitorDemo = dynamic(() =>
-  import("@/components/projects/demos/CameraMonitorDemo").then((m) => m.CameraMonitorDemo)
-);
-const CanjiInlineDemo = dynamic(() =>
-  import("@/components/projects/demos/CanjiInlineDemo").then((m) => m.CanjiInlineDemo)
-);
 
 export function generateStaticParams() {
   const includeDrafts = process.env.NODE_ENV === "development";
@@ -96,6 +74,7 @@ export default async function ProjectDetailPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd([breadcrumbJsonLd, softwareJsonLd]) }}
       />
+      <ReadingRuler />
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-12 px-6 py-16 sm:py-24">
         <header className="flex flex-col gap-4">
           <PageTitle>{project.name}</PageTitle>
@@ -156,70 +135,7 @@ export default async function ProjectDetailPage({
 
         {project.media && <ProjectMedia media={project.media} projectName={project.name} />}
 
-        {project.slug === "camera-ping" && (
-          <Section aria-label="Interactive ICMP probe demo">
-            <CameraMonitorDemo />
-          </Section>
-        )}
-
-        {project.slug === "nabu" && (
-          <Section aria-label="Interactive singleflight mirror demo">
-            <NabuSingleflightDemo />
-          </Section>
-        )}
-
-        {project.slug === "pseudo-scribe" && (
-          <Section aria-label="Interactive locked-notation demo">
-            <PseudoScribeCompileDemo />
-          </Section>
-        )}
-
-        <Section>
-          <SectionHeading>The friction</SectionHeading>
-          <p className="type-body text-on-surface">
-            <InlineMarkdown text={project.problem} />
-          </p>
-        </Section>
-
-        <Section>
-          <SectionHeading>How it works</SectionHeading>
-          <ul className="flex flex-col gap-3.5">
-            {project.architecture.map((point) => (
-              <li
-                key={point}
-                className="type-body border-l-2 border-border pl-4 text-on-surface"
-              >
-                <InlineMarkdown text={point} />
-              </li>
-            ))}
-          </ul>
-          {project.slug === "bottom-pot" && (
-            <div className="pt-2">
-              <BottomPotEligibilityDemo />
-            </div>
-          )}
-          {project.slug === "daybreak" && (
-            <div className="pt-2">
-              <DaybreakReaderDemo />
-            </div>
-          )}
-          {project.slug === "canji" && (
-            <div className="pt-2">
-              <CanjiInlineDemo />
-            </div>
-          )}
-        </Section>
-
-        <Section>
-          <SectionHeading>Tradeoffs</SectionHeading>
-          <ul className="type-body flex flex-col gap-3 text-secondary">
-            {project.tradeoffs.map((item) => (
-              <li key={item}>
-                <InlineMarkdown text={item} />
-              </li>
-            ))}
-          </ul>
-        </Section>
+        <MdxContent source={project.mdxSource} />
 
         <Section>
           <SectionHeading>Stack</SectionHeading>

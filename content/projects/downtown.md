@@ -22,13 +22,18 @@ tags:
 
 ## The friction
 
-Campus buying lived inside noisy WhatsApp groups with no search, buried photos, and sold items staying up.
+At university, almost all student buying and selling happened inside noisy WhatsApp group chats. Search barely helped, photos got buried under jokes within an hour, and nobody remembered to delete sold items.
+
+Downtown gave students a clean place to list goods, filter by category and price, and spot what was still available.
 
 ## How it works
 
-- Django REST API over Postgres paired with a Next.js frontend and JWT auth.
-- Every listing hands buyers straight into a WhatsApp chat with the seller.
+- **Backend:** Django REST Framework over PostgreSQL handles listings, filtering, availability updates, and JWT authentication.
+- **Frontend:** Next.js and TypeScript render fast browse pages built for mobile data connections.
+- **Direct handoff:** Every listing opens straight into a WhatsApp chat with the seller pre-filled with the item details.
 
-## Tradeoffs & decisions
+## Why I skipped in-app chat
 
-- Skipped building in-app chat. Students already negotiate and close deals on WhatsApp.
+The obvious temptation on a marketplace project is building a real-time chat system with WebSockets, read receipts, unread badges, and moderation tools.
+
+I left it out on purpose. Nigerian students already live in WhatsApp, trust phone-number identities there, and negotiate campus meetup spots inside existing chats. Routing buyers straight to WhatsApp cut an entire subsystem of complexity and matched how real deals already happened.

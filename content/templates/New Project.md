@@ -3,27 +3,29 @@ name: "{{title}}"
 order: 99
 tagline: "One crisp line describing what it does"
 status: "Active"
-year: "2026"
+year: "2027"
 category: "Systems"
 liveUrl: ""
 repoUrl: "https://github.com/richmondsogo/"
 featured: true
-summary: "One paragraph summary."
+summary: "One short summary paragraph."
 stack:
   - TypeScript
 tags:
   - draft
 ---
 
-## The friction
+Project bodies compile as freeform Obsidian MDX. Use whatever headings, code blocks, tables, callouts, and `[[writing-slug|wikilinks]]` fit the engineering story.
 
-What annoyed you enough to build this?
+You can also embed registered interactive widgets on their own line with blank lines above and below (for example `<BottomPotDemo />`).
 
-## How it works
+## Why it started
 
-- First architectural point.
-- Second architectural point.
+What real friction or failure pushed you to build this?
 
-## Tradeoffs & decisions
+## How it actually works
 
-- Key tradeoff you made and why.
+Walk through the mechanism, show real SQL/code/HTML snippets, and explain what broke first.
+
+> [!note] Tradeoff
+> Name what you left out on purpose and why.

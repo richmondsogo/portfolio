@@ -195,11 +195,30 @@ describe("Obsidian vault integrity (pages, projects, writing, finds)", () => {
     const projects = getAllProjects({ includeDrafts: false });
     expect(projects.length).toBeGreaterThanOrEqual(6);
     const seenProjectSlugs = new Set<string>();
+    const demoStubs = {
+      Callout,
+      CanjiDemo: () => null,
+      CameraMonitorDemo: () => null,
+      BottomPotDemo: () => null,
+      DaybreakDemo: () => null,
+      NabuDemo: () => null,
+      PseudoScribeDemo: () => null,
+    };
     for (const p of projects) {
       expect(seenProjectSlugs.has(p.slug), `Duplicate project slug: ${p.slug}`).toBe(false);
       seenProjectSlugs.add(p.slug);
       expect(p.summary, `Missing summary in ${p.sourceFile}`).toBeTruthy();
-      expect(p.architecture.length, `Missing How it works list in ${p.sourceFile}`).toBeGreaterThan(0);
+      expect(p.rawBody.trim().length, `Thin case study body in ${p.sourceFile}`).toBeGreaterThan(200);
+
+      const compiledProject = await compileMDX({
+        source: p.mdxSource,
+        options: {
+          parseFrontmatter: false,
+          mdxOptions: { remarkPlugins: [remarkGfm] },
+        },
+        components: demoStubs,
+      });
+      expect(compiledProject.content, `MDX compile failed for ${p.sourceFile}`).toBeTruthy();
     }
 
     const changelog = getChangelogContent();

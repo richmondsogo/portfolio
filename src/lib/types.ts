@@ -151,9 +151,8 @@ export interface Project {
   published: boolean;
   summary: string;
   media?: ProjectMediaItem;
-  problem: string;
-  architecture: string[];
-  tradeoffs: string[];
+  rawBody: string;
+  mdxSource: string;
   stack: string[];
   sourceFile: string;
 }

@@ -2,7 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
 import { cache } from "react";
-import { isNotePublished, type RawFrontmatter } from "./obsidian";
+import { isNotePublished, preprocessObsidianMdx, type RawFrontmatter } from "./obsidian";
+import { getAllWritingPosts } from "./writing";
 import {
   FIND_CATEGORIES,
   READING_TOPICS,
@@ -63,15 +64,6 @@ function parseHeadingSections(markdown: string): Array<{ heading: string; body: 
   }
 
   return sections;
-}
-
-function parseBulletList(sectionBody: string): string[] {
-  return sectionBody
-    .split(/\r?\n/)
-    .map((line) => line.trim())
-    .filter((line) => /^[-*]\s+/.test(line))
-    .map((line) => line.replace(/^[-*]\s+/, "").trim())
-    .filter(Boolean);
 }
 
 function parseMarkdownTable(markdown: string): Array<Record<string, string>> {
@@ -216,6 +208,13 @@ const loadAllProjects = cache(function loadAllProjects(includeDrafts: boolean): 
   const entries = fs.readdirSync(PROJECTS_DIR, { withFileTypes: true });
   const projects: Project[] = [];
 
+  const publishedSlugLookup = new Map<string, string>();
+  for (const post of getAllWritingPosts({ includeDrafts })) {
+    publishedSlugLookup.set(post.slug, post.slug);
+    publishedSlugLookup.set(post.title.toLowerCase(), post.slug);
+    publishedSlugLookup.set(slugify(post.title), post.slug);
+  }
+
   for (const entry of entries) {
     if (!entry.isFile() || !/\.(mdx?|MDX?)$/.test(entry.name) || entry.name.startsWith("_")) {
       continue;
@@ -229,10 +228,10 @@ const loadAllProjects = cache(function loadAllProjects(includeDrafts: boolean): 
     const baseName = entry.name.replace(/\.(mdx?|MDX?)$/, "");
     const slug =
       typeof fm.slug === "string" && fm.slug.trim() ? slugify(fm.slug) : slugify(baseName);
-    const sections = parseHeadingSections(content);
-
-    const findSection = (prefix: string) =>
-      sections.find((s) => s.heading.toLowerCase().startsWith(prefix))?.body || "";
+    const mdxSource = preprocessObsidianMdx(content, {
+      slug,
+      publishedSlugLookup,
+    });
 
     const rawStatus = String(data.status || "Shipped").trim();
     const status: Project["status"] =
@@ -287,9 +286,8 @@ const loadAllProjects = cache(function loadAllProjects(includeDrafts: boolean): 
       published,
       summary: String(data.summary || "").trim(),
       ...(hasMedia ? { media } : {}),
-      problem: findSection("the friction").replace(/\r?\n+/g, " ").trim(),
-      architecture: parseBulletList(findSection("how it works")),
-      tradeoffs: parseBulletList(findSection("tradeoffs")),
+      rawBody: content,
+      mdxSource,
       stack,
       sourceFile: entry.name,
     });

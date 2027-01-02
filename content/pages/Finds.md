@@ -17,6 +17,7 @@ subtitle: "Sites, design references, UI primitives, and tools I keep coming back
 | Christian Katzmann | Sites | https://www.ktzm.dk | Clean editorial site with practical notes on AI workflows and terminal agents. |
 | Open Edition | Sites | https://openedition.page | Turns any public Are.na board into a live portfolio, mood board, or collection site. |
 | Damilare Osofisan | Sites | https://damilare.works | Software designer behind Hitman's Library with interactive UI playground studies. |
+| Surya Dantuluri | Sites | https://sdan.net | Quiet personal index over 65 ML and web projects, with live embeds and a Durable Objects analytics dashboard. |
 | SEESAW | Design | https://www.seesaw.website | Daily web design index with strong curation and very little noise. |
 | Built by Designers | Design | https://builtbydesigners.com | Directory of focused software products designed and shipped by designers. |
 | Curated Supply | Design | https://curated.supply | Clean directory of well-made physical and digital products. |

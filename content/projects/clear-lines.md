@@ -19,15 +19,30 @@ tags:
   - published
 ---
 
-## The friction
+## Why I built it
 
-I wanted a fast Windows scratchpad without waiting three seconds for a Chromium shell to boot.
+Waiting three seconds for a Chromium shell to boot just to paste three lines of text ruins a scratchpad. I wanted a quiet Windows notes app that opens immediately, searches locally without lag, and never sends notes or preferences to an external server.
 
-## How it works
+Clear Lines pairs a React + TypeScript UI with a small Rust backend in Tauri v2, keeping both disk footprint and memory far below an Electron bundle.
 
-- Small Rust backend handles native window controls inside a Tauri v2 shell.
-- Instant client-side search over local storage with zero outbound network calls.
+## Rust window bridge and fallback
 
-## Tradeoffs & decisions
+The custom titlebar manages window state through four Rust commands registered in `src-tauri/src/lib.rs` (`minimize_window`, `toggle_maximize`, `close_window`, and `is_maximized`). The React `WindowControls` component calls those commands over `@tauri-apps/api/core` first and falls back to `@tauri-apps/api/window` if an invoke call fails.
 
-- Triggered native window dragging from JavaScript because CSS drag regions broke titlebar clicks on Windows.
+## The Windows titlebar drag trap
+
+My first pass used Tauri's declarative `data-tauri-drag-region` attribute on the header. On Windows, nested drag regions swallowed minimize, maximize, and close clicks reliably enough to make the app frustrating to use.
+
+Switching to explicit JavaScript dragging fixed both window movement and button clicks:
+
+```ts
+function handleTitlebarMouseDown(event: React.MouseEvent<HTMLElement>) {
+  if (event.button !== 0) return;
+  if ((event.target as HTMLElement).closest("button")) return;
+  void getCurrentWindow().startDragging();
+}
+```
+
+## Scope kept small on purpose
+
+There are no accounts, no cloud sync spinners, and zero outbound network calls. Vite handles fast UI iteration in the browser; `npx tauri build` compiles the native Windows binary when shipping.
